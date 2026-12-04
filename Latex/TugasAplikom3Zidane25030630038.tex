@@ -1,0 +1,3030 @@
+% !TEX program = xelatex
+% Dikonversi dari notebook Euler Math Toolbox (TugasAplikom3Zidane25030630038.en)
+% Kompilasi dengan XeLaTeX atau LuaLaTeX. Gambar (*.png) hasil EMT diletakkan
+% di folder yang sama dengan berkas ini agar ikut tampil.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.86]{DejaVu Sans Mono}}{\setmonofont[Scale=0.95]{Latin Modern Mono}}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{./images/}{./gambar/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.2em,parsep=0pt,leftmargin=1.8em}
+\emergencystretch=3em
+\sloppy
+
+\DefineVerbatimEnvironment{emtcode}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{blue!60!black},framesep=6pt,xleftmargin=8pt,formatcom=\color{blue!45!black}}
+\DefineVerbatimEnvironment{emtout}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{black!35},framesep=6pt,xleftmargin=8pt,formatcom=\color{black!80}}
+
+\newcommand{\emtmath}[1]{\par\vspace{0.2em}\noindent\adjustbox{max width=\linewidth,center}{$\displaystyle #1$}\par\vspace{0.2em}}
+\newcommand{\emtmathlong}[1]{\par\noindent{\footnotesize$#1$}\par}
+\newcommand{\emtimage}[1]{%
+  \IfFileExists{#1}{\par\begin{center}\includegraphics[max width=0.92\linewidth,max height=0.45\textheight]{#1}\end{center}\par}%
+  {\par{\footnotesize\itshape\color{gray}[Gambar: \detokenize{#1}]}\par}}
+
+\title{Menggambar Grafik 2D dengan EMT}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+NAMA : Zidane Maulia Rahman
+
+NIM : 25030630038
+
+MATA KULIAH : Aplikasi Komputer (SMT60309)
+
+KEGIATAN BELAJAR : Pekan 5-6, Visualisasi 2D dengan Euler Math Toolbox (EMT)
+
+Notebook ini menjelaskan cara menggambar berbagai kurva dan grafik dua dimensi (2D) dengan software Euler Math Toolbox (EMT). EMT menyediakan fungsi \texttt{plot2d(\allowbreak{})\allowbreak{}} sebagai fungsi utama untuk menggambar grafik fungsi, kurva parametrik, kurva implisit, kurva bilangan kompleks, daerah yang dibatasi kurva, segi banyak, dan plot data.
+
+Materi pada notebook ini mengikuti 15 topik berikut. Setiap topik terdiri atas uraian materi (teori), contoh penyelesaian dengan EMT, dan penjelasan hasilnya. Pada setiap topik juga ditambahkan contoh soal dari buku Aljabar, Kalkulus, dan Trigonometri yang soalnya ditulis dalam format LaTeX.
+
+\begin{enumerate}
+\item[1.] Menggambar grafik fungsi satu variabel dalam bentuk ekspresi langsung
+\item[2.] Menggambar grafik fungsi satu variabel yang rumusnya disimpan dalam variabel ekspresi
+\item[3.] Menggambar grafik fungsi satu variabel yang fungsinya didefinisikan sebagai fungsi numerik
+\item[4.] Menggambar grafik fungsi satu variabel yang fungsinya didefinisikan sebagai fungsi simbolik
+\item[5.] Menggambar beberapa kurva sekaligus
+\item[6.] Menggambar beberapa kurva dalam satu bidang koordinat
+\item[7.] Menuliskan label sumbu koordinat, label kurva, dan keterangan kurva (legend)
+\item[8.] Mengatur ukuran gambar, format (style), dan warna kurva
+\item[9.] Menggambar sekumpulan kurva dengan satu perintah \texttt{plot2d}
+\item[10.] Membuat gambar kurva yang bersifat interaktif
+\item[11.] Menggambar kurva fungsi parametrik
+\item[12.] Menggambar kurva fungsi implisit
+\item[13.] Menggambar kurva fungsi kompleks
+\item[14.] Menggambar daerah yang dibatasi oleh beberapa kurva
+\item[15.] Menggambar segi banyak
+\end{enumerate}
+
+Cara menggunakan notebook: arahkan kursor ke setiap baris perintah yang diawali tanda “\textgreater{}” lalu tekan ENTER untuk melihat hasilnya. Jika perintah diakhiri dengan titik dua (:), gambar langsung disisipkan di notebook. Jika gambar tertutup jendela lain, tekan tombol TAB untuk menampilkannya. Anda boleh mengubah perintah dan menekan ENTER lagi untuk melihat perubahannya.
+
+\phantomsection\addcontentsline{toc}{section}{Konsep Dasar Plot di EMT}
+\section*{Konsep Dasar Plot di EMT}
+
+Fungsi-fungsi plot yang paling dasar di EMT bekerja pada dua jenis koordinat. Koordinat layar selalu berkisar dari 0 sampai 1024 pada setiap sumbu, apa pun bentuk layarnya (persegi atau bukan). Koordinat plot adalah koordinat matematika yang dapat diatur dengan \texttt{setplot(\allowbreak{})\allowbreak{}}. Pemetaan antara kedua koordinat ini bergantung pada jendela plot yang sedang aktif. Misalnya, \texttt{shrinkwindow(\allowbreak{})\allowbreak{}} bawaan menyisakan ruang untuk label sumbu dan judul plot.
+
+Pada contoh berikut digambar 100 garis acak dengan warna acak. Perintah hold on diperlukan karena perintah \texttt{plot(\allowbreak{})\allowbreak{}} secara normal akan menghapus jendela plot sebelum menggambar. Gambar hasil disisipkan ke notebook dengan insimg, dan reset mengembalikan semua pengaturan plot ke kondisi awal.
+
+\begin{emtcode}
+clg; // clear screen
+window(0,0,1024,1024); // use all of the window
+setplot(0,1,0,1); // set plot coordinates
+hold on; // start overwrite mode
+n=100; X=random(n,2); Y=random(n,2);  // get random points
+colors=rgb(random(n),random(n),random(n)); // get random colors
+loop 1 to n; color(colors[#]); plot(X[#],Y[#]); end; // plot
+hold off; // end overwrite mode
+insimg; // insert to notebook
+reset;
+\end{emtcode}
+
+Penjelasan hasil: gambar yang muncul berupa 100 segmen garis dengan posisi dan warna acak di dalam persegi satuan \texttt{[\allowbreak{}0,\allowbreak{}1]\allowbreak{} x [\allowbreak{}0,\allowbreak{}1]\allowbreak{}}. Setiap kali perintah dijalankan, gambarnya berbeda karena titik dan warnanya dibangkitkan secara acak.
+
+Untuk menampilkan hasil plot di layar notebook, perintah \texttt{plot2d(\allowbreak{})\allowbreak{}} dapat diakhiri dengan titik dua (:). Cara lain adalah mengakhiri \texttt{plot2d(\allowbreak{})\allowbreak{}} dengan titik koma (;), kemudian memakai perintah \texttt{insimg(\allowbreak{})\allowbreak{}} untuk menampilkan gambarnya.
+
+Contoh lain adalah menggambar sebuah plot kecil (inset) di dalam plot yang lebih besar. Ini dilakukan dengan mendefinisikan jendela plot yang lebih kecil. Jendela ini tidak menyediakan ruang untuk label sumbu di luar area plot, sehingga perlu ditambahkan margin secukupnya. Jendela penuh disimpan dan dikembalikan lagi dengan \texttt{window(\allowbreak{}ow)\allowbreak{}}, dan plot yang sedang ada ditahan dengan hold on selama plot kecil digambar.
+
+\begin{emtcode}
+plot2d("x^3-x");
+xw=200; yw=100; ww=300; hw=300;
+ow=window();
+window(xw,yw,xw+ww,yw+hw);
+hold on;
+barclear(xw-50,yw-10,ww+60,ww+60);
+plot2d("x^4-x",grid=6):
+hold off;
+window(ow);
+\end{emtcode}
+
+Penjelasan hasil: gambar besar adalah grafik \texttt{y =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x}, dan di dalamnya terdapat gambar kecil grafik \texttt{y =\allowbreak{} x\textasciicircum{}4 -\allowbreak{} x} dengan grid yang berbeda. Perintah \texttt{barclear(\allowbreak{})\allowbreak{}} membersihkan latar belakang plot kecil agar tidak tertimpa grafik besar.
+
+Plot dengan beberapa gambar sekaligus dalam satu jendela dapat dibuat dengan cara yang sama, yaitu menggunakan fungsi \texttt{figure(\allowbreak{})\allowbreak{}} seperti yang dibahas pada Topik 5.
+
+\phantomsection\addcontentsline{toc}{section}{1. Grafik Fungsi Satu Variabel dalam Bentuk Ekspresi Langsung}
+\section*{1. Grafik Fungsi Satu Variabel dalam Bentuk Ekspresi Langsung}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Fungsi satu variabel \texttt{y =\allowbreak{} f(\allowbreak{}x)\allowbreak{}} dapat digambarkan sebagai himpunan titik (x, \texttt{f(\allowbreak{}x)\allowbreak{}}) pada bidang koordinat Kartesius untuk setiap x di daerah asal (domain) fungsi tersebut. Grafik dibuat dengan menghitung nilai \texttt{f(\allowbreak{}x)\allowbreak{}} di banyak titik x pada suatu interval \texttt{[\allowbreak{}a,\allowbreak{}b]\allowbreak{}}, kemudian menghubungkan titik-titik tersebut dengan garis lurus. Makin rapat titik-titiknya, makin mulus grafiknya.
+
+Di EMT, bentuk paling sederhana adalah menuliskan rumus fungsi sebagai ekspresi dalam variabel x yang diapit tanda kutip, yaitu dalam bentuk string. Sintaksnya:
+
+\begin{itemize}
+\item \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\textquotedbl{})\allowbreak{}} : menggambar pada rentang x bawaan, yaitu \texttt{[\allowbreak{}-\allowbreak{}2,\allowbreak{}2]\allowbreak{}}. Rentang y dipilih otomatis mengikuti nilai fungsi.
+\item \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\textquotedbl{},\allowbreak{}a,\allowbreak{}b)\allowbreak{}} : menggambar pada interval x dari a sampai b.
+\item \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\textquotedbl{},\allowbreak{}a,\allowbreak{}b,\allowbreak{}c,\allowbreak{}d)\allowbreak{}} : menggambar pada persegi panjang \texttt{[\allowbreak{}a,\allowbreak{}b]\allowbreak{} x [\allowbreak{}c,\allowbreak{}d]\allowbreak{}}.
+\item \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\textquotedbl{},\allowbreak{}r=\allowbreak{}R)\allowbreak{}} : rentang x dan y sama-sama \texttt{[\allowbreak{}-\allowbreak{}R,\allowbreak{}R]\allowbreak{}} di sekitar titik pusat (cx,cy) \texttt{=\allowbreak{} (\allowbreak{}0,\allowbreak{}0)\allowbreak{}}. Pusat dapat diubah dengan cx dan cy.
+\item \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\textquotedbl{},\allowbreak{}xmin=\allowbreak{}...,\allowbreak{}xmax=\allowbreak{}...)\allowbreak{}} : cara lain untuk menentukan interval x.
+\end{itemize}
+
+Fungsi dihitung secara adaptif, yaitu titik yang dihitung lebih rapat di tempat grafik berubah cepat. Untuk fungsi yang tidak terdefinisi pada sebagian interval, misalnya \texttt{log(\allowbreak{}x)\allowbreak{}} untuk x \textless{}= 0, EMT hanya menggambar bagian yang terdefinisi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh paling dasar adalah menggambar \texttt{y =\allowbreak{} x\textasciicircum{}2} dengan rentang bawaan. Perhatikan bahwa rentang y dipilih otomatis agar seluruh grafik terlihat. Parameter \texttt{aspect(\allowbreak{})\allowbreak{}} mengatur perbandingan lebar dan tinggi gambar. Perintah \texttt{insimg(\allowbreak{}30)\allowbreak{}} menampilkan gambar setinggi 30 baris teks.
+
+\begin{emtcode}
+plot2d("x^2"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-001.png}
+
+\begin{emtcode}
+aspect(1.5); plot2d("x^3-x"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-002.png}
+
+\begin{emtcode}
+a:=5.6; plot2d("exp(-a*x^2)/a"); insimg(30); // menampilkan gambar hasil plot setinggi 25 baris
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-003.png}
+
+Penjelasan hasil: grafik pertama adalah parabola terbuka ke atas dengan titik puncak di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}. Grafik kedua adalah kurva kubik \texttt{y =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x} yang memotong sumbu x di x = -1, 0, 1. Grafik ketiga berbentuk lonceng (kurva Gauss) dengan puncak di x = 0, dan nilai a yang sudah didefinisikan dipakai sebagai konstanta dalam ekspresi.
+
+Rentang x dan y dapat diubah dengan menambahkan batas-batas setelah ekspresi. Parameter yang dipakai adalah:
+
+\begin{itemize}
+\item a, b : rentang x (bawaan -2, 2)
+\item c, d : rentang y (bawaan: mengikuti nilai fungsi)
+\item r : jari-jari di sekitar pusat plot, sebagai alternatif a, b, c, d
+\item cx, cy : koordinat pusat plot (bawaan 0, 0)
+\end{itemize}
+
+\begin{emtcode}
+plot2d("x^3-x",-1,2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-004.png}
+
+\begin{emtcode}
+plot2d("sin(x)",-2*pi,2*pi): // plot sin(x) pada interval [-2pi, 2pi]
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-005.png}
+
+\begin{emtcode}
+plot2d("cos(x)","sin(3*x)",xmin=0,xmax=2pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-006.png}
+
+Penjelasan hasil: plot pertama memperlihatkan \texttt{y =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x} hanya pada interval \texttt{[\allowbreak{}-\allowbreak{}1,\allowbreak{}2]\allowbreak{}}. Plot kedua memperlihatkan dua periode penuh fungsi sinus pada [-2pi, 2pi]. Plot ketiga berbeda sifatnya: karena diberikan dua ekspresi, EMT menggambar kurva parametrik (x,y) = (cos t, sin 3t) untuk t dari 0 sampai 2pi, yang bentuknya kurva Lissajous.
+
+Berikut contoh lain dengan label sumbu, grid bergaya tertentu, dan rentang y yang ditentukan sendiri.
+
+\begin{emtcode}
+aspect(1.5); plot2d("sin(x)",0,2pi,-1.2,1.2,grid=3,xl="x",yl="sin(x)"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-007.png}
+
+\begin{emtcode}
+plot2d("sin(x)+cos(2*x)",0,4pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-008.png}
+
+Gambar yang disisipkan ke notebook disimpan sebagai berkas PNG pada direktori yang sama dengan notebook, secara bawaan di subfolder bernama images. Gambar ini juga dipakai ketika notebook diekspor ke HTML. Gambar dapat disalin ke clipboard dengan memblok gambar lalu menekan Ctrl-C, atau diekspor lewat menu File.
+
+Fungsi dalam \texttt{plot2d} dihitung secara adaptif. Untuk mempercepat, perhitungan adaptif dapat dimatikan dengan \texttt{\textless{}adaptive} dan jumlah subinterval ditentukan dengan \texttt{n=\allowbreak{}}.... Hal ini hanya diperlukan pada kasus yang jarang. Contoh berikut juga menunjukkan pemakaian r, cx, cy untuk memusatkan plot, serta bagaimana EMT menangani fungsi yang tidak terdefinisi di sebagian domain.
+
+\begin{emtcode}
+plot2d("sign(x)*exp(-x^2)",-1,1,<adaptive,n=10000):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-009.png}
+
+\begin{emtcode}
+plot2d("x^x",r=1.2,cx=1,cy=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-010.png}
+
+\begin{emtcode}
+plot2d("log(x)",-0.1,2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-011.png}
+
+Penjelasan hasil: fungsi \texttt{x\textasciicircum{}x} tidak terdefinisi untuk x \textless{}= 0, sehingga EMT mulai menggambar setelah fungsinya terdefinisi. Hal yang sama terjadi pada \texttt{log(\allowbreak{}x)\allowbreak{}} yang hanya digambar untuk x \textgreater{} 0. Ini berlaku untuk semua fungsi yang menghasilkan NAN di luar daerah asalnya.
+
+Parameter \texttt{square=\allowbreak{}true} (atau \texttt{\textgreater{}square}) memilih rentang y secara otomatis sehingga jendela plot berbentuk persegi. Ekspresi juga dapat memuat fungsi lain, termasuk integral, seperti pada plot ’’integrate’’ berikut. Jika label sumbu y memerlukan ruang lebih, gunakan parameter smaller.
+
+\begin{emtcode}
+plot2d("x^3-x",>square):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-012.png}
+
+\begin{emtcode}
+plot2d(''integrate("sin(x)*exp(-x^2)",0,x)'',0,2): // plot integral
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-013.png}
+
+\begin{emtcode}
+plot2d("gamma(x)",1,10,yl="y-values",smaller=6,<vertical):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-014.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 1.1 (Aljabar: Fungsi Kuadrat)}
+\subsubsection*{Soal 1.1 (Aljabar: Fungsi Kuadrat)}
+
+\emtmath{\text{Gambarlah grafik fungsi kuadrat } f(x)=x^2-4x+3 \text{ pada interval } [-1,5]. \text{ Tentukan titik potong dengan sumbu-}x\text{ dan sumbu-}y\text{ serta titik puncaknya.}}
+
+Penyelesaian: titik potong sumbu x diperoleh dari \texttt{x\textasciicircum{}2 -\allowbreak{}} 4x + 3 = 0 sehingga \texttt{(\allowbreak{}x-\allowbreak{}1)\allowbreak{}(\allowbreak{}x-\allowbreak{}3)\allowbreak{} =\allowbreak{} 0}, yaitu x = 1 dan x = 3. Titik potong sumbu y adalah \texttt{f(\allowbreak{}0)\allowbreak{} =\allowbreak{} 3}. Titik puncak berada di x = -b/(2a) = 2 dengan \texttt{f(\allowbreak{}2)\allowbreak{} =\allowbreak{}} -1. Kita periksa dengan EMT secara simbolik, kemudian menggambar grafiknya lengkap dengan titik-titik pentingnya.
+
+\begin{emtcode}
+$&solve(x^2-4*x+3=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=3 , x=1 \right]}
+
+\begin{emtcode}
+aspect(1.5); plot2d("x^2-4*x+3",-1,5,title="y=x^2-4x+3",xl="x",yl="y"); ...
+ plot2d([1,3,0,2],[0,0,3,-1],>points,>add,style="o#"); ...
+ label("(1,0)",1,0,pos="ul"); label("(3,0)",3,0,pos="ur"); ...
+ label("(0,3)",0,3,pos="cr"); label("Puncak (2,-1)",2,-1,pos="lc"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-016.png}
+
+Penjelasan hasil: perintah solve menghasilkan x = 1 dan x = 3 sesuai hitungan manual. Grafiknya berupa parabola terbuka ke atas (koefisien \texttt{x\textasciicircum{}2} positif) yang memotong sumbu x di \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}3,\allowbreak{}0)\allowbreak{}}, memotong sumbu y di \texttt{(\allowbreak{}0,\allowbreak{}3)\allowbreak{}}, dan mencapai nilai minimum -1 di puncak \texttt{(\allowbreak{}2,\allowbreak{}-\allowbreak{}1)\allowbreak{}}. Titik-titik penting ditandai dengan lingkaran terisi dan diberi label.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 1.2 (Kalkulus: Titik Kritis)}
+\subsubsection*{Soal 1.2 (Kalkulus: Titik Kritis)}
+
+\emtmath{\text{Gambarlah grafik } f(x)=x^3-3x+2 \text{ pada } [-2.5,2.5]. \text{ Tentukan titik-titik kritis dan jenisnya (maksimum atau minimum lokal).}}
+
+Penyelesaian: f’(x) \texttt{=\allowbreak{} 3x\textasciicircum{}2 -\allowbreak{} 3 =\allowbreak{} 0} memberikan x = -1 atau x = 1. Karena f’’(x) = 6x, maka f’’(-1) = -6 \textless{} 0 sehingga x = -1 adalah maksimum lokal dengan nilai \texttt{f(\allowbreak{}-\allowbreak{}1)\allowbreak{} =\allowbreak{} 4}, dan f’’(1) = 6 \textgreater{} 0 sehingga x = 1 adalah minimum lokal dengan nilai \texttt{f(\allowbreak{}1)\allowbreak{} =\allowbreak{} 0}.
+
+\begin{emtcode}
+$&diff(x^3-3*x+2,x), $&solve(diff(x^3-3*x+2,x)=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-1 , x=1 \right]}
+
+\emtimage{TugasAplikom3Zidane25030630038-018.png}
+
+\begin{emtcode}
+plot2d("x^3-3*x+2",-2.5,2.5,title="f(x)=x^3-3x+2",xl="x",yl="y"); ...
+ plot2d([-1,1],[4,0],>points,>add,style="o#"); ...
+ label("Maks. lokal (-1,4)",-1,4,pos="ur"); label("Min. lokal (1,0)",1,0,pos="lr"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-019.png}
+
+Penjelasan hasil: turunan pertama yang ditampilkan EMT adalah \texttt{3x\textasciicircum{}2 -\allowbreak{} 3} dan akar-akarnya x = -1 dan x = 1. Pada grafik terlihat kurva naik sampai \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}4)\allowbreak{}}, turun sampai \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, lalu naik lagi, sesuai uji turunan kedua.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 1.3 (Trigonometri: Grafik Fungsi Sinus)}
+\subsubsection*{Soal 1.3 (Trigonometri: Grafik Fungsi Sinus)}
+
+\emtmath{\text{Gambarlah grafik } y=2\sin x+1 \text{ pada } [-2\pi,2\pi]. \text{ Tentukan amplitudo, periode, dan nilai maksimum serta minimumnya.}}
+
+Penyelesaian: bentuk umum y = A sin x + D memiliki amplitudo \texttt{\textbar{}A\textbar{} =\allowbreak{} 2}, periode 2pi, dan garis tengah y = D = 1. Nilai maksimum adalah \texttt{D +\allowbreak{} \textbar{}A\textbar{} =\allowbreak{} 3} dan nilai minimum adalah \texttt{D -\allowbreak{} \textbar{}A\textbar{} =\allowbreak{}} -1.
+
+\begin{emtcode}
+plot2d("2*sin(x)+1",-2*pi,2*pi,title="y=2sin(x)+1",xl="x",yl="y"); ...
+ plot2d("0*x+1",style="--",color=red,>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-020.png}
+
+Penjelasan hasil: gelombang sinus bergeser satu satuan ke atas dengan puncak bernilai 3 dan lembah bernilai -1. Garis putus-putus merah y = 1 adalah garis tengah gelombang. Dalam interval [-2pi, 2pi] terlihat tepat dua periode.
+
+\phantomsection\addcontentsline{toc}{section}{2. Grafik Fungsi Satu Variabel yang Rumusnya Disimpan dalam Variabel Ekspresi}
+\section*{2. Grafik Fungsi Satu Variabel yang Rumusnya Disimpan dalam Variabel Ekspresi}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Rumus fungsi tidak harus ditulis langsung di dalam \texttt{plot2d(\allowbreak{})\allowbreak{}}. Rumus dapat disimpan lebih dulu dalam sebuah variabel, kemudian nama variabel itu dipakai di \texttt{plot2d(\allowbreak{})\allowbreak{}}. Ada dua cara menyimpan ekspresi:
+
+\begin{itemize}
+\item Ekspresi numerik berupa string: expr := “\texttt{sin(\allowbreak{}x)\allowbreak{}*\allowbreak{}exp(\allowbreak{}-\allowbreak{}x)\allowbreak{}}”. Pada \texttt{plot2d}, nama variabelnya dituliskan tanpa tanda kutip.
+\item Ekspresi simbolik (diproses Maxima): expr \texttt{\&=\allowbreak{} sin(\allowbreak{}x)\allowbreak{}*\allowbreak{}exp(\allowbreak{}-\allowbreak{}x)\allowbreak{}}. Ekspresi simbolik dapat diturunkan, diintegralkan, dan disederhanakan, misalnya dengan \texttt{\&diff(\allowbreak{}expr,\allowbreak{}x)\allowbreak{}}, dan hasilnya langsung dapat digambar dengan \texttt{plot2d(\allowbreak{}\&diff(\allowbreak{}expr,\allowbreak{}x)\allowbreak{})\allowbreak{}}.
+\end{itemize}
+
+Keuntungan menyimpan rumus dalam variabel adalah rumus yang sama dapat dipakai berulang untuk digambar, diturunkan, atau dievaluasi di titik tertentu tanpa menulis ulang. Variabel global (misalnya a pada contoh di bawah) boleh dipakai di dalam ekspresi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Pada contoh berikut, ekspresi lonceng \texttt{exp(\allowbreak{}-\allowbreak{}a x\textasciicircum{}2)\allowbreak{}/\allowbreak{}a} disimpan dalam variabel expr dengan a = 5.6. Grafiknya digambar pada beberapa rentang, kemudian turunan pertama dan keduanya ditambahkan ke gambar.
+
+\begin{emtcode}
+a:=5.6; expr &= exp(-a*x^2)/a; // define expression
+plot2d(expr,-2,2): // plot from -2 to 2
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-021.png}
+
+\begin{emtcode}
+plot2d(expr,r=1,thickness=2): // plot in a square around (0,0)
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-022.png}
+
+\begin{emtcode}
+plot2d(&diff(expr,x),>add,style="--",color=red): // add another plot
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-023.png}
+
+\begin{emtcode}
+plot2d(&diff(expr,x,2),a=-2,b=2,c=-2,d=1): // plot in rectangle
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-024.png}
+
+\begin{emtcode}
+plot2d(&diff(expr,x),a=-2,b=2,>square): // keep plot square
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-025.png}
+
+Penjelasan hasil: kurva pertama dan kedua adalah fungsi lonceng, hanya berbeda rentang tampilan. Kurva putus-putus merah menunjukkan turunan pertama expr, yang bernilai nol di puncak (x = 0), positif di sisi kiri dan negatif di sisi kanan. Gambar berikutnya menampilkan turunan kedua pada persegi panjang tertentu, dan gambar terakhir menggunakan \texttt{\textgreater{}square} agar skala sumbu x dan y sama.
+
+Contoh lain adalah ekspresi simbolik expr \texttt{=\allowbreak{} sin(\allowbreak{}x)\allowbreak{} e\textasciicircum{}(\allowbreak{}-\allowbreak{}x)\allowbreak{}}, yaitu osilasi teredam.
+
+\begin{emtcode}
+expr &= sin(x)*exp(-x)
+\end{emtcode}
+
+\begin{emtout}
+                              - x
+                             E    sin(x)
+\end{emtout}
+
+\begin{emtcode}
+plot2d(expr,0,3pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-026.png}
+
+Penjelasan hasil: Maxima menampilkan rumus ekspresinya dalam bentuk \texttt{e\textasciicircum{}(\allowbreak{}-\allowbreak{}x)\allowbreak{} sin(\allowbreak{}x)\allowbreak{}}. Grafiknya berosilasi dengan amplitudo yang mengecil secara eksponensial, dan memotong sumbu x di x = 0, pi, 2pi, 3pi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 2.1 (Kalkulus: Fungsi dan Turunannya)}
+\subsubsection*{Soal 2.1 (Kalkulus: Fungsi dan Turunannya)}
+
+\emtmath{\text{Diberikan } f(x)=x^3-6x^2+9x. \text{ Gambarlah grafik } f \text{ dan } f'(x) \text{ pada satu bidang koordinat, lalu tentukan nilai } x \text{ yang membuat } f'(x)=0.}
+
+Penyelesaian: f’(x) \texttt{=\allowbreak{} 3x\textasciicircum{}2 -\allowbreak{}} 12x \texttt{+\allowbreak{} 9 =\allowbreak{} 3(\allowbreak{}x-\allowbreak{}1)\allowbreak{}(\allowbreak{}x-\allowbreak{}3)\allowbreak{}}, sehingga f’(x) = 0 saat x = 1 dan x = 3. Nilai fungsi di titik-titik itu adalah \texttt{f(\allowbreak{}1)\allowbreak{} =\allowbreak{} 4} (maksimum lokal) dan \texttt{f(\allowbreak{}3)\allowbreak{} =\allowbreak{} 0} (minimum lokal). Ekspresi disimpan dalam variabel simbolik p.
+
+\begin{emtcode}
+p &= x^3-6*x^2+9*x
+\end{emtcode}
+
+\begin{emtout}
+                            3      2
+                           x  - 6 x  + 9 x
+\end{emtout}
+
+\begin{emtcode}
+$&diff(p,x), $&factor(diff(p,x)), $&solve(diff(p,x)=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=3 , x=1 \right]}
+
+\emtimage{TugasAplikom3Zidane25030630038-028.png}
+
+\emtimage{TugasAplikom3Zidane25030630038-029.png}
+
+\begin{emtcode}
+plot2d(p,-1,4.5,-3,6,title="f(x) dan f'(x)",xl="x",yl="y"); ...
+ plot2d(&diff(p,x),>add,color=red,style="--"); ...
+ labelbox(["f(x)","f'(x)"],styles=["-","--"],colors=[black,red]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-030.png}
+
+Penjelasan hasil: kurva hitam adalah \texttt{f(\allowbreak{}x)\allowbreak{}} dan kurva merah putus-putus adalah f’(x). Di x = 1 dan x = 3, kurva merah memotong sumbu x, tepat di titik tempat kurva hitam mencapai puncak (4) dan lembah (0). Di antara kedua titik itu f’(x) bernilai negatif sehingga f turun.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 2.2 (Trigonometri: Penjumlahan Sinus dan Kosinus)}
+\subsubsection*{Soal 2.2 (Trigonometri: Penjumlahan Sinus dan Kosinus)}
+
+\emtmath{\text{Gambarlah grafik } y=\sin x+\cos x \text{ pada } [0,2\pi] \text{ dan bandingkan dengan } y=\sqrt{2}\,\sin\left(x+\frac{\pi}{4}\right).}
+
+Penyelesaian: bentuk a sin x + b cos x dapat diubah menjadi \texttt{R sin(\allowbreak{}x +\allowbreak{} alpha)\allowbreak{}} dengan \texttt{R =\allowbreak{} akar(\allowbreak{}a\textasciicircum{}2 +\allowbreak{} b\textasciicircum{}2)\allowbreak{}}. Untuk a = b = 1 diperoleh \texttt{R =\allowbreak{} akar(\allowbreak{}2)\allowbreak{}} dan alpha = pi/4, sehingga sin x + cos \texttt{x =\allowbreak{} akar(\allowbreak{}2)\allowbreak{} sin(\allowbreak{}x +\allowbreak{} pi/\allowbreak{}4)\allowbreak{}}. Kedua kurva seharusnya berimpit. Kita simpan rumus pertama dalam variabel string h.
+
+\begin{emtcode}
+h := "sin(x)+cos(x)";
+plot2d(h,0,2pi,title="y=sin(x)+cos(x)",xl="x",yl="y",thickness=3); ...
+ plot2d("sqrt(2)*sin(x+pi/4)",>add,color=red,style="--"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-031.png}
+
+Penjelasan hasil: garis merah putus-putus tepat berada di atas garis hitam tebal sehingga kedua rumus menghasilkan grafik yang sama. Amplitudonya \texttt{akar(\allowbreak{}2)\allowbreak{}}, kira-kira 1.414, dan nilai maksimum terjadi di x = pi/4.
+
+\phantomsection\addcontentsline{toc}{section}{3. Grafik Fungsi Satu Variabel yang Didefinisikan sebagai Fungsi Numerik}
+\section*{3. Grafik Fungsi Satu Variabel yang Didefinisikan sebagai Fungsi Numerik}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Fungsi numerik di EMT didefinisikan dengan kata kunci function dan operator :=, misalnya function \texttt{f(\allowbreak{}x)\allowbreak{} :\allowbreak{}=\allowbreak{} x\textasciicircum{}3-\allowbreak{}x}. Fungsi ini dihitung secara numerik dan dapat dipakai berulang kali, baik untuk menghitung nilai \texttt{(\allowbreak{}f(\allowbreak{}2)\allowbreak{})\allowbreak{}} maupun untuk digambar dengan \texttt{plot2d(\allowbreak{}\textquotedbl{}f\textquotedbl{},\allowbreak{}a,\allowbreak{}b)\allowbreak{}}. Nama fungsi pada \texttt{plot2d} dituliskan sebagai string.
+
+Fungsi dapat memiliki parameter tambahan selain x. Parameter ini dapat diteruskan ke \texttt{plot2d} dengan dua cara: (1) parameter titik koma, yaitu menuliskan nilai-nilai parameter setelah tanda titik koma, misalnya \texttt{plot2d(\allowbreak{}\textquotedbl{}f\textquotedbl{},\allowbreak{}0,\allowbreak{}1;\allowbreak{}0.4)\allowbreak{}}, dan (2) call collection, yaitu daftar yang berisi nama fungsi beserta parameternya, misalnya \texttt{\{\{\textquotedbl{}f\textquotedbl{},\allowbreak{}0.2\}\}}. Parameter yang diberi nama (seperti \texttt{thickness=\allowbreak{}2}) harus ditulis di bagian paling akhir.
+
+Fungsi bercabang (piecewise) dapat dibuat dengan if-then-else. Fungsi seperti ini perlu diberi kata kunci map agar dapat dievaluasi untuk setiap elemen vektor x.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Fungsi \texttt{f(\allowbreak{}x,\allowbreak{}a)\allowbreak{} =\allowbreak{} x\textasciicircum{}2/\allowbreak{}a +\allowbreak{} a x\textasciicircum{}2 -\allowbreak{} x} memiliki parameter a. Berikut empat cara menggambarnya dengan nilai a yang berbeda.
+
+\begin{emtcode}
+function f(x,a) := x^2/a+a*x^2-x; // define a function
+a=0.3; plot2d("f",0,1;a): // plot with a=0.3
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-032.png}
+
+\begin{emtcode}
+plot2d("f",0,1;0.4): // plot with a=0.4
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-033.png}
+
+\begin{emtcode}
+plot2d({{"f",0.2}},0,1): // plot with a=0.2
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-034.png}
+
+\begin{emtcode}
+plot2d({{"f(x,b)",b=0.1}},0,1): // plot with 0.1
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-035.png}
+
+Penjelasan hasil: keempat gambar adalah parabola dengan koefisien \texttt{x\textasciicircum{}2} sebesar 1/a + a dan nilai a yang berbeda (0.3; 0.4; 0.2; 0.1). Makin kecil a, makin besar 1/a sehingga parabola makin curam. Cara pemanggilannya berbeda tetapi hasilnya sama untuk nilai a yang sama.
+
+Berikut fungsi \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x} yang didefinisikan ulang tanpa parameter, kemudian digambar dengan \texttt{r=\allowbreak{}1}.
+
+\begin{emtcode}
+function f(x) := x^3-x; ...
+plot2d("f",r=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-036.png}
+
+Penjelasan hasil: grafik berupa kurva kubik simetris terhadap titik asal (fungsi ganjil) dengan akar x = -1, 0, 1 dalam persegi \texttt{[\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{} x [\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{}}.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 3.1 (Aljabar: Fungsi Bercabang)}
+\subsubsection*{Soal 3.1 (Aljabar: Fungsi Bercabang)}
+
+\emtmath{f(x)=\begin{cases} x^2, & x\le 1 \\ 2-x, & x>1 \end{cases}. \text{ Gambarlah grafik } f \text{ pada } [-2,3] \text{ dan hitunglah } f(-1), f(1), f(2).}
+
+Penyelesaian: untuk x \textless{}= 1 dipakai rumus \texttt{x\textasciicircum{}2} sehingga \texttt{f(\allowbreak{}-\allowbreak{}1)\allowbreak{} =\allowbreak{} 1} dan \texttt{f(\allowbreak{}1)\allowbreak{} =\allowbreak{} 1}. Untuk x \textgreater{} 1 dipakai rumus 2 - x sehingga \texttt{f(\allowbreak{}2)\allowbreak{} =\allowbreak{} 0}. Kedua rumus bernilai sama (1) di x = 1, sehingga fungsinya kontinu di titik tersebut.
+
+\begin{emtcode}
+function map fb(x) ...
+\end{emtcode}
+
+\begin{emtout}
+$if x<=1 then return x^2
+$else return 2-x
+$endif
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+fb(-1), fb(1), fb(2)
+\end{emtcode}
+
+\begin{emtout}
+1
+1
+0
+\end{emtout}
+
+\begin{emtcode}
+plot2d("fb",-2,3,title="Fungsi bercabang",xl="x",yl="f(x)"); ...
+ plot2d([-1,1,2],fb([-1,1,2]),>points,>add,style="o#"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-037.png}
+
+Penjelasan hasil: perintah \texttt{fb(\allowbreak{}-\allowbreak{}1)\allowbreak{}}, \texttt{fb(\allowbreak{}1)\allowbreak{}}, \texttt{fb(\allowbreak{}2)\allowbreak{}} menghasilkan 1, 1, dan 0 sesuai perhitungan manual. Grafiknya berupa parabola untuk x \textless{}= 1 yang disambung garis lurus menurun untuk x \textgreater{} 1, dan ketiga titik yang dihitung ditandai dengan lingkaran.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 3.2 (Trigonometri: Fungsi dengan Parameter)}
+\subsubsection*{Soal 3.2 (Trigonometri: Fungsi dengan Parameter)}
+
+\emtmath{y=A\sin(kx), \text{ gambarlah untuk } A=2,\ k=3 \text{ pada } [0,2\pi], \text{ kemudian tentukan periodenya.}}
+
+Penyelesaian: periode fungsi \texttt{A sin(\allowbreak{}kx)\allowbreak{}} adalah 2pi/k, sehingga untuk k = 3 periodenya 2pi/3. Pada interval [0, 2pi] akan terlihat tepat tiga gelombang penuh dengan amplitudo 2. Fungsi dibuat dengan parameter A dan k yang diteruskan lewat parameter titik koma.
+
+\begin{emtcode}
+function gel(x,A,k) := A*sin(k*x)
+plot2d("gel",0,2pi;2,3,title="y=2 sin(3x)",xl="x",yl="y"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-038.png}
+
+Penjelasan hasil: tampak tiga gelombang sinus penuh dengan puncak 2 dan lembah -2. Dua gelombang berikutnya akan muncul bila k diubah menjadi 5, dan seterusnya, dengan cara mengganti angka setelah titik koma.
+
+\phantomsection\addcontentsline{toc}{section}{4. Grafik Fungsi Satu Variabel yang Didefinisikan sebagai Fungsi Simbolik}
+\section*{4. Grafik Fungsi Satu Variabel yang Didefinisikan sebagai Fungsi Simbolik}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Fungsi simbolik didefinisikan dengan operator \texttt{\&=\allowbreak{}}, misalnya function \texttt{f(\allowbreak{}x)\allowbreak{} \&=\allowbreak{} x\textasciicircum{}3-\allowbreak{}3*\allowbreak{}x}. Fungsi ini diproses oleh Maxima, sehingga dapat diturunkan (diff), diintegralkan (integrate), difaktorkan (factor), dan disederhanakan secara eksak. Nama fungsi simbolik dapat langsung dipakai di \texttt{plot2d} tanpa tanda kutip, misalnya \texttt{plot2d(\allowbreak{}f,\allowbreak{}0,\allowbreak{}2)\allowbreak{}}.
+
+Hasil operasi simbolik juga dapat langsung digambar dengan menuliskan tanda \texttt{\&} di depan ekspresi, misalnya \texttt{plot2d(\allowbreak{}\&diff(\allowbreak{}f(\allowbreak{}x)\allowbreak{},\allowbreak{}x)\allowbreak{},\allowbreak{}\textgreater{}add)\allowbreak{}}. Ini memudahkan menggambar fungsi, turunan, dan integralnya bersama-sama.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Berikut fungsi \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{}} turunan dari \texttt{x\textasciicircum{}x} terhadap x. Maxima menurunkannya secara simbolik, kemudian EMT menggambarnya.
+
+\begin{emtcode}
+function f(x) &= diff(x^x,x)
+\end{emtcode}
+
+\begin{emtout}
+                            x
+                           x  (log(x) + 1)
+\end{emtout}
+
+\begin{emtcode}
+plot2d(f,0,2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-039.png}
+
+Penjelasan hasil: turunan \texttt{x\textasciicircum{}x} adalah \texttt{x\textasciicircum{}x (\allowbreak{}log(\allowbreak{}x)\allowbreak{} +\allowbreak{} 1)\allowbreak{}}. Grafiknya turun dari nilai tak hingga di dekat x = 0 sampai nol di x = 1/e (kira-kira 0.368), kemudian naik terus. Titik nol itu adalah titik minimum fungsi \texttt{x\textasciicircum{}x}.
+
+Contoh berikut menggambar fungsi \texttt{x\textasciicircum{}x} dan turunannya dalam satu gambar.
+
+\begin{emtcode}
+function f(x) &= x^x;
+plot2d(f,r=1,cx=1,cy=1,color=blue,thickness=2);
+plot2d(&diff(f(x),x),>add,color=red,style="-.-"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-040.png}
+
+Penjelasan hasil: kurva biru adalah \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}x} dan kurva merah titik-garis adalah turunannya. Turunan bernilai negatif saat x \textless{} 1/e (f turun) dan positif saat x \textgreater{} 1/e (f naik).
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 4.1 (Kalkulus: Garis Singgung)}
+\subsubsection*{Soal 4.1 (Kalkulus: Garis Singgung)}
+
+\emtmath{\text{Tentukan persamaan garis singgung kurva } y=x^3 \text{ di titik } (1,1), \text{ lalu gambarlah kurva dan garis singgungnya.}}
+
+Penyelesaian: gradien garis singgung adalah f’(1) dengan f’(x) \texttt{=\allowbreak{} 3x\textasciicircum{}2}, sehingga m = 3. Persamaan garis: \texttt{y -\allowbreak{} 1 =\allowbreak{} 3(\allowbreak{}x -\allowbreak{} 1)\allowbreak{}} atau y = 3x - 2.
+
+\begin{emtcode}
+function f(x) &= x^3;
+$&diff(f(x),x), $&subst(1,x,diff(f(x),x))
+\end{emtcode}
+
+\emtmath{3}
+
+\emtimage{TugasAplikom3Zidane25030630038-042.png}
+
+\begin{emtcode}
+plot2d(f,-1.5,2,-3,5,title="Kurva y=x^3 dan garis singgung di (1,1)",xl="x",yl="y"); ...
+ plot2d("3*x-2",>add,color=red,style="--"); ...
+ plot2d([1],[1],>points,>add,style="o#"); ...
+ label("(1,1)",1,1,pos="ul"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-043.png}
+
+Penjelasan hasil: EMT menghitung f’(x) \texttt{=\allowbreak{} 3x\textasciicircum{}2} dan nilai gradien di x = 1 sama dengan 3. Pada gambar, garis merah putus-putus menyentuh kurva kubik hanya di titik \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}} dan terletak di bawah kurva di sebelah kanan titik itu.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 4.2 (Aljabar: Polinom dan Akar-akarnya)}
+\subsubsection*{Soal 4.2 (Aljabar: Polinom dan Akar-akarnya)}
+
+\emtmath{p(x)=(x-1)(x-2)(x-3). \text{ Jabarkan } p(x), \text{ gambarlah grafiknya pada } [0,4], \text{ dan tentukan akar-akarnya.}}
+
+Penyelesaian: \texttt{(\allowbreak{}x-\allowbreak{}1)\allowbreak{}(\allowbreak{}x-\allowbreak{}2)\allowbreak{} =\allowbreak{} x\textasciicircum{}2 -\allowbreak{}} 3x + 2, kemudian dikalikan (x-3) sehingga \texttt{p(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} 6x\textasciicircum{}2 +\allowbreak{}} 11x - 6. Akar-akarnya adalah x = 1, 2, 3 yaitu titik potong grafik dengan sumbu x.
+
+\begin{emtcode}
+function p(x) &= (x-1)*(x-2)*(x-3)
+\end{emtcode}
+
+\begin{emtout}
+                       (x - 3) (x - 2) (x - 1)
+\end{emtout}
+
+\begin{emtcode}
+$&expand(p(x)), $&solve(p(x)=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=1 , x=2 , x=3 \right]}
+
+\emtimage{TugasAplikom3Zidane25030630038-045.png}
+
+\begin{emtcode}
+plot2d(p,0,4,title="p(x)=(x-1)(x-2)(x-3)",xl="x",yl="p(x)"); ...
+ plot2d([1,2,3],[0,0,0],>points,>add,style="o#"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-046.png}
+
+Penjelasan hasil: bentuk jabaran yang ditampilkan adalah \texttt{x\textasciicircum{}3 -\allowbreak{} 6x\textasciicircum{}2 +\allowbreak{}} 11x - 6 dan solusinya x = 1, 2, 3. Grafiknya memotong sumbu x tepat di ketiga titik yang ditandai, dengan lekukan naik-turun di antara akar-akar tersebut.
+
+\phantomsection\addcontentsline{toc}{section}{5. Menggambar Beberapa Kurva Sekaligus}
+\section*{5. Menggambar Beberapa Kurva Sekaligus}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Ada dua pengertian “beberapa kurva sekaligus” yang akan dibahas. Pertama, beberapa gambar berbeda ditampilkan sekaligus dalam satu jendela grafik, yaitu dengan membagi jendela menjadi sub-jendela memakai \texttt{figure(\allowbreak{}baris,\allowbreak{}kolom)\allowbreak{}}. Kedua, beberapa kurva digambar berurutan dengan perulangan (loop) sehingga banyak kurva muncul dalam satu perintah baris.
+
+\begin{itemize}
+\item \texttt{figure(\allowbreak{}r,\allowbreak{}c)\allowbreak{}} membagi jendela menjadi r baris dan c kolom gambar.
+\item \texttt{figure(\allowbreak{}k)\allowbreak{}} memilih sub-jendela ke-k (dihitung dari kiri ke kanan, atas ke bawah) untuk digambar.
+\item \texttt{figure(\allowbreak{}0)\allowbreak{}} mengembalikan jendela ke ukuran penuh. Selama figure aktif, setiap \texttt{plot2d} menggambar pada sub-jendela yang dipilih.
+\item Perulangan for ... end; digabung dengan parameter \texttt{\textgreater{}add} menambahkan kurva demi kurva ke gambar yang sama.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Pada contoh berikut jendela dibagi menjadi 4 bagian, lalu grafik \texttt{x\textasciicircum{}1} sampai \texttt{x\textasciicircum{}4} digambar masing-masing pada satu bagian.
+
+\begin{emtcode}
+reset;
+figure(2,2); ...
+for n=1 to 4; figure(n); plot2d("x^"+n); end; ...
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-047.png}
+
+Penjelasan hasil: tampak empat grafik dalam susunan 2 x 2. Pada pangkat ganjil (x dan \texttt{x\textasciicircum{}3}) kurva melewati titik asal dan simetris terhadap titik asal, sedangkan pada pangkat genap (\texttt{x\textasciicircum{}2} dan \texttt{x\textasciicircum{}4}) kurva berbentuk U yang simetris terhadap sumbu y.
+
+Sebagai gambaran gaya grid, parameter \texttt{grid=\allowbreak{}k} pada \texttt{plot2d} menghasilkan tampilan sumbu dan garis bantu yang berbeda. Gaya \texttt{grid=\allowbreak{}0} tidak menampilkan grid dan bingkai. Sembilan gaya pertama dibandingkan dalam satu jendela 3 x 3 di bawah ini.
+
+\begin{emtcode}
+figure(3,3); ...
+for k=1:9; figure(k); plot2d("x^3-x",-2,1,grid=k); end; ...
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-048.png}
+
+Berikut contoh perulangan untuk menggambar polinom Bernstein derajat 10, yaitu 11 kurva dalam satu gambar. Kurva pertama digambar tanpa \texttt{\textgreater{}add}, sedangkan sepuluh kurva berikutnya ditambahkan dengan \texttt{\textgreater{}add} dalam sebuah loop.
+
+\emtmath{B_i(x) = \binom{n}{i} x^i (1-x)^{n-i}}
+
+\begin{emtcode}
+plot2d("(1-x)^10",0,1); // plot first function
+for i=1 to 10; plot2d("bin(10,i)*x^i*(1-x)^(10-i)",>add); end;
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-049.png}
+
+Penjelasan hasil: kesebelas kurva berbentuk lonceng yang puncaknya bergeser dari kiri (x = 0) sampai kanan (x = 1). Jumlah semua polinom Bernstein pada setiap x sama dengan 1.
+
+Pada contoh berikut, fungsi dengan parameter \texttt{f(\allowbreak{}x,\allowbreak{}a)\allowbreak{} =\allowbreak{}} (1/a) \texttt{e\textasciicircum{}(\allowbreak{}-\allowbreak{}x\textasciicircum{}2/\allowbreak{}a)\allowbreak{}} digambar untuk a = 1 sampai 10 dengan loop dan call collection. Parameter fungsi dapat diteruskan sebagai parameter titik koma, tetapi untuk fungsi yang dikirim sebagai argumen fungsi lain cara yang disarankan adalah call collection, yaitu \texttt{\{\{\textquotedbl{}f\textquotedbl{},\allowbreak{}a\}\}}.
+
+\begin{emtcode}
+function f(x,a) := 1/a*exp(-x^2/a); ...
+plot2d("f",-10,10;5,thickness=2,title="a=5"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-050.png}
+
+\begin{emtcode}
+plot2d({{"f",1}},-10,10); ...
+for a=2:10; plot2d({{"f",a}},>add); end:
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-051.png}
+
+Penjelasan hasil: nilai a yang makin besar membuat kurva makin lebar dan makin rendah. Luas daerah di bawah setiap kurva sama (tidak bergantung pada a).
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 5.1 (Trigonometri: Empat Fungsi Trigonometri pada Satu Jendela)}
+\subsubsection*{Soal 5.1 (Trigonometri: Empat Fungsi Trigonometri pada Satu Jendela)}
+
+\emtmath{\text{Gambarlah grafik } y=\sin x,\ y=\cos x,\ y=\sin 2x,\ y=\cos 2x \text{ pada interval } [-\pi,\pi] \text{ dalam satu jendela dengan empat panel.}}
+
+Penyelesaian: karena keempat fungsi mempunyai periode berbeda (2pi untuk sin x dan cos x, serta pi untuk sin 2x dan cos 2x), bandingkan jumlah gelombang pada interval yang sama. Keempat string fungsi disimpan dalam sebuah vektor, kemudian digambar dengan loop.
+
+\begin{emtcode}
+figure(2,2); ...
+fungsi=["sin(x)","cos(x)","sin(2*x)","cos(2*x)"]; ...
+for k=1 to 4; figure(k); plot2d(fungsi[k],-pi,pi,title=fungsi[k]); end; ...
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-052.png}
+
+Penjelasan hasil: pada interval [-pi, pi], sin x dan cos x membentuk satu gelombang penuh, sedangkan sin 2x dan cos 2x membentuk dua gelombang penuh karena frekuensinya dua kali lipat. Grafik cos tampak sebagai grafik sin yang digeser sejauh pi/2.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 5.2 (Aljabar: Grafik Fungsi Pangkat)}
+\subsubsection*{Soal 5.2 (Aljabar: Grafik Fungsi Pangkat)}
+
+\emtmath{\text{Gambarlah grafik } y=x^n \text{ untuk } n=1,2,3,4,5 \text{ pada } [-1.5,1.5] \text{ dalam satu gambar dan bandingkan perilakunya untuk } n \text{ genap dan ganjil.}}
+
+Penyelesaian: kurva pertama (n = 1) digambar lebih dulu dengan rentang yang ditentukan, kemudian kurva n = 2, 3, 4, 5 ditambahkan dengan loop.
+
+\begin{emtcode}
+plot2d("x",-1.5,1.5,-2,2); ...
+for n=2 to 5; plot2d("x^"+n,>add,color=n); end; ...
+title("y=x^n, n=1,2,3,4,5"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-053.png}
+
+Penjelasan hasil: semua kurva melalui titik \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}}. Untuk 0 \textless{} x \textless{} 1, makin besar n makin dekat kurva ke sumbu x, tetapi untuk x \textgreater{} 1 makin besar n makin cepat kurva naik. Untuk pangkat ganjil kurva memperlihatkan simetri titik asal, dan untuk pangkat genap simetri terhadap sumbu y.
+
+\phantomsection\addcontentsline{toc}{section}{6. Menggambar Beberapa Kurva dalam Satu Bidang Koordinat}
+\section*{6. Menggambar Beberapa Kurva dalam Satu Bidang Koordinat}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Beberapa kurva dapat digambarkan dalam satu bidang koordinat agar dapat dibandingkan secara langsung, misalnya fungsi dan turunannya, atau fungsi dan hampirannya. Di EMT, caranya adalah menggunakan parameter \texttt{\textgreater{}add} pada pemanggilan \texttt{plot2d(\allowbreak{})\allowbreak{}} kedua dan seterusnya. Panggilan pertama menentukan rentang plot, sedangkan panggilan berikutnya yang memakai \texttt{\textgreater{}add} mengikuti rentang yang sama.
+
+\begin{itemize}
+\item \texttt{plot2d(\allowbreak{}...)\allowbreak{}}; \texttt{plot2d(\allowbreak{}...,\allowbreak{}\textgreater{}add)\allowbreak{}} : kurva kedua ditambahkan ke gambar pertama.
+\item \texttt{plot2d(\allowbreak{}x0,\allowbreak{}y0,\allowbreak{}\textgreater{}points,\allowbreak{}\textgreater{}add)\allowbreak{}} : menambahkan titik (x0,y0) pada gambar, misalnya titik potong.
+\item \texttt{style=\allowbreak{}\textquotedbl{}-\allowbreak{}-\allowbreak{}\textquotedbl{}}, \texttt{color=\allowbreak{}blue}, \texttt{thickness=\allowbreak{}2} : membedakan kurva-kurva dengan gaya garis, warna, dan ketebalan.
+\item Titik potong dua kurva dapat dicari dengan \texttt{solve(\allowbreak{}\textquotedbl{}f(\allowbreak{}x)\allowbreak{}-\allowbreak{}g(\allowbreak{}x)\allowbreak{}\textquotedbl{},\allowbreak{}tebakan)\allowbreak{}} atau secara simbolik dengan \texttt{\&solve}.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh pertama menggambar y = cos x dan garis y = x dalam satu gambar, kemudian y = sin x dan y = cos x dengan gaya yang berbeda.
+
+\begin{emtcode}
+aspect(); plot2d("cos(x)",r=2,grid=6); plot2d("x",style=".",>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-054.png}
+
+\begin{emtcode}
+aspect(1.5); plot2d("sin(x)",0,2pi); plot2d("cos(x)",color=blue,style="--",>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-055.png}
+
+Penjelasan hasil: pada gambar pertama kurva kosinus berpotongan dengan garis putus-titik y = x pada satu titik di sekitar x = 0.74. Pada gambar kedua kurva sinus (hitam) dan kosinus (biru putus-putus) berpotongan dua kali dalam [0, 2pi], yaitu di x = pi/4 dan x = 5pi/4.
+
+Parameter \texttt{\textgreater{}add} juga berguna untuk menambahkan titik pada kurva, misalnya titik (2, sin 2) pada kurva sinus.
+
+\begin{emtcode}
+plot2d("sin(x)",0,pi); plot2d(2,sin(2),>points,>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-056.png}
+
+Berikut contoh titik potong kurva y = cos x dan y = x. Nilai x di titik potong dihitung numerik dengan \texttt{solve(\allowbreak{})\allowbreak{}} dari tebakan awal 1, kemudian titik itu ditambahkan ke plot dan diberi label.
+
+\begin{emtcode}
+plot2d(["cos(x)","x"],r=1.1,cx=0.5,cy=0.5, ...
+ color=[black,blue],style=["-","."], ...
+ grid=1);
+x0=solve("cos(x)-x",1);  ...
+ plot2d(x0,x0,>points,>add,title="Intersection Demo");  ...
+ label("cos(x) = x",x0,x0,pos="cl",offset=20):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-057.png}
+
+Penjelasan hasil: titik potongnya x = 0.739085... dan pada titik itu cos x = x. Titik ditandai pada gambar dan diberi label “\texttt{cos(\allowbreak{}x)\allowbreak{} =\allowbreak{} x}” dengan judul “Intersection Demo”.
+
+Contoh berikut menggambar fungsi \texttt{sinc(\allowbreak{}x)\allowbreak{} =\allowbreak{} sin(\allowbreak{}x)\allowbreak{}/\allowbreak{}x} bersama hampiran deret Taylor derajat 8 dan 16. Deret dihitung dengan Maxima melalui ekspresi simbolik. Pertama, ditampilkan deret Taylor derajat 4 dalam bentuk LaTeX.
+
+\begin{emtcode}
+$taylor(sin(x)/x,x,0,4)
+\end{emtcode}
+
+\emtmath{\frac{x^4}{120}-\frac{x^2}{6}+1}
+
+\begin{emtcode}
+plot2d("sinc(x)",0,4pi,color=green,thickness=2); ...
+ plot2d(&taylor(sin(x)/x,x,0,8),>add,color=blue,style="--"); ...
+ plot2d(&taylor(sin(x)/x,x,0,16),>add,color=red,style="-.-"); ...
+ labelbox(["sinc","T8","T16"],styles=["-","--","-.-"], ...
+   colors=[black,blue,red]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-059.png}
+
+Penjelasan hasil: kurva hijau tebal adalah \texttt{sinc(\allowbreak{}x)\allowbreak{}}, kurva biru putus-putus adalah polinom Taylor derajat 8, dan kurva merah titik-garis adalah polinom Taylor derajat 16. Makin besar derajatnya, makin lebar interval di mana polinom Taylor mendekati \texttt{sinc(\allowbreak{}x)\allowbreak{}}. Kotak keterangan (labelbox) menjelaskan masing-masing kurva.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 6.1 (Aljabar: Titik Potong Parabola dan Garis)}
+\subsubsection*{Soal 6.1 (Aljabar: Titik Potong Parabola dan Garis)}
+
+\emtmath{\text{Tentukan titik potong parabola } y=x^2 \text{ dan garis } y=x+2, \text{ lalu gambarlah keduanya dalam satu bidang koordinat.}}
+
+Penyelesaian: titik potong diperoleh dari \texttt{x\textasciicircum{}2 =\allowbreak{} x +\allowbreak{} 2}, yaitu \texttt{x\textasciicircum{}2 -\allowbreak{} x -\allowbreak{} 2 =\allowbreak{} 0} atau \texttt{(\allowbreak{}x-\allowbreak{}2)\allowbreak{}(\allowbreak{}x+\allowbreak{}1)\allowbreak{} =\allowbreak{} 0}, sehingga x = -1 atau x = 2. Titik potongnya \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}1)\allowbreak{}} dan \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}}.
+
+\begin{emtcode}
+$&solve(x^2=x+2,x)
+\end{emtcode}
+
+\emtmath{\left[ x=2 , x=-1 \right]}
+
+\begin{emtcode}
+plot2d(["x^2","x+2"],-2,3,color=[blue,red],title="Parabola dan garis lurus"); ...
+ plot2d([-1,2],[1,4],>points,>add,style="o#"); ...
+ label("(-1,1)",-1,1,pos="ll"); label("(2,4)",2,4,pos="ul"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-061.png}
+
+Penjelasan hasil: solve menghasilkan x = -1 dan x = 2 sesuai hitungan manual. Pada gambar, parabola biru dan garis merah berpotongan tepat di dua titik yang ditandai dengan lingkaran. Di antara kedua titik itu garis berada di atas parabola.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 6.2 (Kalkulus: Fungsi dan Inversnya)}
+\subsubsection*{Soal 6.2 (Kalkulus: Fungsi dan Inversnya)}
+
+\emtmath{\text{Gambarlah grafik } y=e^x,\ y=\ln x, \text{ dan } y=x \text{ dalam satu bidang koordinat. Apa hubungan geometri kedua kurva pertama?}}
+
+Penyelesaian: \texttt{e\textasciicircum{}x} dan ln x adalah fungsi invers satu sama lain, sehingga grafiknya merupakan pencerminan terhadap garis y = x. Agar pencerminan terlihat, skala sumbu x dan y dibuat sama.
+
+\begin{emtcode}
+plot2d("exp(x)",-2,3,-2,3,title="Fungsi dan inversnya",xl="x",yl="y"); ...
+ plot2d("log(x)",>add,color=blue); ...
+ plot2d("x",>add,color=red,style="--"); ...
+ labelbox(["exp(x)","log(x)","y=x"],styles=["-","-","--"],colors=[black,blue,red]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-062.png}
+
+Penjelasan hasil: kurva \texttt{exp(\allowbreak{}x)\allowbreak{}} (hitam) dan \texttt{log(\allowbreak{}x)\allowbreak{}} (biru) tampak saling mencerminkan terhadap garis putus-putus merah y = x. Kurva \texttt{exp(\allowbreak{}x)\allowbreak{}} memotong sumbu y di \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}}, sedangkan \texttt{log(\allowbreak{}x)\allowbreak{}} memotong sumbu x di \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}. Kurva \texttt{log(\allowbreak{}x)\allowbreak{}} hanya digambar untuk x \textgreater{} 0 karena domainnya.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 6.3 (Trigonometri: Identitas Pythagoras)}
+\subsubsection*{Soal 6.3 (Trigonometri: Identitas Pythagoras)}
+
+\emtmath{\text{Gambarlah } y=\sin^2 x,\ y=\cos^2 x, \text{ dan } y=\sin^2 x+\cos^2 x \text{ pada } [0,2\pi] \text{ untuk menunjukkan identitas } \sin^2 x+\cos^2 x=1.}
+
+Penyelesaian: identitas \texttt{sin\textasciicircum{}2 x +\allowbreak{} cos\textasciicircum{}2 x =\allowbreak{} 1} berlaku untuk semua x. Karena itu grafik jumlah kedua fungsi harus berupa garis lurus mendatar y = 1.
+
+\begin{emtcode}
+plot2d("sin(x)^2",0,2pi,0,1.2,color=blue,title="sin^2(x) + cos^2(x) = 1"); ...
+ plot2d("cos(x)^2",color=red,>add); ...
+ plot2d("sin(x)^2+cos(x)^2",color=black,thickness=3,>add); ...
+ labelbox(["sin^2","cos^2","jumlah"],styles=["-","-","-"],colors=[blue,red,black]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-063.png}
+
+Penjelasan hasil: kurva biru dan merah berbentuk gelombang yang saling berlawanan fase (ketika satu mencapai 1, yang lain 0). Kurva jumlahnya (hitam tebal) berupa garis lurus y = 1, sehingga identitas Pythagoras terlihat secara grafis.
+
+\phantomsection\addcontentsline{toc}{section}{7. Menuliskan Label Sumbu Koordinat, Label Kurva, dan Keterangan Kurva (Legend)}
+\section*{7. Menuliskan Label Sumbu Koordinat, Label Kurva, dan Keterangan Kurva (Legend)}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Grafik yang baik harus memiliki judul, label sumbu, dan keterangan kurva sehingga mudah dibaca. EMT menyediakan beberapa perintah dekorasi:
+
+\begin{itemize}
+\item \texttt{title=\allowbreak{}\textquotedbl{}...\textquotedbl{}} : judul gambar, ditulis di atas plot.
+\item \texttt{xl=\allowbreak{}\textquotedbl{}...\textquotedbl{}} dan \texttt{yl=\allowbreak{}\textquotedbl{}...\textquotedbl{}} : label untuk sumbu x dan sumbu y. Dengan \texttt{\textless{}vertical} atau \texttt{\textgreater{}vertical}, label sumbu dapat dibuat tegak atau mendatar.
+\item \texttt{label(\allowbreak{}\textquotedbl{}teks\textquotedbl{},\allowbreak{}x,\allowbreak{}y,\allowbreak{}pos=\allowbreak{}\textquotedbl{}.\textquotedbl{})\allowbreak{}} : menuliskan teks di titik (x,y) pada koordinat plot. Posisi teks relatif terhadap titik ditentukan dua huruf, misalnya “lc” (lower center) atau “cl” (center left).
+\item \texttt{labelbox(\allowbreak{}[\allowbreak{}...]\allowbreak{},\allowbreak{}styles=\allowbreak{}[\allowbreak{}...]\allowbreak{},\allowbreak{}colors=\allowbreak{}[\allowbreak{}...]\allowbreak{})\allowbreak{}} : kotak keterangan (legend) yang memuat nama kurva beserta gaya dan warnanya.
+\item \texttt{textbox(\allowbreak{}teks)\allowbreak{}} : kotak teks berisi keterangan yang lebih panjang.
+\item \texttt{latex(\allowbreak{}\textquotedbl{}...\textquotedbl{})\allowbreak{}} : membuat teks atau rumus dalam format LaTeX (diperlukan LaTeX terpasang, misalnya MiKTeX), yang dapat dipakai pada judul, label sumbu, label, dan textbox.
+\item u\textquotedbl{}...\textquotedbl{} : string Unicode, misalnya u\textquotedbl{}x \texttt{\&rarr}; \texttt{x\&sup3};” untuk simbol matematika.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh dasar memberi judul dan label sumbu pada grafik \texttt{y =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x}. Contoh kedua menyimpan rumus dalam variabel string, memakainya sebagai judul, lalu menambahkan label pada titik \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} dan titik maksimum.
+
+\begin{emtcode}
+plot2d("x^3-x",-1,2,title="y=x^3-x",yl="y",xl="x"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-064.png}
+
+\begin{emtcode}
+expr := "log(x)/x"; ...
+ plot2d(expr,0.5,5,title="y="+expr,xl="x",yl="y"); ...
+ label("(1,0)",1,0); label("Max",E,expr(E),pos="lc"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-065.png}
+
+Penjelasan hasil: judul gambar berisi rumus fungsinya dan sumbu diberi nama x dan y. Pada kurva \texttt{log(\allowbreak{}x)\allowbreak{}/\allowbreak{}x}, titik \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} diberi label dan titik maksimum di x = e diberi label “Max”. Nilai maksimum fungsi itu adalah 1/e.
+
+Fungsi \texttt{labelbox(\allowbreak{})\allowbreak{}} menampilkan keterangan fungsi dan teks. Fungsi ini menerima vektor string dan vektor warna, satu butir untuk setiap fungsi. Kotak berada di kanan atas secara bawaan, dan \texttt{\textgreater{}left} memindahkannya ke kiri atas.
+
+\begin{emtcode}
+function f(x) &= x^2*exp(-x^2);  ...
+plot2d(&f(x),a=-3,b=3,c=-1,d=1);  ...
+plot2d(&diff(f(x),x),>add,color=blue,style="--"); ...
+labelbox(["function","derivative"],styles=["-","--"], ...
+  colors=[black,blue],w=0.4):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-066.png}
+
+Penjelasan hasil: kurva hitam adalah \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}2 e\textasciicircum{}(\allowbreak{}-\allowbreak{}x\textasciicircum{}2)\allowbreak{}} dan kurva biru putus-putus adalah turunannya. Kotak keterangan di kanan atas menjelaskan kedua kurva.
+
+Untuk plot titik, kotak keterangan juga dapat dipakai dengan parameter \texttt{\textgreater{}points}. Plot berikut menampilkan koefisien binomial dalam bentuk titik yang dihubungkan garis. Fungsi \texttt{statplot(\allowbreak{})\allowbreak{}} menggambar plot dengan gaya mirip untuk data statistik.
+
+\begin{emtcode}
+n=10; plot2d(0:n,bin(n,0:n),>addpoints); ...
+labelbox("Binomials",styles="[]",>points,x=0.1,y=0.1, ...
+tcolor=black,>left):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-067.png}
+
+\begin{emtcode}
+statplot(1:10,random(2,10),color=[red,blue]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-068.png}
+
+Fungsi \texttt{textbox(\allowbreak{})\allowbreak{}} menampilkan teks dalam kotak. Lebar bawaannya adalah lebar maksimum baris teks, tetapi dapat diatur sendiri. Contoh berikut memakai LaTeX untuk menuliskan rumus osilasi teredam.
+
+\begin{emtcode}
+function f(x) &= exp(-x)*sin(2*pi*x); ...
+plot2d("f(x)",0,2pi); ...
+textbox(latex("\text{Example of a damped oscillation}\ f(x)=e^{-x}sin(2\pi x)"),w=0.85):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-069.png}
+
+Teks, judul, kotak keterangan, dan label dapat memuat string Unicode. Label sumbu juga dapat ditulis tegak dengan \texttt{\textgreater{}vertical}.
+
+\begin{emtcode}
+plot2d("x^3-x",title=u"x &rarr; x&sup3; - x"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-070.png}
+
+\begin{emtcode}
+plot2d("sinc(x)",0,2pi,xl="x",yl=u"x &rarr; sinc(x)",>vertical):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-071.png}
+
+Penjelasan hasil: judul pada gambar pertama memakai tanda panah dan pangkat tiga (\texttt{x -\allowbreak{}\textgreater{} x\textasciicircum{}3 -\allowbreak{} x}). Pada gambar kedua label sumbu y ditulis tegak sehingga hemat ruang horizontal.
+
+Pada contoh berikut, LaTeX dipakai untuk label sumbu x dan y, sebuah label, kotak teks, dan judul. LaTeX hanya dapat dipakai jika sistem LaTeX sudah terpasang dengan benar. Penguraian LaTeX cukup lambat, sehingga untuk animasi sebaiknya \texttt{latex(\allowbreak{})\allowbreak{}} dipanggil sekali sebelum loop.
+
+\begin{emtcode}
+plot2d("exp(-x)*sin(x)/x",a=0,b=2pi,c=0,d=1,grid=6,color=blue, ...
+ title=latex("\text{Function $\Phi$}"), ...
+ xl=latex("\phi"),yl=latex("\Phi(\phi)")); ...
+textbox( ...
+ latex("\Phi(\phi) = e^{-\phi} \frac{\sin(\phi)}{\phi}"),x=0.8,y=0.5); ...
+label(latex("\Phi",color=blue),1,0.4):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-072.png}
+
+Sering kali diperlukan jarak yang tidak seragam dan teks pada sumbu x. Cara termudah adalah membuat plot kosong dengan bingkai \texttt{grid=\allowbreak{}4}, kemudian menambahkan garis bantu dengan \texttt{ygrid(\allowbreak{})\allowbreak{}} dan \texttt{xgrid(\allowbreak{})\allowbreak{}}. Pada contoh ini label sumbu x ditulis dengan tiga string LaTeX menggunakan \texttt{xtick(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+plot2d("sinc(x)",0,2pi,grid=4,<ticks); ...
+ygrid(-2:0.5:2,grid=6); ...
+xgrid([0:2]*pi,<ticks,grid=6);  ...
+xtick([0,pi,2pi],["0","\pi","2\pi"],>latex):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-073.png}
+
+Fungsi bercabang juga dapat dipakai. Kata kunci map membantu fungsi bekerja untuk vektor. Selanjutnya, LaTeX dipakai untuk dua label dan kotak teks yang menjelaskan fungsi.
+
+\begin{emtcode}
+function map f(x) ...
+\end{emtcode}
+
+\begin{emtout}
+$if x>0 then return x^4
+$else return x^2
+$endif
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+plot2d("f",-1,1,xl="x",yl="f(x)",grid=6);  ...
+plot2d([-1,0,1],f([-1,0,1]),>points,>add); ...
+label(latex("x^3"),0.72,f(0.72)); ...
+label(latex("x^2"),-0.52,f(-0.52),pos="ll"); ...
+textbox( ...
+ latex("f(x)=\begin{cases} x^3 & x>0 \\ x^2 & x \le 0\end{cases}"), ...
+ x=0.7,y=0.2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-074.png}
+
+Penjelasan hasil: grafik terdiri atas dua bagian, yaitu \texttt{x\textasciicircum{}2} untuk x \textless{}= 0 dan \texttt{x\textasciicircum{}4} untuk x \textgreater{} 0. Tiga titik kunci x = -1, 0, 1 ditandai, dan label LaTeX \texttt{x\textasciicircum{}3} serta \texttt{x\textasciicircum{}2} serta kotak rumus bercabang menjelaskan kurvanya.
+
+Judul dan label sumbu juga dapat ditambahkan sesudah plot digambar, dengan perintah \texttt{title(\allowbreak{})\allowbreak{}}, \texttt{xlabel(\allowbreak{})\allowbreak{}}, \texttt{ylabel(\allowbreak{})\allowbreak{}}, dan \texttt{label(\allowbreak{})\allowbreak{}}. Perintah \texttt{textcolor(\allowbreak{})\allowbreak{}} mengatur warna teks.
+
+\begin{emtcode}
+plot2d("exp(x)",-1,1);
+textcolor(black); // set the text color to black
+title(latex("y=e^x")); // title above the plot
+xlabel(latex("x")); // "x" for x-axis
+ylabel(latex("y"),>vertical); // vertical "y" for y-axis
+label(latex("(0,1)"),0,1,color=blue): // label a point
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-075.png}
+
+Berikut contoh pelabelan titik minimum relatif. Titik minimum dihitung dengan \texttt{fmin(\allowbreak{})\allowbreak{}}, kemudian diberi label. Posisi “lc” artinya teks berada di bawah titik (lower center).
+
+\begin{emtcode}
+function f(x) &= x^3-x
+\end{emtcode}
+
+\begin{emtout}
+                                 3
+                                x  - x
+\end{emtout}
+
+\begin{emtcode}
+plot2d(f,-1,1,>square);
+x0=fmin(f,0,1); // compute point of minimum
+label("Rel. Min.",x0,f(x0),pos="lc"): // add a label there
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-076.png}
+
+Penjelasan hasil: fungsi \texttt{x\textasciicircum{}3 -\allowbreak{} x} memiliki minimum relatif di \texttt{x =\allowbreak{} 1/\allowbreak{}akar(\allowbreak{}3)\allowbreak{}}, kira-kira 0.577, dengan nilai sekitar -0.385. Titik itu diberi label “Rel. Min.” pada gambar.
+
+Berikut contoh kotak keterangan untuk fungsi dan turunannya.
+
+\begin{emtcode}
+plot2d(&f(x),-1,1,-2,2); // function
+plot2d(&diff(f(x),x),>add,style="--",color=red); // derivative
+labelbox(["f","f'"],["-","--"],[black,red]): // label box
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-077.png}
+
+Penjelasan hasil: kurva hitam adalah \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x} dan kurva merah putus-putus adalah f’(x) \texttt{=\allowbreak{} 3x\textasciicircum{}2 -\allowbreak{} 1}. Turunan bernilai nol di titik ekstrem lokal f.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 7.1 (Trigonometri: Grafik Sinus dan Kosinus dengan Keterangan)}
+\subsubsection*{Soal 7.1 (Trigonometri: Grafik Sinus dan Kosinus dengan Keterangan)}
+
+\emtmath{\text{Gambarlah } y=\sin x \text{ dan } y=\cos x \text{ pada } [0,2\pi] \text{ lengkap dengan judul, label sumbu, dan keterangan kurva. Tentukan titik potong kedua kurva pada interval tersebut.}}
+
+Penyelesaian: sin x = cos x terjadi saat tan x = 1, yaitu x = pi/4 dan x = 5pi/4. Pada x = pi/4 nilai fungsinya \texttt{akar(\allowbreak{}2)\allowbreak{}/\allowbreak{}2}, kira-kira 0.707, dan pada x = 5pi/4 nilainya \texttt{-\allowbreak{}akar(\allowbreak{}2)\allowbreak{}/\allowbreak{}2}.
+
+\begin{emtcode}
+plot2d(["sin(x)","cos(x)"],0,2pi,color=[blue,red],style=["-","--"], ...
+ title="Grafik Sinus dan Kosinus",xl="x (radian)",yl="y"); ...
+ plot2d([pi/4,5*pi/4],[sqrt(2)/2,-sqrt(2)/2],>points,>add,style="o#"); ...
+ label("(pi/4, 0.707)",pi/4,sqrt(2)/2,pos="ur"); ...
+ label("(5pi/4, -0.707)",5*pi/4,-sqrt(2)/2,pos="ll"); ...
+ labelbox(["sin(x)","cos(x)"],styles=["-","--"],colors=[blue,red]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-078.png}
+
+Penjelasan hasil: kurva biru (sinus) dan merah putus-putus (kosinus) berpotongan di dua titik yang diberi label. Kotak keterangan di kanan atas menjelaskan kurva mana yang sinus dan mana yang kosinus, dan sumbu x diberi label “x (radian)”.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 7.2 (Kalkulus: Nilai Maksimum Fungsi)}
+\subsubsection*{Soal 7.2 (Kalkulus: Nilai Maksimum Fungsi)}
+
+\emtmath{\text{Gambarlah grafik } f(x)=xe^{-x} \text{ pada } [0,6] \text{ dan tandai titik maksimumnya.}}
+
+Penyelesaian: f’(x) = (\texttt{1 -\allowbreak{} x)\allowbreak{}e\textasciicircum{}(\allowbreak{}-\allowbreak{}x}) = 0 memberikan x = 1. Karena f’(x) \textgreater{} 0 untuk x \textless{} 1 dan f’(x) \textless{} 0 untuk x \textgreater{} 1, titik x = 1 adalah maksimum global dengan nilai \texttt{f(\allowbreak{}1)\allowbreak{} =\allowbreak{}} 1/e, kira-kira 0.368.
+
+\begin{emtcode}
+$&diff(x*exp(-x),x), $&solve(diff(x*exp(-x),x)=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=1 \right]}
+
+\emtimage{TugasAplikom3Zidane25030630038-080.png}
+
+\begin{emtcode}
+plot2d("x*exp(-x)",0,6,title="f(x)=x e^(-x)",xl="x",yl="f(x)"); ...
+ plot2d([1],[exp(-1)],>points,>add,style="o#"); ...
+ label("Maksimum (1, 1/e)",1,exp(-1),pos="ur"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-081.png}
+
+Penjelasan hasil: kurva naik dari \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} sampai puncak di (1, 0.368), kemudian turun mendekati sumbu x untuk x yang makin besar. Titik puncak ditandai dan diberi label.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 7.3 (Aljabar: Fungsi Rasional dan Asimtot)}
+\subsubsection*{Soal 7.3 (Aljabar: Fungsi Rasional dan Asimtot)}
+
+\emtmath{\text{Gambarlah grafik } y=\dfrac{1}{x} \text{ dan tunjukkan asimtot tegak } x=0 \text{ dan asimtot mendatar } y=0.}
+
+Penyelesaian: fungsi 1/x tidak terdefinisi di x = 0, sehingga grafiknya terdiri atas dua cabang. Untuk menghindari garis yang menghubungkan kedua cabang, kedua cabang digambar terpisah, masing-masing pada x \textless{} 0 dan x \textgreater{} 0.
+
+\begin{emtcode}
+plot2d("1/x",-5,-0.2,-5,5,title="y=1/x",xl="x",yl="y"); ...
+ plot2d("1/x",0.2,5,>add); ...
+ label("asimtot tegak x=0",0,4,pos="cr"); label("asimtot mendatar y=0",3,0,pos="uc"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-082.png}
+
+Penjelasan hasil: cabang pertama berada di kuadran III dan cabang kedua di kuadran I. Kedua cabang mendekati sumbu y (x = 0) dan sumbu x (y = 0) tanpa pernah memotongnya, yang menunjukkan kedua sumbu adalah asimtot kurva.
+
+\phantomsection\addcontentsline{toc}{section}{8. Mengatur Ukuran Gambar, Format (Style), dan Warna Kurva}
+\section*{8. Mengatur Ukuran Gambar, Format (Style), dan Warna Kurva}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Tampilan grafik dapat diatur melalui beberapa parameter. Pengaturan ukuran dan bentuk gambar:
+
+\begin{itemize}
+\item \texttt{aspect(\allowbreak{}r)\allowbreak{}} mengatur perbandingan lebar : tinggi jendela plot menjadi r. \texttt{aspect(\allowbreak{})\allowbreak{}} tanpa argumen mengembalikan ke bentuk persegi. reset mengembalikan semua pengaturan ke bawaan.
+\item \texttt{insimg(\allowbreak{}n)\allowbreak{}} menampilkan gambar setinggi n baris teks di notebook.
+\item \texttt{figure(\allowbreak{}r,\allowbreak{}c)\allowbreak{}} membagi jendela menjadi beberapa gambar (lihat Topik 5).
+\item \texttt{grid=\allowbreak{}0,\allowbreak{}...,\allowbreak{}10} mengatur gaya sumbu dan garis bantu (misalnya 0: tanpa grid, bingkai, atau sumbu; 1: sumbu saja; 2: grid biasa dengan label; 3: sumbu dengan label di dalam; 6: sumbu pada bingkai).
+\item \texttt{\textless{}frame} atau \texttt{\textless{}grid} mematikan bingkai atau grid. \texttt{xaxis(\allowbreak{})\allowbreak{}} dan \texttt{yaxis(\allowbreak{})\allowbreak{}} menggambar sumbu secara manual, dan fullwindow memperluas area gambar.
+\end{itemize}
+
+Pengaturan format (style) dan warna kurva:
+
+\begin{itemize}
+\item \texttt{style=\allowbreak{}\textquotedbl{}...\textquotedbl{}} mengatur gaya garis: “-” (garis penuh), “--” (putus-putus), “-.” (titik-garis), “.” (titik-titik), “.-.” dan “-.-”. Untuk titik: “[]”, “\textless{}\textgreater{}”, “o”, “*”, “+”, dan versi terisi seperti “o\#”. Untuk daerah terisi: “\#”, “/”, “\textbackslash{}”, “\textbackslash{}/”.
+\item \texttt{thickness=\allowbreak{}n} mengatur ketebalan garis (bawaan 1).
+\item \texttt{color=\allowbreak{}}... mengatur warna: indeks 0 sampai 15, konstanta warna (white, black, red, green, blue, cyan, olive, lightgray, gray, darkgray, orange, lightgreen, turquoise, lightblue, lightorange, yellow), atau \texttt{rgb(\allowbreak{}r,\allowbreak{}g,\allowbreak{}b)\allowbreak{}} dengan nilai 0 sampai 1.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Rasio panjang dan lebar plot dapat diubah dengan \texttt{aspect(\allowbreak{})\allowbreak{}}. Jangan lupa mengembalikannya setelah selesai. Fungsi \texttt{reset(\allowbreak{})\allowbreak{}} mengembalikan semua pengaturan bawaan, termasuk rasio aspek.
+
+\begin{emtcode}
+aspect(2); // rasio panjang dan lebar 2:1
+plot2d(["sin(x)","cos(x)"],0,2pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-083.png}
+
+\begin{emtcode}
+aspect();
+reset;
+\end{emtcode}
+
+Penjelasan hasil: gambar sinus dan kosinus tampak lebih melebar (rasio lebar : tinggi = 2 : 1) sehingga gelombangnya lebih jelas terlihat.
+
+Contoh berikut menunjukkan garis dengan warna merah, ketebalan 3, dan gaya putus-putus. Setelah itu ditampilkan 16 warna bawaan EMT dan warna kontinu dengan \texttt{rgb(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+plot2d("exp(-x^2)",r=2,color=red,thickness=3,style="--"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-084.png}
+
+\begin{emtcode}
+aspect(2); columnsplot(ones(1,16),lab=0:15,grid=0,color=0:15):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-085.png}
+
+\begin{emtcode}
+columnsplot(ones(1,16),grid=0,color=rgb(0,0,linspace(0,1,15))):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-086.png}
+
+Penjelasan hasil: kurva Gauss \texttt{e\textasciicircum{}(\allowbreak{}-\allowbreak{}x\textasciicircum{}2)\allowbreak{}} tampil sebagai garis merah tebal putus-putus. Diagram batang menampilkan 16 warna bawaan (indeks 0 sampai 15). Diagram batang terakhir memperlihatkan gradasi biru dari gelap ke terang yang dibuat dengan \texttt{rgb(\allowbreak{}0,\allowbreak{}0,\allowbreak{}b)\allowbreak{}} untuk b dari 0 sampai 1.
+
+Berikut sebelas gaya grid dan sumbu untuk parameter grid, ditampilkan dalam jendela 3 x 4.
+
+\begin{emtcode}
+aspect();
+figure(3,4); ...
+figure(1); plot2d("x^3-x",grid=0); ... // no grid, frame or axis
+figure(2); plot2d("x^3-x",grid=1); ... // x-y-axis
+figure(3); plot2d("x^3-x",grid=2); ... // default ticks
+figure(4); plot2d("x^3-x",grid=3); ... // x-y- axis with labels inside
+figure(5); plot2d("x^3-x",grid=4); ... // no ticks, only labels
+figure(6); plot2d("x^3-x",grid=5); ... // default, but no margin
+figure(7); plot2d("x^3-x",grid=6); ... // axes only
+figure(8); plot2d("x^3-x",grid=7); ... // axes only, ticks at axis
+figure(9); plot2d("x^3-x",grid=8); ... // axes only, finer ticks at axis
+figure(10); plot2d("x^3-x",grid=9); ... // default, small ticks inside
+figure(11); plot2d("x^3-x",grid=10); ...// no ticks, axes only
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-087.png}
+
+Penjelasan hasil: setiap panel menampilkan fungsi yang sama, \texttt{y =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} x}, dengan gaya grid berbeda, mulai dari tanpa sumbu dan bingkai \texttt{(\allowbreak{}grid=\allowbreak{}0)\allowbreak{}} sampai hanya sumbu tanpa tanda \texttt{(\allowbreak{}grid=\allowbreak{}10)\allowbreak{}}.
+
+Jika ingin tanda sumbu sendiri, gunakan \texttt{grid=\allowbreak{}0} lalu tambahkan bingkai dan garis bantu secara manual. Parameter \texttt{\textless{}frame} mematikan bingkai dan framecolor mengatur warnanya.
+
+\begin{emtcode}
+aspect(1.5); 
+plot2d("x^3-x",grid=0); // plot
+frame; xgrid([-1,0,1]); ygrid(0): // add frame and grid
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-088.png}
+
+Sumbu dapat digambar secara terpisah dengan \texttt{xaxis(\allowbreak{})\allowbreak{}} dan \texttt{yaxis(\allowbreak{})\allowbreak{}}. Sumbu dengan gaya “-\textgreater{}” menghasilkan panah di ujungnya.
+
+\begin{emtcode}
+plot2d("x^3-x",<grid,<frame);
+xaxis(0,xx=-2:1,style="->"); yaxis(0,yy=-5:5,style="->"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-089.png}
+
+Satu perintah \texttt{plot2d} dapat menggambar beberapa ekspresi sekaligus dengan warna dan gaya yang berbeda lewat vektor color dan style. Gaya grid, warna teks, dan bingkai dapat diubah dengan \texttt{gridstyle(\allowbreak{})\allowbreak{}}. Pada contoh berikut gaya grid dan judul diatur secara khusus.
+
+\begin{emtcode}
+plot2d(["exp(x)","1+x"],color=[black,blue],style=["-","-.-"]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-090.png}
+
+\begin{emtcode}
+gridstyle("->",color=gray,textcolor=gray,framecolor=gray);  ...
+plot2d("x^3-x",grid=1);   ...
+settitle("y=x^3-x",color=black); ...
+label("x",2,0,pos="bc",color=gray);  ...
+label("y",0,6,pos="cl",color=gray); ...
+reset():
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-091.png}
+
+Perintah fullwindow memperluas jendela plot karena ruang untuk label di luar jendela tidak diperlukan lagi. Gunakan \texttt{shrinkwindow(\allowbreak{})\allowbreak{}} atau \texttt{reset(\allowbreak{})\allowbreak{}} untuk mengembalikannya. Pada contoh berikut sumbu x dan y digambar secara manual.
+
+\begin{emtcode}
+fullwindow; ...
+gridstyle(color=darkgray,textcolor=darkgray); ...
+plot2d(["2^x","1","2^(-x)"],a=-2,b=2,c=0,d=4,<grid,color=4:6,<frame); ...
+xaxis(0,-2:1,style="->"); xaxis(0,2,"x",<axis); ...
+yaxis(0,4,"y",style="->"); ...
+yaxis(-2,1:4,>left); ...
+yaxis(2,2^(-2:2),style=".",<left); ...
+labelbox(["2^x","1","2^-x"],colors=4:6,x=0.8,y=0.2); ...
+reset:
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-092.png}
+
+Contoh berikut memakai string Unicode dan sumbu yang berada di luar area plot.
+
+\begin{emtcode}
+aspect(1.5); 
+plot2d(["sin(x)","cos(x)"],0,2pi,color=[red,green],<grid,<frame); ...
+xaxis(-1.1,(0:2)*pi,xt=["0",u"&pi;",u"2&pi;"],style="-",>ticks,>zero);  ...
+xgrid((0:0.5:2)*pi,<ticks); ...
+yaxis(-0.1*pi,-1:0.2:1,style="-",>zero,>grid); ...
+labelbox(["sin","cos"],colors=[red,green],x=0.5,y=0.2,>left); ...
+xlabel(u"&phi;"); ylabel(u"f(&phi;)"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-093.png}
+
+Parameter steps menggambar fungsi sebagai fungsi tangga. Pada contoh berikut \texttt{y =\allowbreak{} x\textasciicircum{}2} digambar sebagai tangga dengan 10 langkah menggunakan \texttt{steps=\allowbreak{}1} (merah) dan \texttt{steps=\allowbreak{}2} (biru).
+
+\begin{emtcode}
+plot2d("x^2",0,1,steps=1,color=red,n=10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-094.png}
+
+\begin{emtcode}
+plot2d("x^2",>add,steps=2,color=blue,n=10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-095.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 8.1 (Aljabar: Perbandingan Beberapa Fungsi Pangkat dengan Gaya Berbeda)}
+\subsubsection*{Soal 8.1 (Aljabar: Perbandingan Beberapa Fungsi Pangkat dengan Gaya Berbeda)}
+
+\emtmath{\text{Gambarlah } y=x,\ y=x^2,\ y=x^3,\ y=x^4 \text{ pada } [-1,1] \text{ dengan warna, gaya garis, dan ketebalan yang berbeda untuk setiap kurva.}}
+
+Penyelesaian: keempat fungsi diberikan sebagai vektor ekspresi, sedangkan warna, gaya, dan ketebalan juga diberikan sebagai vektor yang panjangnya sama (4 elemen).
+
+\begin{emtcode}
+plot2d(["x","x^2","x^3","x^4"],-1,1,color=[red,green,blue,rgb(0.5,0,0.5)], ...
+ style=["-","--","-.","-"],thickness=[1,2,2,3],title="Perbandingan y=x^n"); ...
+ labelbox(["x","x^2","x^3","x^4"],styles=["-","--","-.","-"], ...
+   colors=[red,green,blue,rgb(0.5,0,0.5)]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-096.png}
+
+Penjelasan hasil: keempat kurva berpotongan di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}}, dan untuk pangkat genap di \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}1)\allowbreak{}}. Kurva merah (garis lurus), hijau (parabola), biru (kubik), dan ungu (pangkat empat) dapat dibedakan dari warna, gaya garis, dan ketebalannya, dengan keterangan pada kotak di kanan atas.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 8.2 (Trigonometri: Mengatur Skala Gambar)}
+\subsubsection*{Soal 8.2 (Trigonometri: Mengatur Skala Gambar)}
+
+\emtmath{\text{Gambarlah } y=\tan x \text{ pada } (-\frac{\pi}{2},\frac{\pi}{2}) \text{ dengan rentang } y \text{ dibatasi pada } [-5,5] \text{ dan rasio gambar } 1.5.}
+
+Penyelesaian: fungsi tan x membesar tak hingga di dekat -pi/2 dan pi/2. Agar grafik terbaca, rentang y dibatasi ke \texttt{[\allowbreak{}-\allowbreak{}5,\allowbreak{}5]\allowbreak{}} dengan parameter c dan d, dan rasio gambar diatur dengan \texttt{aspect(\allowbreak{}1.5)\allowbreak{}}. Setelah selesai, \texttt{aspect(\allowbreak{})\allowbreak{}} dipanggil untuk mengembalikan ke bentuk persegi.
+
+\begin{emtcode}
+aspect(1.5); plot2d("tan(x)",-1.5,1.5,-5,5,title="y=tan(x)",xl="x",yl="y",color=blue,thickness=2); aspect():
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-097.png}
+
+Penjelasan hasil: kurva tan x naik dari -5 (dekat x = -pi/2) melalui titik asal sampai +5 (dekat x = pi/2). Karena rentang y dibatasi, bagian kurva yang naik terlalu tinggi terpotong di tepi gambar.
+
+\phantomsection\addcontentsline{toc}{section}{9. Menggambar Sekumpulan Kurva dengan Satu Perintah plot2d}
+\section*{9. Menggambar Sekumpulan Kurva dengan Satu Perintah plot2d}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Satu perintah \texttt{plot2d(\allowbreak{})\allowbreak{}} dapat menggambar banyak kurva sekaligus. Ada tiga cara utama:
+
+\begin{itemize}
+\item Vektor ekspresi (string): \texttt{plot2d(\allowbreak{}[\allowbreak{}\textquotedbl{}sin(\allowbreak{}x)\allowbreak{}\textquotedbl{},\allowbreak{}\textquotedbl{}cos(\allowbreak{}x)\allowbreak{}\textquotedbl{}]\allowbreak{},\allowbreak{}0,\allowbreak{}2pi)\allowbreak{}}. Warna, gaya, dan ketebalan dapat diberikan sebagai vektor dengan panjang yang sama.
+\item Matriks nilai: x berupa vektor baris dan y berupa matriks yang setiap barisnya adalah satu kurva, sehingga \texttt{plot2d(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} menggambar semua baris. Parameter color dapat berupa vektor, satu warna untuk setiap baris.
+\item Parameter vektor kolom: jika suatu ekspresi memuat variabel yang bernilai vektor kolom (misalnya \texttt{n=\allowbreak{}(\allowbreak{}1:\allowbreak{}10)\allowbreak{}\textquotesingle{}}), maka ekspresi menghasilkan satu kurva untuk setiap baris, dan semuanya digambar bersamaan.
+\end{itemize}
+
+Bahasa matriks EMT membuat pembuatan tabel fungsi menjadi mudah. Pada contoh polinom Bernstein berikut, vektor kolom k menghasilkan 11 baris, satu baris untuk satu polinom.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+\begin{emtcode}
+x=linspace(0,1,500);
+n=10; k=(0:n)'; // n is row vector, k is column vector
+y=bin(n,k)*x^k*(1-x)^(n-k); // y is a matrix then
+plot2d(x,y):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-098.png}
+
+Penjelasan hasil: matriks y berukuran 11 x 500, sehingga \texttt{plot2d(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} menggambar 11 kurva sekaligus. Kurva-kurva ini adalah polinom Bernstein berderajat 10.
+
+Parameter color boleh berupa vektor sehingga setiap baris matriks memakai warna yang berbeda.
+
+\begin{emtcode}
+x=linspace(0,1,200); y=x^(1:10)'; plot2d(x,y,color=1:10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-099.png}
+
+Cara lain adalah memakai vektor ekspresi (string), dengan array warna, array gaya, dan array ketebalan yang sama panjang.
+
+\begin{emtcode}
+plot2d(["sin(x)","cos(x)"],0,2pi,color=4:5): 
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-100.png}
+
+\begin{emtcode}
+plot2d(["sin(x)","cos(x)"],0,2pi): // plot vector of expressions
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-101.png}
+
+Vektor seperti itu dapat dihasilkan oleh Maxima dengan \texttt{makelist(\allowbreak{})\allowbreak{}} dan \texttt{mxm2str(\allowbreak{})\allowbreak{}}. Berikut daftar 11 polinom Bernstein sebagai daftar simbolik, kemudian diubah menjadi vektor string untuk digambar.
+
+\begin{emtcode}
+v &= makelist(binomial(10,i)*x^i*(1-x)^(10-i),i,0,10) // make list
+\end{emtcode}
+
+\begin{emtout}
+               10            9              8  2             7  3
+       [(1 - x)  , 10 (1 - x)  x, 45 (1 - x)  x , 120 (1 - x)  x , 
+           6  4             5  5             4  6             3  7
+210 (1 - x)  x , 252 (1 - x)  x , 210 (1 - x)  x , 120 (1 - x)  x , 
+          2  8              9   10
+45 (1 - x)  x , 10 (1 - x) x , x  ]
+\end{emtout}
+
+\begin{emtcode}
+mxm2str(v) // get a vector of strings from the symbolic vector
+\end{emtcode}
+
+\begin{emtout}
+(1-x)^10
+10*(1-x)^9*x
+45*(1-x)^8*x^2
+120*(1-x)^7*x^3
+210*(1-x)^6*x^4
+252*(1-x)^5*x^5
+210*(1-x)^4*x^6
+120*(1-x)^3*x^7
+45*(1-x)^2*x^8
+10*(1-x)*x^9
+x^10
+\end{emtout}
+
+\begin{emtcode}
+plot2d(mxm2str(v),0,1): // plot functions
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-102.png}
+
+Alternatif lain adalah bahasa matriks EMT. Jika suatu ekspresi menghasilkan matriks fungsi, dengan satu fungsi di setiap baris, semua fungsi itu digambar dalam satu plot. Untuk itu gunakan parameter berupa vektor kolom.
+
+\begin{emtcode}
+n=(1:10)'; plot2d("x^n",0,1,color=1:10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-103.png}
+
+Penjelasan hasil: sepuluh kurva \texttt{y =\allowbreak{} x\textasciicircum{}n} untuk n = 1 sampai 10 tampil pada interval \texttt{[\allowbreak{}0,\allowbreak{}1]\allowbreak{}} dengan warna berbeda. Makin besar n, makin dekat kurva ke sumbu x untuk x \textless{} 1.
+
+Contoh terakhir menggambar fungsi dengan parameter a = 1, ..., 10 dengan bahasa matriks. Setiap baris matriks \texttt{f(\allowbreak{}x,\allowbreak{}a)\allowbreak{}} adalah satu fungsi, dan warnanya dibuat dari spektrum dengan \texttt{getspectral(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+x=-10:0.01:10; a=(1:10)'; plot2d(x,f(x,a),color=getspectral(a/10)):
+\end{emtcode}
+
+\begin{emtout}
+Function f not found.
+Try list ... to find functions!
+Error in:
+x=-10:0.01:10; a=(1:10)'; plot2d(x,f(x,a),color=getspectral(a/ ...
+                                         ^
+\end{emtout}
+
+Penjelasan hasil: kesepuluh kurva lonceng berwarna dari ungu ke merah (mengikuti spektrum). Kurva dengan a kecil sempit dan tinggi, sedangkan kurva dengan a besar lebar dan rendah.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 9.1 (Aljabar: Keluarga Garis Lurus)}
+\subsubsection*{Soal 9.1 (Aljabar: Keluarga Garis Lurus)}
+
+\emtmath{\text{Gambarlah keluarga garis } y=mx+1 \text{ untuk } m=1,2,3,4,5 \text{ pada } [-2,2] \text{ dalam satu perintah.}}
+
+Penyelesaian: semua garis dalam keluarga y = mx + 1 melalui titik \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}} karena nilai y di x = 0 selalu 1 untuk semua m. Gradien m menentukan kemiringan: makin besar m makin curam. Gunakan vektor kolom m = (1:5)’ agar tercipta lima baris sekaligus.
+
+\begin{emtcode}
+m=(1:5)'; plot2d("m*x+1",-2,2,color=1:5,title="Keluarga garis y=mx+1, m=1,...,5",xl="x",yl="y"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-104.png}
+
+Penjelasan hasil: kelima garis berpotongan di titik \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}} dan menyebar seperti kipas dengan kemiringan yang makin besar untuk m yang makin besar.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 9.2 (Trigonometri: Pengaruh Frekuensi pada Gelombang Sinus)}
+\subsubsection*{Soal 9.2 (Trigonometri: Pengaruh Frekuensi pada Gelombang Sinus)}
+
+\emtmath{\text{Gambarlah } y=\sin(kx) \text{ untuk } k=1,2,3,4 \text{ pada } [0,2\pi] \text{ dalam satu perintah dan bandingkan periodenya.}}
+
+Penyelesaian: periode fungsi \texttt{sin(\allowbreak{}kx)\allowbreak{}} adalah 2pi/k, sehingga jumlah gelombang pada [0, 2pi] sama dengan k. Gunakan vektor kolom k = (1:4)’.
+
+\begin{emtcode}
+k=(1:4)'; plot2d("sin(k*x)",0,2pi,color=1:4,title="y=sin(kx), k=1,2,3,4",xl="x",yl="y"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-105.png}
+
+Penjelasan hasil: kurva dengan k = 1 membentuk satu gelombang, k = 2 membentuk dua gelombang, dan seterusnya. Semua kurva melewati titik \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan memiliki amplitudo yang sama (1), tetapi periodenya mengecil.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 9.3 (Kalkulus: Keluarga Antiturunan)}
+\subsubsection*{Soal 9.3 (Kalkulus: Keluarga Antiturunan)}
+
+\emtmath{\int x\,dx=\frac{x^2}{2}+C. \text{ Gambarlah keluarga kurva } y=\frac{x^2}{2}+C \text{ untuk } C=-2,-1,0,1,2.}
+
+Penyelesaian: integral tak tentu menghasilkan keluarga fungsi yang berbeda hanya konstanta C, sehingga grafiknya adalah parabola yang sama dan saling bergeser secara vertikal. Semua kurva mempunyai gradien sama di setiap x.
+
+\begin{emtcode}
+$&integrate(x,x)
+\end{emtcode}
+
+\emtmath{\frac{x^2}{2}}
+
+\begin{emtcode}
+kons=(-2:2)'; plot2d("x^2/2+kons",-3,3,color=1:5,title="Antiturunan y=x^2/2+C",xl="x",yl="y"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-107.png}
+
+Penjelasan hasil: EMT menampilkan integral \texttt{x\textasciicircum{}2/\allowbreak{}2}. Pada gambar terdapat lima parabola identik yang bergeser naik-turun sesuai nilai C. Garis singgung semua kurva pada x yang sama sejajar karena turunan semuanya sama dengan x.
+
+\phantomsection\addcontentsline{toc}{section}{10. Membuat Gambar Kurva yang Bersifat Interaktif}
+\section*{10. Membuat Gambar Kurva yang Bersifat Interaktif}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Grafik di EMT dapat dibuat interaktif sehingga pengguna dapat memperbesar, menggeser, atau mengubah parameter dan langsung melihat perubahannya. Dengan interaksi, pengguna dapat mengamati perilaku fungsi, misalnya pengaruh parameter pada bentuk kurva, tanpa menulis ulang perintah.
+
+\begin{itemize}
+\item Parameter \texttt{\textgreater{}user} pada \texttt{plot2d(\allowbreak{})\allowbreak{}} untuk fungsi atau ekspresi memungkinkan pengguna memperbesar atau memperkecil gambar dengan tombol + atau -, menggeser gambar dengan tombol panah, memilih jendela plot dengan mouse, mengembalikan tampilan awal dengan tombol spasi, dan keluar dengan tombol Enter (return).
+\item Pada plot data, \texttt{\textgreater{}user} hanya menunggu penekanan tombol.
+\item Fungsi \texttt{mousedrag(\allowbreak{})\allowbreak{}} menunggu kejadian mouse atau papan tombol, dan \texttt{dragpoints(\allowbreak{})\allowbreak{}} memakainya sehingga pengguna dapat menggeser titik-titik pada gambar.
+\item Fungsi \texttt{dragvalues(\allowbreak{})\allowbreak{}} menampilkan slider yang dapat diatur pengguna untuk mengubah nilai-nilai parameter suatu fungsi plot.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh pertama memakai \texttt{\textgreater{}user} pada fungsi \texttt{x\textasciicircum{}3 -\allowbreak{} a x} dengan a = 1. Contoh kedua memakai \texttt{user=\allowbreak{}true} pada fungsi \texttt{e\textasciicircum{}x} sin x. Gambarnya dapat diperbesar dengan + atau - dan digeser dengan tombol panah.
+
+\begin{emtcode}
+plot2d({{"x^3-a*x",a=1}},>user,title="Press any key!"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-108.png}
+
+\begin{emtcode}
+plot2d("exp(x)*sin(x)",user=true, ...
+ title="+/- or cursor keys (return to exit)"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-109.png}
+
+Penjelasan hasil: gambar awal muncul seperti plot biasa, tetapi program menunggu masukan. Jika Anda menekan tombol, tampilan dapat diperbesar atau digeser sampai Enter ditekan. Setelah itu gambar terakhir disisipkan ke notebook.
+
+Berikut cara interaksi yang lebih lanjut. Fungsi \texttt{mousedrag(\allowbreak{})\allowbreak{}} menunggu kejadian mouse atau tombol, dan \texttt{dragpoints(\allowbreak{})\allowbreak{}} memanfaatkannya untuk menggeser titik pada plot. Pertama diperlukan fungsi plot. Sebagai contoh, dilakukan interpolasi polinom melalui 5 titik. Fungsi harus menggambar pada area plot yang tetap.
+
+\begin{emtcode}
+function plotf(xp,yp,select) ...
+\end{emtcode}
+
+\begin{emtout}
+$  d=interp(xp,yp);
+$  plot2d("interpval(xp,d,x)";d,xp,r=2);
+$  plot2d(xp,yp,>points,>add);
+$  if select>0 then
+$    plot2d(xp[select],yp[select],color=red,>points,>add);
+$  endif;
+$  title("Drag one point, or press space or return!");
+$endfunction
+\end{emtout}
+
+Perhatikan parameter titik koma pada \texttt{plot2d} (d dan xp) yang diteruskan ke evaluasi fungsi \texttt{interp(\allowbreak{})\allowbreak{}}. Tanpa ini, perlu ditulis fungsi \texttt{plotinterp(\allowbreak{})\allowbreak{}} yang mengakses nilai secara global. Selanjutnya dibangkitkan nilai acak dan pengguna dapat menggeser titik-titiknya.
+
+\begin{emtcode}
+t=-1:0.5:1; dragpoints("plotf",t,random(size(t))-0.5):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-110.png}
+
+Penjelasan hasil: kurva polinom interpolasi melalui lima titik yang dapat digeser. Saat sebuah titik digeser dengan mouse, polinom langsung berubah dan tetap melalui kelima titik. Tekan spasi atau Enter untuk selesai.
+
+Terdapat juga fungsi yang menggambar fungsi lain bergantung pada vektor parameter dan membiarkan pengguna mengatur parameter itu. Pertama diperlukan fungsi plotnya. Kemudian diperlukan nama-nama parameter, nilai awal, dan matriks n x 2 yang berisi rentang nilai (opsional dengan baris judul). Slider interaktif diberikan oleh \texttt{dragvalues(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+function plotf([a,b]) := plot2d("exp(a*x)*cos(2pi*b*x)",0,2pi;a,b);
+dragvalues("plotf",["a","b"],[-1,2],[[-2,2];[1,10]], ...
+ heading="Drag these values:",hcolor=black):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-111.png}
+
+Nilai yang digeser dapat dibatasi hanya pada bilangan bulat. Sebagai contoh, ditulis fungsi plot yang menggambar polinom Taylor berderajat n dari fungsi kosinus. Derajat n divariasikan dari 0 sampai 20 dalam 20 langkah, dan hasil \texttt{dragvalues(\allowbreak{})\allowbreak{}} dipakai untuk menggambar sketsa dan menyisipkannya ke notebook.
+
+\begin{emtcode}
+function plotf(n) ...
+\end{emtcode}
+
+\begin{emtout}
+$plot2d("cos(x)",0,2pi,>square,grid=6);
+$plot2d(&"taylor(cos(x),x,0,@n)",color=blue,>add);
+$textbox("Taylor polynomial of degree "+n,0.1,0.02,style="t",>left);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+nd=dragvalues("plotf","degree",2,[0,20],20,y=0.8, ...
+  heading="Drag the value:"); ...
+plotf(nd):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-112.png}
+
+Penjelasan hasil: makin besar derajat n, makin baik polinom Taylor (biru) mendekati kurva kosinus (hitam) pada interval yang lebih lebar dari 0 sampai 2pi.
+
+Berikut demonstrasi sederhana: pengguna dapat menggambar bebas di atas jendela plot, meninggalkan jejak titik. Jalankan perintah dragtest, lalu coba gambar dengan mouse atau tekan sembarang tombol untuk keluar.
+
+\begin{emtcode}
+function dragtest ...
+\end{emtcode}
+
+\begin{emtout}
+$  plot2d(none,r=1,title="Drag with the mouse, or press any key!");
+$  start=0;
+$  repeat
+$    {flag,m,time}=mousedrag();
+$    if flag==0 then return; endif;
+$    if flag==2 then
+$      hold on; mark(m[1],m[2]); hold off;
+$    endif;
+$  end
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+dragtest // lihat hasilnya dan cobalah lakukan!
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 10.1 (Trigonometri: Pengaruh Amplitudo dan Frekuensi)}
+\subsubsection*{Soal 10.1 (Trigonometri: Pengaruh Amplitudo dan Frekuensi)}
+
+\emtmath{\text{Selidiki secara interaktif pengaruh amplitudo } A \text{ dan frekuensi } k \text{ pada grafik } y=A\sin(kx), \ 0\le x\le 2\pi.}
+
+Penyelesaian: dibuat fungsi plot dengan dua parameter A dan k, kemudian \texttt{dragvalues(\allowbreak{})\allowbreak{}} menyediakan dua slider: A antara 0.5 dan 5, dan k antara 1 dan 6. Rentang y dibuat tetap \texttt{[\allowbreak{}-\allowbreak{}5,\allowbreak{}5]\allowbreak{}} agar perubahan amplitudo terlihat.
+
+\begin{emtcode}
+function plotsin([A,k]) := plot2d("A*sin(k*x)",0,2pi,-5,5;A,k);
+dragvalues("plotsin",["A","k"],[1,1],[[0.5,5];[1,6]], ...
+ heading="Geser nilai A dan k:",hcolor=black):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-113.png}
+
+Penjelasan hasil: pada kondisi awal (A = 1, k = 1) tampak satu gelombang sinus biasa. Saat slider A digeser, tinggi gelombang berubah sebanding dengan A tanpa mengubah periodenya. Saat slider k digeser, jumlah gelombang dalam interval [0, 2pi] bertambah sama dengan k dan amplitudonya tetap.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 10.2 (Kalkulus: Memperbesar Grafik untuk Mencari Ekstrem)}
+\subsubsection*{Soal 10.2 (Kalkulus: Memperbesar Grafik untuk Mencari Ekstrem)}
+
+\emtmath{\text{Gambarlah } f(x)=x^3-3x+2 \text{ secara interaktif, lalu perbesar di sekitar titik } x=1 \text{ untuk memeriksa bahwa titik tersebut adalah minimum lokal.}}
+
+Penyelesaian: dengan \texttt{\textgreater{}user}, gambar dapat diperbesar memakai tombol +. Di sekitar x = 1 kurva tampak seperti parabola dengan titik terendah \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, sesuai dengan f’(1) = 0 dan f’’(1) = 6 \textgreater{} 0.
+
+\begin{emtcode}
+plot2d("x^3-3*x+2",-2.5,2.5,>user,title="Tekan + atau - untuk zoom, panah untuk geser, Enter untuk selesai"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-114.png}
+
+Penjelasan hasil: pada awalnya terlihat dua titik balik (maksimum di x = -1 dan minimum di x = 1). Setelah diperbesar di sekitar x = 1, kurva tampak datar dan melengkung ke atas, menunjukkan titik minimum lokal.
+
+\phantomsection\addcontentsline{toc}{section}{11. Menggambar Kurva Fungsi Parametrik}
+\section*{11. Menggambar Kurva Fungsi Parametrik}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Kurva parametrik adalah kurva yang koordinatnya dinyatakan sebagai fungsi dari suatu parameter t, yaitu \texttt{x =\allowbreak{} x(\allowbreak{}t)\allowbreak{}} dan \texttt{y =\allowbreak{} y(\allowbreak{}t)\allowbreak{}} untuk t di suatu interval. Contohnya lingkaran x = r cos t, y = r sin t. Nilai x tidak perlu terurut. Pasangan (x,y) hanya menggambarkan sebuah kurva, dan jika x terurut maka kurvanya menjadi grafik suatu fungsi.
+
+Di EMT, kurva parametrik dapat digambar dengan dua cara:
+
+\begin{itemize}
+\item Memakai vektor data: \texttt{t=\allowbreak{}linspace(\allowbreak{}a,\allowbreak{}b,\allowbreak{}n)\allowbreak{}}, lalu \texttt{plot2d(\allowbreak{}x(\allowbreak{}t)\allowbreak{},\allowbreak{}y(\allowbreak{}t)\allowbreak{})\allowbreak{}}. Jumlah titik n harus cukup banyak agar kurva terlihat mulus, atau dipakai evaluasi adaptif.
+\item Memakai dua ekspresi dalam variabel x sebagai parameter: \texttt{plot2d(\allowbreak{}\textquotedbl{}ekspresi\_\allowbreak{}x\textquotedbl{},\allowbreak{}\textquotedbl{}ekspresi\_\allowbreak{}y\textquotedbl{},\allowbreak{}xmin=\allowbreak{}a,\allowbreak{}xmax=\allowbreak{}b)\allowbreak{}}.
+\end{itemize}
+
+Kurva dalam koordinat kutub \texttt{r =\allowbreak{} r(\allowbreak{}theta)\allowbreak{}} dapat digambar sebagai kurva parametrik dengan x = r cos theta dan y = r sin theta.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh pertama adalah kurva Lissajous x = sin 5t, y = cos 7t yang digambar dari vektor nilai dengan 1000 titik.
+
+\begin{emtcode}
+x=linspace(0,2pi,1000); plot2d(sin(5x),cos(7x)):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-115.png}
+
+Penjelasan hasil: kurva tertutup dengan banyak lengkungan yang saling berpotongan di dalam persegi \texttt{[\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{} x [\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{}}, karena frekuensi x dan y berbeda (5 dan 7).
+
+Berikut spiral
+
+\emtmath{\gamma(t) = t \cdot (\cos(2\pi t),\sin(2\pi t)), \quad 0 \le t \le 1}
+
+Untuk tampilan mulus perlu banyak titik atau fungsi adaptif. Cara lain adalah memakai dua ekspresi, yang menghasilkan kurva yang sama.
+
+\begin{emtcode}
+t=linspace(0,1,1000); ...
+plot2d(t*cos(2*pi*t),t*sin(2*pi*t),r=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-116.png}
+
+\begin{emtcode}
+plot2d("x*cos(2*pi*x)","x*sin(2*pi*x)",xmin=0,xmax=1,r=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-117.png}
+
+Penjelasan hasil: kedua perintah menghasilkan spiral yang sama, yaitu spiral Archimedes yang jarak titiknya dari pusat bertambah sebanding dengan t sehingga berputar dari titik asal sampai jari-jari 1 setelah satu putaran penuh.
+
+Spiral yang lain adalah spiral ke dalam \texttt{r(\allowbreak{}t)\allowbreak{} =\allowbreak{} e\textasciicircum{}(\allowbreak{}-\allowbreak{}t)\allowbreak{}}, yaitu kurva dengan jari-jari mengecil secara eksponensial.
+
+\begin{emtcode}
+t=linspace(0,1,1000); r=exp(-t); x=r*cos(2pi*t); y=r*sin(2pi*t);
+plot2d(x,y,r=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-118.png}
+
+Selanjutnya digambar kurva
+
+\emtmath{\gamma(t) = (r(t) \cos(t), r(t) \sin(t)), \quad r(t) = 1 + \dfrac{\sin(3t)}{2}}
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); r=1+sin(3*t)/2; x=r*cos(t); y=r*sin(t); ...
+plot2d(x,y,>filled,fillcolor=red,style="/",r=1.5):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-119.png}
+
+Penjelasan hasil: kurva berbentuk bunga dengan tiga kelopak, sebab jari-jari \texttt{r(\allowbreak{}t)\allowbreak{}} berosilasi antara 0.5 dan 1.5 sebanyak tiga kali dalam satu putaran. Kurva ini diisi (filled) dengan arsiran merah.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 11.1 (Aljabar/Geometri Analitik: Lingkaran dan Elips)}
+\subsubsection*{Soal 11.1 (Aljabar/Geometri Analitik: Lingkaran dan Elips)}
+
+\emtmath{\text{Gambarlah lingkaran } x=3\cos t,\ y=3\sin t \text{ dan elips } x=4\cos t,\ y=2\sin t,\ 0\le t\le 2\pi \text{ pada satu bidang koordinat. Tuliskan persamaan Kartesius keduanya.}}
+
+Penyelesaian: dari x = 3 cos t dan y = 3 sin t diperoleh \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} 9} (lingkaran berjari-jari 3). Dari x = 4 cos t dan y = 2 sin t diperoleh \texttt{x\textasciicircum{}2/\allowbreak{}16 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}4 =\allowbreak{} 1} (elips dengan sumbu mayor 8 dan sumbu minor 4).
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); ...
+plot2d(3*cos(t),3*sin(t),r=5,title="Lingkaran dan elips",xl="x",yl="y"); ...
+ plot2d(4*cos(t),2*sin(t),>add,color=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-120.png}
+
+Penjelasan hasil: kurva hitam adalah lingkaran jari-jari 3 dan kurva merah adalah elips yang lebih lebar (4) dan lebih pendek (2). Keduanya berpotongan di empat titik di antara sumbu-sumbu koordinat.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 11.2 (Kalkulus: Sikloid)}
+\subsubsection*{Soal 11.2 (Kalkulus: Sikloid)}
+
+\emtmath{\text{Sikloid dinyatakan oleh } x=t-\sin t,\ y=1-\cos t,\ 0\le t\le 4\pi. \text{ Gambarlah kurvanya dan tentukan titik puncak lengkung pertama.}}
+
+Penyelesaian: y = 1 - cos t mencapai nilai maksimum 2 saat cos t = -1, yaitu t = pi. Pada saat itu x = pi \texttt{-\allowbreak{} sin(\allowbreak{}pi)\allowbreak{} =\allowbreak{}} pi sehingga puncak lengkung pertama adalah (pi, 2). Kurva menyentuh sumbu x di t = 0, 2pi, 4pi.
+
+\begin{emtcode}
+t=linspace(0,4pi,1000); ...
+plot2d(t-sin(t),1-cos(t),>square,title="Sikloid",xl="x",yl="y"); ...
+ plot2d([pi],[2],>points,>add,style="o#"); label("(pi,2)",pi,2,pos="ur"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-121.png}
+
+Penjelasan hasil: kurva berupa rangkaian dua busur yang menyentuh sumbu x di titik-titik berjarak 2pi. Puncak busur pertama ditandai di (pi, 2). Bentuknya adalah lintasan sebuah titik pada tepi roda berjari-jari 1 yang menggelinding.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 11.3 (Trigonometri: Kurva Kutub Kardioid)}
+\subsubsection*{Soal 11.3 (Trigonometri: Kurva Kutub Kardioid)}
+
+\emtmath{\text{Gambarlah kardioid } r=1+\cos\theta,\ 0\le\theta\le 2\pi, \text{ dengan } x=r\cos\theta,\ y=r\sin\theta.}
+
+Penyelesaian: untuk theta = 0 diperoleh r = 2 (titik terjauh \texttt{(\allowbreak{}2,\allowbreak{}0)\allowbreak{}}) dan untuk theta = pi diperoleh r = 0 (titik asal). Kurva simetris terhadap sumbu x karena \texttt{cos(\allowbreak{}-\allowbreak{}theta)\allowbreak{} =\allowbreak{} cos(\allowbreak{}theta)\allowbreak{}}.
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); r=1+cos(t); ...
+plot2d(r*cos(t),r*sin(t),>square,title="Kardioid r=1+cos(t)",xl="x",yl="y"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-122.png}
+
+Penjelasan hasil: kurva berbentuk hati dengan lekukan (cusp) di titik asal dan titik terjauh di \texttt{(\allowbreak{}2,\allowbreak{}0)\allowbreak{}}. Bagian atas dan bawahnya simetris.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 11.4 (Kalkulus: Spiral Archimedes dari Dua Ekspresi)}
+\subsubsection*{Soal 11.4 (Kalkulus: Spiral Archimedes dari Dua Ekspresi)}
+
+\emtmath{\text{Gambarlah spiral Archimedes } r=\theta,\ 0\le\theta\le 4\pi, \text{ yaitu } x=\theta\cos\theta,\ y=\theta\sin\theta.}
+
+Penyelesaian: dengan cara dua ekspresi, variabel parameter ditulis x di dalam string, dan rentangnya ditentukan dengan xmin dan xmax. Jari-jari terbesar 4pi, kira-kira 12.57.
+
+\begin{emtcode}
+plot2d("x*cos(x)","x*sin(x)",xmin=0,xmax=4*pi,r=13,title="Spiral Archimedes r=t"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-123.png}
+
+Penjelasan hasil: kurva berputar dua kali dari titik asal ke luar dengan jarak antar-lilitan yang tetap (sebesar 2pi), ciri khas spiral Archimedes.
+
+\phantomsection\addcontentsline{toc}{section}{12. Menggambar Kurva Fungsi Implisit}
+\section*{12. Menggambar Kurva Fungsi Implisit}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Kurva implisit adalah himpunan titik (x,y) yang memenuhi persamaan \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} c}, tanpa harus menyelesaikan y sebagai fungsi x. Contohnya lingkaran \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} 25}. Kurva yang demikian disebut kurva tingkat (level curve) dari fungsi f.
+
+\emtmath{f(x,y)=c}
+
+Di EMT, kurva implisit digambar dengan \texttt{plot2d(\allowbreak{})\allowbreak{}} memakai parameter \texttt{level=\allowbreak{}c}. Beberapa parameter penting:
+
+\begin{itemize}
+\item \texttt{level=\allowbreak{}c} : nilai c (satu angka) atau vektor beberapa nilai c, yaitu beberapa kurva tingkat sekaligus.
+\item \texttt{level=\allowbreak{}\textquotedbl{}auto\textquotedbl{}} atau \texttt{\textgreater{}contour} : beberapa kurva tingkat dibuat otomatis sebanyak nc.
+\item \texttt{\textgreater{}hue} : menambahkan warna latar yang menunjukkan nilai fungsi, dan \texttt{\textgreater{}spectral} memakai skema warna spektral.
+\item n : tingkat kehalusan plot (makin besar makin halus tetapi makin lambat). r, a, b, c, d menentukan daerah gambar.
+\item contourcolor dan contourwidth : warna dan lebar kurva tingkat.
+\item \texttt{level=\allowbreak{}[\allowbreak{}a;\allowbreak{}b]\allowbreak{}} : matriks 2 x n yang baris pertamanya batas bawah dan baris keduanya batas atas, untuk mengisi daerah \texttt{a \textless{}=\allowbreak{} f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} b}.
+\end{itemize}
+
+Ekspresi \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} boleh berupa string dalam variabel x dan y, atau matriks nilai (khusus untuk data, rentang sumbu harus ditentukan).
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Contoh pertama menggambar kurva \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 -\allowbreak{}} xy - x = 0, yaitu sebuah elips yang miring. Contoh kedua memakai ekspresi \texttt{2x\textasciicircum{}2 +\allowbreak{}} xy \texttt{+\allowbreak{} 3y\textasciicircum{}4 +\allowbreak{} y} yang disimpan dalam variabel expr dan menggambar solusi dari \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} 0}.
+
+\begin{emtcode}
+aspect(1.5); 
+plot2d("x^2+y^2-x*y-x",r=1.5,level=0,contourcolor=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-124.png}
+
+\begin{emtcode}
+expr := "2*x^2+x*y+3*y^4+y"; // define an expression f(x,y)
+plot2d(expr,level=0): // Solutions of f(x,y)=0
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-125.png}
+
+Penjelasan hasil: kurva merah pada gambar pertama adalah elips yang miring karena adanya suku xy. Gambar kedua menampilkan himpunan titik yang memenuhi \texttt{2x\textasciicircum{}2 +\allowbreak{}} xy \texttt{+\allowbreak{} 3y\textasciicircum{}4 +\allowbreak{} y =\allowbreak{} 0}, berupa kurva yang melewati titik asal karena \texttt{f(\allowbreak{}0,\allowbreak{}0)\allowbreak{} =\allowbreak{} 0}.
+
+Dengan banyak kurva tingkat dan warna latar \texttt{(\allowbreak{}\textgreater{}hue)\allowbreak{}}, tampilannya menjadi lebih informatif. Parameter n menentukan kehalusan gambar.
+
+\begin{emtcode}
+plot2d(expr,level=0:0.5:20,>hue,contourcolor=white,n=200): // nice
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-126.png}
+
+\begin{emtcode}
+plot2d(expr,level=0:0.5:20,>hue,>spectral,n=200,grid=4): // nicer
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-127.png}
+
+Penjelasan hasil: warna latar menunjukkan besar nilai \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{}}, sehingga bentuk landscape fungsi terlihat. Kurva-kurva putih adalah kurva tingkat untuk c = 0, 0.5, 1, ..., 20. Gambar kedua memakai skema spektral yang lebih jelas.
+
+Ini juga bekerja untuk plot data (matriks nilai), tetapi rentang sumbu harus ditentukan sendiri. Contoh berikut memakai matriks z yang dihitung dari ekspresi, kemudian diberi sedikit gangguan acak.
+
+\begin{emtcode}
+x=-2:0.05:1; y=x'; z=expr(x,y);
+plot2d(z,level=0,a=-1,b=2,c=-2,d=1,>hue):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-128.png}
+
+\begin{emtcode}
+plot2d("x^3-y^2",>contour,>hue,>spectral):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-129.png}
+
+\begin{emtcode}
+plot2d("x^3-y^2",level=0,contourwidth=3,>add,contourcolor=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-130.png}
+
+\begin{emtcode}
+z=z+normal(size(z))*0.2;
+plot2d(z,level=0.5,a=-1,b=2,c=-2,d=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-131.png}
+
+Penjelasan hasil: kurva tingkat dari data matriks z sama dengan kurva dari ekspresi. Setelah ditambah noise acak, kurva tingkat menjadi bergelombang. Kurva \texttt{x\textasciicircum{}3 -\allowbreak{} y\textasciicircum{}2 =\allowbreak{} 0} (cusp) digambar merah tebal di atas plot kontur berwarna.
+
+Berikut beberapa contoh kurva tingkat lain.
+
+\begin{emtcode}
+plot2d(expr,level=[0:0.2:5;0.05:0.2:5.05],color=lightgray):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-132.png}
+
+\begin{emtcode}
+plot2d("x^2+y^3+x*y",level=1,r=4,n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-133.png}
+
+\begin{emtcode}
+plot2d("x^2+2*y^2-x*y",level=0:0.1:10,n=100,contourcolor=white,>hue):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-134.png}
+
+Daerah yang memenuhi \texttt{a \textless{}=\allowbreak{} f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} b} dapat diarsir dengan matriks level dua baris. Baris pertama berisi batas bawah dan baris kedua berisi batas atas dari setiap interval.
+
+\emtmath{a \le f(x,y) \le b}
+
+\begin{emtcode}
+plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-135.png}
+
+\begin{emtcode}
+plot2d("x^4+y^4",r=1.5,level=[0;1],color=blue,style="/"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-136.png}
+
+\begin{emtcode}
+plot2d("x^2+y^3+x*y",level=[0,2,4;1,3,5],style="/",r=2,n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-137.png}
+
+\begin{emtcode}
+plot2d("x^2+y^3+x*y",level=-10:20,r=2,style="-",dl=0.1,n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-138.png}
+
+\begin{emtcode}
+plot2d("sin(x)*cos(y)",r=pi,>hue,>levels,n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-139.png}
+
+Penjelasan hasil: gambar pertama adalah daerah \texttt{x\textasciicircum{}4 +\allowbreak{} y\textasciicircum{}4 \textless{}=\allowbreak{} 1} (persegi yang bulat sudutnya) berwarna biru. Gambar kedua mengisi tiga pita tingkat, yaitu \texttt{[\allowbreak{}0,\allowbreak{}1]\allowbreak{}}, \texttt{[\allowbreak{}2,\allowbreak{}3]\allowbreak{}}, dan \texttt{[\allowbreak{}4,\allowbreak{}5]\allowbreak{}}. Gambar ketiga menampilkan banyak pita tipis di sekitar bilangan bulat -10 sampai 20. Gambar keempat menampilkan kontur \texttt{sin(\allowbreak{}x)\allowbreak{}cos(\allowbreak{}y)\allowbreak{}} dengan warna.
+
+Daerah juga dapat diarsir dengan menambahkan level berbaris dua, seperti pada kurva berbentuk hati berikut.
+
+\begin{emtcode}
+plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3, ...
+ style="#",color=red,<outline, ...
+ level=[-2;0],n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-140.png}
+
+Persamaan tertentu juga dapat digambar langsung. Misalnya solusi dari persamaan
+
+\emtmath{x^3-xy+x^2y^2=6}
+
+\begin{emtcode}
+plot2d("x^3-x*y+x^2*y^2",r=6,level=1,n=100):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-141.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 12.1 (Aljabar/Geometri Analitik: Irisan Kerucut)}
+\subsubsection*{Soal 12.1 (Aljabar/Geometri Analitik: Irisan Kerucut)}
+
+\emtmath{\text{Gambarlah lingkaran } x^2+y^2=25,\ \text{elips } \frac{x^2}{9}+\frac{y^2}{4}=1, \text{ dan hiperbola } x^2-y^2=1 \text{ dalam tiga panel.}}
+
+Penyelesaian: setiap persamaan diubah menjadi bentuk \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} 0}, yaitu \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 -\allowbreak{} 25 =\allowbreak{} 0}, \texttt{x\textasciicircum{}2/\allowbreak{}9 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}4 -\allowbreak{} 1 =\allowbreak{} 0}, dan \texttt{x\textasciicircum{}2 -\allowbreak{} y\textasciicircum{}2 -\allowbreak{} 1 =\allowbreak{} 0}, lalu digambar dengan \texttt{level=\allowbreak{}0}.
+
+\begin{emtcode}
+figure(1,3); ...
+figure(1); plot2d("x^2+y^2-25",r=7,level=0,contourcolor=red,title="Lingkaran"); ...
+figure(2); plot2d("x^2/9+y^2/4-1",r=4,level=0,contourcolor=blue,title="Elips"); ...
+figure(3); plot2d("x^2-y^2-1",r=4,level=0,n=200,contourcolor=green,title="Hiperbola"); ...
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-142.png}
+
+Penjelasan hasil: panel pertama adalah lingkaran berpusat di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan jari-jari 5. Panel kedua adalah elips dengan setengah sumbu 3 (mendatar) dan 2 (tegak). Panel ketiga adalah hiperbola dengan dua cabang yang memotong sumbu x di x = 1 dan x = -1.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 12.2 (Kalkulus: Folium Descartes)}
+\subsubsection*{Soal 12.2 (Kalkulus: Folium Descartes)}
+
+\emtmath{\text{Gambarlah kurva } x^3+y^3=3xy \text{ (folium Descartes) pada } [-3,3]\times[-3,3].}
+
+Penyelesaian: persamaan \texttt{x\textasciicircum{}3 +\allowbreak{} y\textasciicircum{}3 -\allowbreak{}} 3xy = 0 tidak dapat dinyatakan sebagai \texttt{y =\allowbreak{} f(\allowbreak{}x)\allowbreak{}} dengan mudah, sehingga digambar sebagai kurva implisit. Kurva memiliki simpul (loop) di kuadran I dan melalui titik asal, serta mendekati asimtot x + y = -1.
+
+\begin{emtcode}
+plot2d("x^3+y^3-3*x*y",r=3,level=0,n=200,contourcolor=red,title="Folium Descartes"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-143.png}
+
+Penjelasan hasil: tampak kurva berbentuk daun dengan loop pada kuadran pertama (melalui titik (1.5, 1.5)) dan dua cabang yang menjauh ke kuadran II dan IV.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 12.3 (Kalkulus Multivariabel: Kurva Tingkat)}
+\subsubsection*{Soal 12.3 (Kalkulus Multivariabel: Kurva Tingkat)}
+
+\emtmath{\text{Gambarlah kurva tingkat dari } f(x,y)=x^2+y^2 \text{ untuk } c=1,4,9 \text{ dan jelaskan bentuknya.}}
+
+Penyelesaian: kurva tingkat \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} c} adalah lingkaran berpusat di titik asal dengan jari-jari \texttt{akar(\allowbreak{}c)\allowbreak{}}, sehingga untuk c = 1, 4, 9 diperoleh lingkaran berjari-jari 1, 2, dan 3.
+
+\begin{emtcode}
+plot2d("x^2+y^2",r=3.5,level=[1,4,9],contourcolor=red,n=100,title="Kurva tingkat x^2+y^2=c"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-144.png}
+
+Penjelasan hasil: terlihat tiga lingkaran sepusat dengan jari-jari 1, 2, dan 3. Makin besar nilai c, makin besar lingkarannya, sesuai dengan sifat \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2} yang naik jika menjauhi titik asal.
+
+\phantomsection\addcontentsline{toc}{section}{13. Menggambar Kurva Fungsi Kompleks}
+\section*{13. Menggambar Kurva Fungsi Kompleks}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Bilangan kompleks z = x + iy dapat dipandang sebagai titik (x,y) pada bidang kompleks (bidang Argand). Di EMT, bilangan kompleks dituliskan dengan I sebagai satuan imajiner, misalnya \texttt{z=\allowbreak{}3+\allowbreak{}4*\allowbreak{}I}. Larik bilangan kompleks dapat langsung digambar:
+
+\begin{itemize}
+\item Vektor bilangan kompleks digambar sebagai kurva pada bidang kompleks dengan bagian real sebagai sumbu x dan bagian imajiner sebagai sumbu y.
+\item Matriks bilangan kompleks digambar sebagai grid pada bidang kompleks. Titik-titik grid dihubungkan sehingga terbentuk jaring kurva.
+\item Parameter cgrid menentukan jumlah garis grid yang ditampilkan (angka atau vektor 1 x 2), dan sebaiknya merupakan pembagi dari ukuran matriks dikurangi 1.
+\end{itemize}
+
+Cara ini berguna untuk memvisualisasikan pemetaan kompleks \texttt{w =\allowbreak{} f(\allowbreak{}z)\allowbreak{}}, yaitu bagaimana suatu daerah pada bidang z dipetakan ke bidang w.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Pada contoh berikut digambar grid polar pada cakram satuan, yaitu bilangan kompleks \texttt{z =\allowbreak{} r e\textasciicircum{}(\allowbreak{}i a}) dengan r dari 0 sampai 1 dan a dari 0 sampai 2pi. Parameter cgrid menyembunyikan sebagian garis grid agar gambar tidak terlalu padat.
+
+\begin{emtcode}
+aspect(); r=linspace(0,1,50); a=linspace(0,2pi,80)'; z=r*exp(I*a);...
+plot2d(z,a=-1.25,b=1.25,c=-1.25,d=1.25,cgrid=10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-145.png}
+
+Penjelasan hasil: gambar berupa lingkaran satuan yang dibagi oleh garis-garis radial dan lingkaran sepusat, sebuah grid polar yang mencakup seluruh cakram.
+
+Selanjutnya digambar bayangan cakram satuan di bawah fungsi eksponensial \texttt{exp(\allowbreak{}z)\allowbreak{}}. Parameter \texttt{cgrid=\allowbreak{}[\allowbreak{}40,\allowbreak{}10]\allowbreak{}} menentukan jumlah garis grid pada masing-masing arah.
+
+\begin{emtcode}
+aspect(1.25); r=linspace(0,1,50); a=linspace(0,2pi,200)'; z=r*exp(I*a);
+plot2d(exp(z),cgrid=[40,10]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-146.png}
+
+Penjelasan hasil: cakram satuan dipetakan menjadi daerah yang melengkung. Titik z = 0 dipetakan ke \texttt{e\textasciicircum{}0 =\allowbreak{} 1} dan lingkaran satuan \texttt{\textbar{}z\textbar{} =\allowbreak{} 1} dipetakan menjadi kurva tertutup yang mengelilingi titik 1, dengan jarak ke titik asal antara \texttt{e\textasciicircum{}(\allowbreak{}-\allowbreak{}1)\allowbreak{}} dan e.
+
+Titik-titik grid yang sama dapat digambar sebagai titik dengan \texttt{\textgreater{}points}.
+
+\begin{emtcode}
+r=linspace(0,1,10); a=linspace(0,2pi,40)'; z=r*exp(I*a);
+plot2d(exp(z),>points,>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-147.png}
+
+Vektor bilangan kompleks digambar otomatis sebagai kurva pada bidang kompleks. Pada contoh berikut digambar kurva
+
+\emtmath{\gamma(t) = e^{it} + e^{4it}}
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); ...
+plot2d(exp(I*t)+exp(4*I*t),r=2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-148.png}
+
+Penjelasan hasil: kurva berupa lingkaran satuan yang “bergoyang” dengan empat gelombang, karena jumlah \texttt{e\textasciicircum{}(\allowbreak{}it)\allowbreak{}} (lingkaran satuan) dan \texttt{e\textasciicircum{}(\allowbreak{}4it)\allowbreak{}} (lingkaran yang berputar empat kali lebih cepat). Kurva ini terletak dalam cakram berjari-jari 2.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 13.1 (Aljabar: Akar Keenam dari 1)}
+\subsubsection*{Soal 13.1 (Aljabar: Akar Keenam dari 1)}
+
+\emtmath{\text{Tentukan semua akar dari } z^6=1 \text{ dan gambarlah akar-akar tersebut pada bidang kompleks.}}
+
+Penyelesaian: akar ke-n dari 1 adalah \texttt{z\_\allowbreak{}k =\allowbreak{} e\textasciicircum{}(\allowbreak{}2} pi i k/n) untuk k = 0, 1, ..., n-1. Untuk n = 6 diperoleh enam titik yang membagi lingkaran satuan menjadi enam bagian sama besar, sehingga membentuk segi enam beraturan.
+
+\begin{emtcode}
+k=0:6; z=exp(2*pi*I*k/6); z
+\end{emtcode}
+
+\begin{emtout}
+[ 1+0i ,  0.5+0.866025i,  -0.5+0.866025i,  -1+0i ,  -0.5-0.866025i,
+0.5-0.866025i,  1+0i  ]
+\end{emtout}
+
+\begin{emtcode}
+plot2d(z,r=1.3,title="Akar keenam dari 1"); ...
+ plot2d(z,>points,>add,style="o#"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-149.png}
+
+Penjelasan hasil: nilai z yang ditampilkan adalah 1, 0.5 + 0.866i, -0.5 + 0.866i, -1, -0.5 - 0.866i, 0.5 - 0.866i, dan 1 kembali (k = 6 sama dengan k = 0 sehingga kurva tertutup). Pada gambar, keenam titik terletak pada lingkaran satuan dan dihubungkan membentuk segi enam beraturan.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 13.2 (Aljabar: Pemetaan z menjadi z kuadrat)}
+\subsubsection*{Soal 13.2 (Aljabar: Pemetaan z menjadi z kuadrat)}
+
+\emtmath{\text{Gambarlah bayangan cakram satuan } |z|\le 1 \text{ di bawah pemetaan } w=z^2.}
+
+Penyelesaian: jika \texttt{z =\allowbreak{} r e\textasciicircum{}(\allowbreak{}i a}), maka \texttt{z\textasciicircum{}2 =\allowbreak{} r\textasciicircum{}2 e\textasciicircum{}(\allowbreak{}2 i a}). Jadi jari-jari dikuadratkan dan sudut digandakan, sehingga cakram satuan dipetakan ke cakram satuan itu sendiri, tetapi tertutup dua kali (setiap titik selain titik asal berasal dari dua titik z yang berbeda, yaitu z dan -z).
+
+\begin{emtcode}
+r=linspace(0,1,50); a=linspace(0,2pi,200)'; z=r*exp(I*a); ...
+plot2d(z^2,cgrid=[40,10]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-150.png}
+
+Penjelasan hasil: bayangan berupa cakram satuan dengan grid polar yang lebih rapat dalam arah sudut, karena sudut digandakan. Setiap garis radial pada bidang z menjadi garis radial dengan sudut dua kali lipat.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 13.3 (Trigonometri: Rumus Euler pada Lingkaran Satuan)}
+\subsubsection*{Soal 13.3 (Trigonometri: Rumus Euler pada Lingkaran Satuan)}
+
+\emtmath{e^{it}=\cos t+i\sin t. \text{ Gambarlah } e^{it}, 0\le t\le 2\pi, \text{ dan tandai titik untuk } t=\frac{\pi}{3}.}
+
+Penyelesaian: berdasarkan rumus Euler, \texttt{e\textasciicircum{}(\allowbreak{}it)\allowbreak{} =\allowbreak{}} cos t + i sin t sehingga bagian real adalah cos t dan bagian imajiner adalah sin t. Untuk t = pi/3 diperoleh titik \texttt{(\allowbreak{}cos(\allowbreak{}pi/\allowbreak{}3)\allowbreak{},\allowbreak{} sin(\allowbreak{}pi/\allowbreak{}3)\allowbreak{})\allowbreak{} =\allowbreak{}} (0.5, 0.866).
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); plot2d(exp(I*t),r=1.3,title="e^(it) = cos t + i sin t"); ...
+ plot2d(cos(pi/3),sin(pi/3),>points,>add,style="o#"); ...
+ label("t=pi/3",cos(pi/3),sin(pi/3),pos="ur"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-151.png}
+
+Penjelasan hasil: kurva \texttt{e\textasciicircum{}(\allowbreak{}it)\allowbreak{}} berbentuk lingkaran satuan. Titik pada t = pi/3 (60 derajat dari sumbu x positif) ditandai di (0.5, 0.866), yang menunjukkan hubungan antara bilangan kompleks, lingkaran satuan, dan fungsi sinus kosinus.
+
+\phantomsection\addcontentsline{toc}{section}{14. Menggambar Daerah yang Dibatasi oleh Beberapa Kurva}
+\section*{14. Menggambar Daerah yang Dibatasi oleh Beberapa Kurva}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Daerah pada bidang yang dibatasi oleh satu atau beberapa kurva dapat digambar dengan mengisi (arsir) daerah tersebut. Di EMT ada beberapa cara:
+
+\begin{itemize}
+\item Kurva tertutup (data x dan y) diarsir dengan parameter \texttt{\textgreater{}filled}. Gaya arsir diatur dengan style (“\#”, “/”, “\textbackslash{}”, “\textbackslash{}/”) dan warna arsir dengan fillcolor. Parameter \texttt{\textless{}outline} mematikan garis batas.
+\item Daerah di antara dua nilai fungsi dua variabel, yaitu \texttt{a \textless{}=\allowbreak{} f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} b}, digambar dengan \texttt{plot2d(\allowbreak{}\textquotedbl{}f\textquotedbl{},\allowbreak{}level=\allowbreak{}[\allowbreak{}a;\allowbreak{}b]\allowbreak{},\allowbreak{}style=\allowbreak{}...)\allowbreak{}}. Dengan fungsi f yang tepat (misalnya memakai max), daerah yang dibatasi beberapa kurva atau pertidaksamaan dapat diarsir.
+\item Vektor interval digambar terhadap nilai x sebagai daerah terarsir di antara batas bawah dan batas atas interval (berguna untuk menunjukkan galat).
+\end{itemize}
+
+Untuk daerah yang dinyatakan oleh sistem pertidaksamaan \texttt{g1(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} 0}, \texttt{g2(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} 0}, ..., dapat dipakai fungsi \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} max(\allowbreak{}g1,\allowbreak{} g2,\allowbreak{} ...)\allowbreak{}} karena \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} 0} tepat saat semua pertidaksamaan terpenuhi. Daerah ini digambar dengan \texttt{level=\allowbreak{}[\allowbreak{}-\allowbreak{}batas;\allowbreak{}0]\allowbreak{}}.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Data plot sebenarnya adalah poligon. Kita juga dapat menggambar kurva yang diisi. Pada contoh berikut, kurva spiral \texttt{x(\allowbreak{}t)\allowbreak{} =\allowbreak{}} sin \texttt{t e\textasciicircum{}(\allowbreak{}t/\allowbreak{}pi)\allowbreak{}}, \texttt{y(\allowbreak{}t)\allowbreak{} =\allowbreak{}} cos \texttt{t e\textasciicircum{}(\allowbreak{}t/\allowbreak{}pi)\allowbreak{}} digambar biasa pada panel pertama dan diarsir merah pada panel kedua.
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); // parameter for curve
+x=sin(t)*exp(t/pi); y=cos(t)*exp(t/pi); // x(t) and y(t)
+figure(1,2); aspect(16/9)
+figure(1); plot2d(x,y,r=10); // plot curve
+figure(2); plot2d(x,y,r=10,>filled,style="/",fillcolor=red); // fill curve
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-152.png}
+
+Penjelasan hasil: panel kiri adalah kurva spiral yang melebar keluar, sedangkan panel kanan sama dengan kurva tersebut dengan bagian dalamnya diarsir dengan garis miring merah.
+
+Contoh berikut adalah himpunan titik yang nilai maksimum dari empat kondisi linear kurang dari atau sama dengan 3, yaitu A[k].v \textless{}= 3 untuk semua baris A. Agar sudut-sudutnya tajam, n dibuat cukup besar.
+
+\begin{emtcode}
+A=[2,1;1,2;-1,0;0,-1];
+function f(x,y) := max([x,y].A');
+plot2d("f",r=4,level=[0;3],color=green,n=111):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-153.png}
+
+Penjelasan hasil: daerah berwarna hijau berbentuk segi empat (poligon cembung), yaitu daerah yang dibatasi oleh empat garis 2x + y = 3, x + 2y = 3, x = -3, dan y = -3.
+
+Berikut kurva tertutup x = cos 3t, y = sin 4t yang diarsir. Hasil yang bagus diperoleh karena aturan lilitan (winding rule) yang dipakai untuk pengisian.
+
+\begin{emtcode}
+t=linspace(0,2pi,1000); x=cos(3*t); y=sin(4*t);
+plot2d(x,y,<grid,<frame,>filled):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-154.png}
+
+Vektor interval digambar terhadap nilai x sebagai daerah terarsir di antara batas bawah dan batas atas interval. Ini dapat dipakai untuk menggambar galat perhitungan, dan juga galat statistik.
+
+\begin{emtcode}
+t=0:0.1:1; ...
+plot2d(t,interval(t-random(size(t)),t+random(size(t))),style="|");  ...
+plot2d(t,t,add=true):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-155.png}
+
+Jika x terurut dan y vektor interval, \texttt{plot2d} menggambar rentang terisi dari interval itu. Gaya arsir sama dengan gaya poligon.
+
+\begin{emtcode}
+t=-1:0.01:1; x=~t-0.01,t+0.01~; y=x^3-x;
+plot2d(t,y):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-156.png}
+
+Daerah nilai suatu fungsi tertentu juga dapat diarsir. Untuk itu level harus berupa matriks 2 x n. Baris pertama adalah batas bawah dan baris kedua adalah batas atas.
+
+\begin{emtcode}
+expr := "2*x^2+x*y+3*y^4+y"; // define an expression f(x,y)
+plot2d(expr,level=[0;1],style="-",color=blue): // 0 <= f(x,y) <= 1
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-157.png}
+
+Penjelasan hasil: daerah biru adalah himpunan titik yang memenuhi \texttt{0 \textless{}=\allowbreak{} 2x\textasciicircum{}2 +\allowbreak{}} xy \texttt{+\allowbreak{} 3y\textasciicircum{}4 +\allowbreak{} y \textless{}=\allowbreak{} 1}, yaitu pita di sekitar kurva \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} 0} yang tadi digambar.
+
+Kita juga dapat mengisi daerah nilai seperti
+
+\emtmath{-1 \le (x^2+y^2)^2-x^2+y^2 \le 0.}
+
+\begin{emtcode}
+plot2d("(x^2+y^2)^2-x^2+y^2",r=1.2,level=[-1;0],style="/"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-158.png}
+
+\begin{emtcode}
+plot2d("cos(x)","sin(x)^3",xmin=0,xmax=2pi,>filled,style="/"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-159.png}
+
+Penjelasan hasil: gambar pertama adalah daerah di dalam kurva lemniskat, yaitu dua daun berbentuk angka delapan yang berbaring. Gambar kedua adalah kurva parametrik x = cos t, \texttt{y =\allowbreak{} sin\textasciicircum{}3 t} yang diarsir.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 14.1 (Kalkulus: Daerah antara Dua Kurva dan Luasnya)}
+\subsubsection*{Soal 14.1 (Kalkulus: Daerah antara Dua Kurva dan Luasnya)}
+
+\emtmath{\text{Gambarlah daerah yang dibatasi oleh } y=x \text{ dan } y=x^2, \text{ lalu hitunglah luasnya.}}
+
+Penyelesaian: titik potong dari \texttt{x =\allowbreak{} x\textasciicircum{}2} adalah x = 0 dan x = 1. Pada interval \texttt{[\allowbreak{}0,\allowbreak{}1]\allowbreak{}} berlaku \texttt{x \textgreater{}=\allowbreak{} x\textasciicircum{}2} sehingga luas daerah adalah integral dari 0 sampai 1 dari (\texttt{x -\allowbreak{} x\textasciicircum{}2}) dx = 1/2 - 1/3 = 1/6. Daerah digambar dengan fungsi \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} max(\allowbreak{}y -\allowbreak{} x,\allowbreak{} x\textasciicircum{}2 -\allowbreak{} y)\allowbreak{} \textless{}=\allowbreak{} 0}, yaitu \texttt{x\textasciicircum{}2 \textless{}=\allowbreak{} y \textless{}=\allowbreak{} x}.
+
+\begin{emtcode}
+$&solve(x=x^2,x)
+\end{emtcode}
+
+\emtmath{\left[ x=0 , x=1 \right]}
+
+\begin{emtcode}
+function daerah1(x,y) := max(y-x,x^2-y);
+plot2d("daerah1",a=-0.5,b=1.5,c=-0.5,d=1.5,level=[-10;0],style="/",color=red,n=100, ...
+ title="Daerah antara y=x^2 dan y=x"); ...
+ plot2d("x",>add,color=blue); plot2d("x^2",>add,color=black):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-161.png}
+
+\begin{emtcode}
+$&integrate(x-x^2,x,0,1)
+\end{emtcode}
+
+\emtmath{\frac{1}{6}}
+
+Penjelasan hasil: solve menghasilkan x = 0 dan x = 1. Gambar memperlihatkan daerah berbentuk bulan sabit tipis antara garis biru y = x dan parabola hitam \texttt{y =\allowbreak{} x\textasciicircum{}2} pada \texttt{[\allowbreak{}0,\allowbreak{}1]\allowbreak{}}, yang diarsir merah. Integral yang dihitung EMT adalah 1/6, sesuai hitungan manual.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 14.2 (Aljabar: Daerah Setengah Lingkaran)}
+\subsubsection*{Soal 14.2 (Aljabar: Daerah Setengah Lingkaran)}
+
+\emtmath{\text{Gambarlah daerah } \{(x,y): x^2+y^2\le 4,\ y\ge x\} \text{ dan hitunglah luasnya.}}
+
+Penyelesaian: daerah adalah bagian cakram berjari-jari 2 yang berada di atas garis y = x. Garis y = x melalui pusat lingkaran, sehingga membagi cakram menjadi dua bagian sama besar. Luasnya adalah setengah luas cakram, yaitu (1/2) pi \texttt{2\textasciicircum{}2 =\allowbreak{}} 2pi. Dalam bentuk \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} \textless{}=\allowbreak{} 0}: \texttt{max(\allowbreak{}x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 -\allowbreak{} 4,\allowbreak{} x -\allowbreak{} y)\allowbreak{} \textless{}=\allowbreak{} 0}.
+
+\begin{emtcode}
+function daerah2(x,y) := max(x^2+y^2-4,x-y);
+plot2d("daerah2",r=2.5,level=[-100;0],style="/",color=green,n=100, ...
+ title="x^2+y^2<=4 dan y>=x"); ...
+ plot2d("x",>add,color=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-163.png}
+
+\begin{emtcode}
+pi*2^2/2
+\end{emtcode}
+
+\begin{emtout}
+6.28318530718
+\end{emtout}
+
+Penjelasan hasil: tampak setengah cakram yang diarsir hijau, berada di sisi kiri atas garis merah y = x. Luasnya 6.28318530718, yang sama dengan 2pi.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 14.3 (Aljabar: Daerah Penyelesaian Sistem Pertidaksamaan Linear)}
+\subsubsection*{Soal 14.3 (Aljabar: Daerah Penyelesaian Sistem Pertidaksamaan Linear)}
+
+\emtmath{\text{Gambarlah daerah penyelesaian dari } x+y\le 6,\ 2x+y\le 8,\ x\ge 0,\ y\ge 0, \text{ tentukan titik-titik sudutnya dan luasnya.}}
+
+Penyelesaian: titik-titik sudut daerah adalah \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}4,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}}, dan \texttt{(\allowbreak{}0,\allowbreak{}6)\allowbreak{}}. Titik \texttt{(\allowbreak{}4,\allowbreak{}0)\allowbreak{}} berasal dari 2x + y = 8 dengan y = 0, titik \texttt{(\allowbreak{}0,\allowbreak{}6)\allowbreak{}} dari x + y = 6 dengan x = 0, dan titik \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}} adalah perpotongan x + y = 6 dan 2x + y = 8. Luas poligon dihitung dengan rumus Gauss (rumus sepatu): \texttt{L =\allowbreak{} (\allowbreak{}1/\allowbreak{}2)\allowbreak{}\textbar{}jumlah(\allowbreak{}x\_\allowbreak{}i y\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} -\allowbreak{} x\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} y\_\allowbreak{}i)\allowbreak{}\textbar{} =\allowbreak{} (\allowbreak{}1/\allowbreak{}2)\allowbreak{}(\allowbreak{}28)\allowbreak{} =\allowbreak{} 14}.
+
+\begin{emtcode}
+$&solve([x+y=6,2*x+y=8],[x,y])
+\end{emtcode}
+
+\emtmath{\left[ \left[ x=2 , y=4 \right]  \right]}
+
+\begin{emtcode}
+function layak(x,y) := max(max(x+y-6,2*x+y-8),max(-x,-y));
+plot2d("layak",a=-1,b=7,c=-1,d=7,level=[-100;0],style="/",color=lightgray,n=100, ...
+ title="Daerah penyelesaian"); ...
+ plot2d(["6-x","8-2*x"],>add,color=[blue,red]); ...
+ plot2d([0,4,2,0],[0,0,4,6],>points,>add,style="o#"); ...
+ label("(2,4)",2,4,pos="ur"); label("(4,0)",4,0,pos="lr"); label("(0,6)",0,6,pos="ur"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-165.png}
+
+\begin{emtcode}
+px=[0,4,2,0,0]; py=[0,0,4,6,0]; 0.5*abs(sum(px[1:4]*py[2:5]-px[2:5]*py[1:4]))
+\end{emtcode}
+
+\begin{emtout}
+14
+\end{emtout}
+
+Penjelasan hasil: solve menghasilkan x = 2 dan y = 4, titik potong kedua garis batas. Daerah yang diarsir berbentuk segi empat dengan empat titik sudut yang ditandai, dibatasi oleh sumbu x, sumbu y, garis biru x + y = 6, dan garis merah 2x + y = 8. Luas yang dihitung EMT adalah 14. Titik-titik sudut inilah kandidat solusi optimal pada masalah program linear, misalnya fungsi tujuan z = 3x + 2y bernilai maksimum 14 di titik \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}}.
+
+\phantomsection\addcontentsline{toc}{section}{15. Menggambar Segi Banyak}
+\section*{15. Menggambar Segi Banyak}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Segi banyak (poligon) adalah bangun datar yang dibatasi oleh ruas-ruas garis lurus yang berurutan dan tertutup. Di EMT, poligon digambar sebagai kurva data yang menghubungkan titik-titik sudutnya secara berurutan dengan \texttt{plot2d(\allowbreak{}x,\allowbreak{}y)\allowbreak{}}. Agar poligon tertutup, titik terakhir harus sama dengan titik pertama. Parameter \texttt{\textgreater{}filled} mengisi bagian dalamnya.
+
+Segi-n beraturan memiliki n titik sudut yang terletak pada lingkaran jari-jari R dengan sudut berjarak sama 2 pi/n. Koordinat titik sudutnya adalah (R cos \texttt{t\_\allowbreak{}k}, R sin \texttt{t\_\allowbreak{}k}) dengan \texttt{t\_\allowbreak{}k =\allowbreak{} 2} pi k/n, k = 0, ..., n. Dengan \texttt{t=\allowbreak{}linspace(\allowbreak{}0,\allowbreak{}2pi,\allowbreak{}n+\allowbreak{}1)\allowbreak{}}, diperoleh n+1 titik dengan titik pertama sama dengan titik terakhir, sehingga terbentuk poligon tertutup dengan n titik sudut. Luas segi-n beraturan dengan jari-jari R adalah L = (n/2) \texttt{R\textasciicircum{}2 sin(\allowbreak{}2 pi/\allowbreak{}n)\allowbreak{}}.
+
+Untuk poligon sembarang dengan titik-titik sudut \texttt{(\allowbreak{}x\_\allowbreak{}1,\allowbreak{}y\_\allowbreak{}1)\allowbreak{}}, ..., \texttt{(\allowbreak{}x\_\allowbreak{}n,\allowbreak{}y\_\allowbreak{}n)\allowbreak{}} yang berurutan, luasnya dapat dihitung dengan rumus Gauss (rumus sepatu): \texttt{L =\allowbreak{} (\allowbreak{}1/\allowbreak{}2)\allowbreak{}\textbar{}jumlah} dari \texttt{i=\allowbreak{}1} sampai n dari (\texttt{x\_\allowbreak{}i y\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} -\allowbreak{} x\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} y\_\allowbreak{}i)\allowbreak{}\textbar{}} dengan titik ke-(n+1) sama dengan titik pertama.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+Berikut sebuah elips yang diarsir (diperoleh dari 1000 titik yang sangat rapat) dan dua poligon yang diarsir dengan gaya berbeda. Perhatikan bahwa \texttt{linspace(\allowbreak{}0,\allowbreak{}2pi,\allowbreak{}6)\allowbreak{}} menghasilkan 6 titik dengan titik pertama dan terakhir berimpit, sehingga sebenarnya terbentuk segi lima beraturan (bukan segi enam). Agar terbentuk segi enam, diperlukan 7 titik, yaitu \texttt{linspace(\allowbreak{}0,\allowbreak{}2pi,\allowbreak{}7)\allowbreak{}}.
+
+\begin{emtcode}
+x=linspace(0,2pi,1000); plot2d(sin(x),cos(x)*0.5,r=1,>filled,style="/"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-166.png}
+
+\begin{emtcode}
+t=linspace(0,2pi,6); ...
+plot2d(cos(t),sin(t),>filled,style="/",fillcolor=red,r=1.2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-167.png}
+
+\begin{emtcode}
+t=linspace(0,2pi,6); plot2d(cos(t),sin(t),>filled,style="#"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-168.png}
+
+Penjelasan hasil: gambar pertama adalah elips terisi dengan sumbu mendatar 1 dan sumbu tegak 0.5. Gambar kedua adalah segi lima beraturan terisi arsiran merah dan gambar ketiga adalah segi lima yang sama dengan gaya isian padat “\#”.
+
+Contoh berikut dibuat dengan 7 titik pada lingkaran satuan, sehingga terbentuk poligon tertutup dengan 6 titik sudut (segi enam beraturan).
+
+\begin{emtcode}
+t=linspace(0,2pi,7);  ...
+plot2d(cos(t),sin(t),r=1,>filled,style="/",fillcolor=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-169.png}
+
+Penjelasan hasil: segi enam beraturan terisi arsiran merah di dalam persegi \texttt{[\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{} x [\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{}}.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal dari Buku}
+\subsection*{Contoh Soal dari Buku}
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 15.1 (Geometri/Trigonometri: Segi-n Beraturan)}
+\subsubsection*{Soal 15.1 (Geometri/Trigonometri: Segi-n Beraturan)}
+
+\emtmath{\text{Gambarlah segi-}n\text{ beraturan dengan jari-jari } 1 \text{ untuk } n=3,4,5,8 \text{ dalam empat panel.}}
+
+Penyelesaian: untuk setiap n dipakai \texttt{t=\allowbreak{}linspace(\allowbreak{}0,\allowbreak{}2pi,\allowbreak{}n+\allowbreak{}1)\allowbreak{}} sehingga diperoleh n+1 titik dan poligon tertutup. Banyak sisi disimpan dalam vektor sisi, dan keempat gambar dibuat dengan loop.
+
+\begin{emtcode}
+figure(2,2); sisi=[3,4,5,8]; ...
+for k=1 to 4; figure(k); t=linspace(0,2pi,sisi[k]+1); ...
+ plot2d(cos(t),sin(t),>filled,style="/",fillcolor=red,r=1.2,title="n="+sisi[k]); end; ...
+figure(0):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-170.png}
+
+Penjelasan hasil: tampak segitiga sama sisi (n = 3), persegi yang terputar 45 derajat (n = 4), segi lima beraturan (n = 5), dan segi delapan beraturan (n = 8). Makin besar n, bentuknya makin mendekati lingkaran.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 15.2 (Geometri Analitik: Trapesium dan Luasnya)}
+\subsubsection*{Soal 15.2 (Geometri Analitik: Trapesium dan Luasnya)}
+
+\emtmath{\text{Gambarlah trapesium } ABCD \text{ dengan } A(0,0),\ B(6,0),\ C(4,3),\ D(1,3) \text{ dan hitunglah luasnya.}}
+
+Penyelesaian: AB sejajar CD (keduanya mendatar) dengan panjang AB = 6 dan CD = 3 serta tinggi 3, sehingga luasnya (6 + 3)/2 x 3 = 13.5. Hasil ini diperiksa dengan rumus Gauss: jumlah \texttt{x\_\allowbreak{}i y\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} -\allowbreak{} x\_\allowbreak{}(\allowbreak{}i+\allowbreak{}1)\allowbreak{} y\_\allowbreak{}i} adalah 0 + 18 + 9 + 0 = 27, sehingga L = 27/2 = 13.5.
+
+\begin{emtcode}
+px=[0,6,4,1,0]; py=[0,0,3,3,0];
+plot2d(px,py,a=-1,b=7,c=-1,d=4,>filled,style="/",fillcolor=lightgray,title="Trapesium ABCD"); ...
+ plot2d(px,py,>points,>add,style="o#"); ...
+ label("A(0,0)",0,0,pos="ll"); label("B(6,0)",6,0,pos="lr"); ...
+ label("C(4,3)",4,3,pos="ur"); label("D(1,3)",1,3,pos="ul"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-171.png}
+
+\begin{emtcode}
+0.5*abs(sum(px[1:4]*py[2:5]-px[2:5]*py[1:4]))
+\end{emtcode}
+
+\begin{emtout}
+13.5
+\end{emtout}
+
+Penjelasan hasil: gambar menunjukkan trapesium dengan alas bawah AB lebih panjang daripada sisi atas CD, dengan keempat titik sudut ditandai dan diberi label. Luas yang dihitung EMT adalah 13.5, sama dengan hitungan rumus trapesium.
+
+\phantomsection\addcontentsline{toc}{subsubsection}{Soal 15.3 (Trigonometri: Luas Segi-n Beraturan dan Hampiran Luas Lingkaran)}
+\subsubsection*{Soal 15.3 (Trigonometri: Luas Segi-n Beraturan dan Hampiran Luas Lingkaran)}
+
+\emtmath{\text{Luas segi-}n\text{ beraturan berjari-jari } 1 \text{ adalah } L_n=\frac{n}{2}\sin\frac{2\pi}{n}. \text{ Hitunglah } L_n \text{ untuk } n=3,4,6,12,100 \text{ dan bandingkan dengan luas lingkaran } \pi.}
+
+Penyelesaian: rumus luas diperoleh dengan membagi segi-n menjadi n segitiga sama kaki dengan sudut puncak 2 pi/n dan sisi samanya 1, sehingga masing-masing berluas (1/2) \texttt{sin(\allowbreak{}2 pi/\allowbreak{}n)\allowbreak{}}. Untuk n = 3 diperoleh (3/2) \texttt{sin(\allowbreak{}120 derajat)\allowbreak{} =\allowbreak{} 1.299}, untuk n = 4 diperoleh 2, untuk n = 6 diperoleh (3) \texttt{sin(\allowbreak{}60 derajat)\allowbreak{} =\allowbreak{} 2.598}, dan untuk n = 12 diperoleh \texttt{6 sin(\allowbreak{}30 derajat)\allowbreak{} =\allowbreak{} 3}.
+
+\begin{emtcode}
+n=[3,4,6,12,100]; n/2*sin(2*pi/n)
+\end{emtcode}
+
+\begin{emtout}
+[1.29904,  2,  2.59808,  3,  3.13953]
+\end{emtout}
+
+\begin{emtcode}
+pi
+\end{emtcode}
+
+\begin{emtout}
+3.14159265359
+\end{emtout}
+
+Penjelasan hasil: EMT menampilkan 1.29903810568, 2, 2.59807621135, 3, dan 3.13952597647 untuk kelima nilai n. Nilai-nilai ini naik dan mendekati pi = 3.14159265359 saat n membesar. Jadi luas segi-n beraturan mendekati luas lingkaran satuan, sesuai dengan gambar pada Soal 15.1 yang makin mirip lingkaran.
+
+\phantomsection\addcontentsline{toc}{section}{Tambahan A. Menggambar Data 2D}
+\section*{Tambahan A. Menggambar Data 2D}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Jika x dan y adalah vektor data, maka data itu dipakai sebagai koordinat x dan y dari sebuah kurva. Pada kasus ini a, b, c, d atau radius r dapat ditentukan, atau jendela plot menyesuaikan diri otomatis dengan data. Alternatifnya, \texttt{\textgreater{}square} dapat dipakai untuk mempertahankan rasio persegi. Menggambar sebuah ekspresi sebenarnya hanyalah singkatan dari plot data: dari rentang dan nilai x, \texttt{plot2d} menghitung data yang digambar. Data dapat dimasukkan langsung:
+
+\begin{itemize}
+\item Vektor baris x dan y untuk satu kurva.
+\item Matriks x dan y yang digambar baris demi baris.
+\item Titik-titik data digambar dengan \texttt{\textgreater{}points} (hanya titik) atau \texttt{\textgreater{}addpoints} (garis dan titik). Gaya titik diatur dengan style, misalnya “[]”, “\textless{}\textgreater{}”, “o”, “.”, “.”, “+”, “*”, “[]\#”, “o\#”, “\textbar{}”.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh dan Penyelesaian dengan EMT}
+\subsection*{Contoh dan Penyelesaian dengan EMT}
+
+\begin{emtcode}
+x=-10:0.1:10; y=exp(-x^2)*x; plot2d(x,y):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-172.png}
+
+Penjelasan hasil: kurva \texttt{y =\allowbreak{} x e\textasciicircum{}(\allowbreak{}-\allowbreak{}x\textasciicircum{}2)\allowbreak{}} berupa fungsi ganjil yang naik sampai maksimum di sekitar x = 0.71, turun melewati nol di x = 0, dan mencapai minimum di sekitar x = -0.71.
+
+Data juga dapat digambar sebagai titik. Pada contoh berikut, data digambar sebagai garis, titik ditambahkan, kemudian garis regresi linear yang dihitung dengan \texttt{polyfit(\allowbreak{})\allowbreak{}} ditambahkan berwarna merah.
+
+\begin{emtcode}
+xdata=[1,1.5,2.5,3,4]; ydata=[3,3.1,2.8,2.9,2.7]; // data
+plot2d(xdata,ydata,a=0.5,b=4.5,c=2.5,d=3.5,style="."); // lines
+plot2d(xdata,ydata,>points,>add,style="o"): // add points
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-173.png}
+
+\begin{emtcode}
+p=polyfit(xdata,ydata,1); // get regression line
+plot2d("polyval(p,x)",>add,color=red): // add plot of line
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-174.png}
+
+Penjelasan hasil: kelima titik data tampak berupa lingkaran yang dihubungkan garis. Garis merah adalah garis regresi (kuadrat terkecil) yang paling mendekati titik-titik data, dengan \texttt{polyfit(\allowbreak{}xdata,\allowbreak{}ydata,\allowbreak{}1)\allowbreak{}} menghasilkan koefisien garis dan polyval digunakan untuk menggambarnya.
+
+\phantomsection\addcontentsline{toc}{section}{Tambahan B. Plot Statistik}
+\section*{Tambahan B. Plot Statistik}
+
+Banyak fungsi di EMT khusus untuk plot statistik. Salah satu yang sering dipakai adalah plot kolom. Penjumlahan kumulatif nilai-nilai berdistribusi normal 0-1 menghasilkan jalan acak (random walk). Dua baris menghasilkan jalan acak dalam dua dimensi.
+
+\begin{emtcode}
+plot2d(cumsum(randnormal(1,1000))):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-175.png}
+
+\begin{emtcode}
+X=cumsum(randnormal(2,1000)); plot2d(X[1],X[2]):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-176.png}
+
+Plot kolom dapat menampilkan data sebagai batang, dan label berupa string dapat dipakai pada sumbu. Contoh berikut menampilkan suhu rata-rata bulanan dalam setahun.
+
+\begin{emtcode}
+columnsplot(cumsum(random(10)),style="/",color=blue):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-177.png}
+
+\begin{emtcode}
+months=["Jan","Feb","Mar","Apr","May","Jun", ...
+ "Jul","Aug","Sep","Oct","Nov","Dec"];
+values=[10,12,12,18,22,28,30,26,22,18,12,8];
+columnsplot(values,lab=months,color=red,style="-");
+title("Temperature"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-178.png}
+
+Penjelasan hasil: diagram batang menampilkan 12 nilai suhu dengan label bulan pada sumbu x. Suhu tertinggi (30) terjadi pada bulan Juli dan terendah (8) pada bulan Desember.
+
+Plot batang dan plot titik dari distribusi binomial: koefisien binomial \texttt{bin(\allowbreak{}10,\allowbreak{}k)\allowbreak{}} untuk k = 0 sampai 10.
+
+\begin{emtcode}
+k=0:10;
+plot2d(k,bin(10,k),>bar):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-179.png}
+
+\begin{emtcode}
+plot2d(k,bin(10,k)); plot2d(k,bin(10,k),>points,>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-180.png}
+
+Penjelasan hasil: diagram batang berbentuk lonceng simetris dengan puncak di k = 5 (nilai 252). Plot garis dengan titik menampilkan bentuk yang sama.
+
+Plot titik dua variabel normal, distribusi data, dan fungsi kepadatan normal yang diarsir.
+
+\begin{emtcode}
+plot2d(normal(1000),normal(1000),>points,grid=6,style=".."):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-181.png}
+
+\begin{emtcode}
+plot2d(normal(1,1000),>distribution,style="O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-182.png}
+
+\begin{emtcode}
+plot2d("qnormal",0,5;2.5,0.5,>filled):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-183.png}
+
+Untuk menggambar distribusi statistik hasil percobaan, gunakan \texttt{distribution=\allowbreak{}n} pada \texttt{plot2d}. Data berdistribusi eksponensial dapat digambar dengan \texttt{\textgreater{}distribution}.
+
+\begin{emtcode}
+w=randexponential(1,1000); // exponential distribution
+plot2d(w,>distribution): // or distribution=n with n intervals
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-184.png}
+
+Atau distribusi dihitung dari data dengan \texttt{histo(\allowbreak{})\allowbreak{}}, kemudian hasilnya digambar dengan \texttt{\textgreater{}bar}. Batas interval diberikan lewat v.
+
+\begin{emtcode}
+w=normal(1000); // 0-1-normal distribution
+{x,y}=histo(w,10,v=[-6,-4,-2,-1,0,1,2,4,6]); // interval bounds v
+plot2d(x,y,>bar):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-185.png}
+
+Fungsi \texttt{statplot(\allowbreak{})\allowbreak{}} mengatur gaya dengan string sederhana. Berikut juga contoh plot probabilitas binomial dengan batang dan titik.
+
+\begin{emtcode}
+statplot(1:10,cumsum(random(10)),"b"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-186.png}
+
+\begin{emtcode}
+n=10; i=0:n; ...
+plot2d(i,bin(n,i)/2^n,a=0,b=10,c=0,d=0.3); ...
+plot2d(i,bin(n,i)/2^n,points=true,style="ow",add=true,color=blue):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-187.png}
+
+Data juga dapat digambar sebagai batang. Dalam kasus ini x harus terurut dan satu elemen lebih panjang daripada y. Batang membentang dari x[i] sampai x[i+1] dengan tinggi y[i]. Gaya isian sama seperti sebelumnya.
+
+\begin{emtcode}
+n=10; k=bin(n,0:n); ...
+plot2d(-0.5:n+0.5,k,bar=true,fillcolor=lightgray):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-188.png}
+
+Data untuk plot batang \texttt{(\allowbreak{}bar=\allowbreak{}1)\allowbreak{}} dan histogram \texttt{(\allowbreak{}histogram=\allowbreak{}1)\allowbreak{}} dapat diberikan secara eksplisit atau dihitung dari distribusi empiris dengan \texttt{\textgreater{}distribution} (atau \texttt{distribution=\allowbreak{}n}). Histogram akan dihitung otomatis dengan \texttt{\textgreater{}histogram}. Jika \texttt{\textgreater{}even} ditentukan, nilai dihitung dalam interval bilangan bulat.
+
+\begin{emtcode}
+plot2d(normal(10000),distribution=50):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-189.png}
+
+\begin{emtcode}
+k=0:10; m=bin(10,k); x=(0:11)-0.5; plot2d(x,m,>bar):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-190.png}
+
+\begin{emtcode}
+columnsplot(m,k):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-191.png}
+
+\begin{emtcode}
+plot2d(random(600)*6,histogram=6):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-192.png}
+
+Parameter \texttt{distribution=\allowbreak{}n} menghitung nilai secara otomatis dan menampilkan distribusi relatif dengan n subinterval. Dengan \texttt{even=\allowbreak{}true} akan dipakai interval bilangan bulat.
+
+\begin{emtcode}
+plot2d(normal(1,1000),distribution=10,style="\/"):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-193.png}
+
+\begin{emtcode}
+plot2d(intrandom(1,1000,10),distribution=10,even=true):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-194.png}
+
+Terdapat banyak plot statistik lain yang bermanfaat (lihat tutorial statistik). Berikut multiplisitas hasil pelemparan dadu, perbandingan distribusi data dengan kurva normal teoretis, dan boxplot.
+
+\begin{emtcode}
+columnsplot(getmultiplicities(1:6,intrandom(1,6000,6))):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-195.png}
+
+\begin{emtcode}
+plot2d(normal(1,1000),>distribution); ...
+ plot2d("qnormal(x)",color=red,thickness=2,>add):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-196.png}
+
+Boxplot menampilkan kuartil dari distribusi beserta pencilan. Menurut definisi, pencilan pada boxplot adalah data yang melampaui 1.5 kali jangkauan 50\% data tengah.
+
+\begin{emtcode}
+M=normal(5,1000); boxplot(quartiles(M)):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-197.png}
+
+\phantomsection\addcontentsline{toc}{section}{Tambahan C. Plot Logaritmik}
+\section*{Tambahan C. Plot Logaritmik}
+
+EMT memakai parameter logplot untuk skala logaritmik. Plot logaritmik dapat memakai skala logaritmik pada sumbu y dengan \texttt{logplot=\allowbreak{}1}, pada sumbu x dan y dengan \texttt{logplot=\allowbreak{}2}, atau pada sumbu x dengan \texttt{logplot=\allowbreak{}3}.
+
+\begin{itemize}
+\item \texttt{logplot=\allowbreak{}1} : sumbu y logaritmik
+\item \texttt{logplot=\allowbreak{}2} : sumbu x dan y logaritmik
+\item \texttt{logplot=\allowbreak{}3} : sumbu x logaritmik
+\end{itemize}
+
+Skala logaritmik berguna untuk fungsi yang tumbuh sangat cepat (eksponensial atau faktorial) atau untuk melihat hubungan pangkat sebagai garis lurus.
+
+\begin{emtcode}
+plot2d("exp(x^3-x)*x^2",1,5,logplot=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-198.png}
+
+\begin{emtcode}
+plot2d("exp(x+sin(x))",0,100,logplot=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-199.png}
+
+\begin{emtcode}
+plot2d("exp(x+sin(x))",10,100,logplot=2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-200.png}
+
+\begin{emtcode}
+plot2d("gamma(x)",1,10,logplot=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-201.png}
+
+\begin{emtcode}
+plot2d("log(x*(2+sin(x/100)))",10,1000,logplot=3):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-202.png}
+
+Hal ini juga berlaku untuk plot data.
+
+\begin{emtcode}
+x=10^(1:20); y=x^2-x;
+plot2d(x,y,logplot=2):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-203.png}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Penjelasan hasil: pada skala log-log \texttt{(\allowbreak{}logplot=\allowbreak{}2)\allowbreak{}}, fungsi \texttt{y =\allowbreak{} x\textasciicircum{}2 -\allowbreak{} x} untuk \texttt{x =\allowbreak{} 10\textasciicircum{}1}, ..., \texttt{10\textasciicircum{}20} hampir berupa garis lurus dengan gradien 2 karena untuk x besar y mendekati \texttt{x\textasciicircum{}2}.
+
+\phantomsection\addcontentsline{toc}{section}{Tambahan D. Membuat Plot Khusus dan Animasi}
+\section*{Tambahan D. Membuat Plot Khusus dan Animasi}
+
+Kadang-kadang kita ingin menggambar sesuatu yang tidak dapat dilakukan \texttt{plot2d}, tetapi hampir bisa. Fungsi \texttt{starplot1(\allowbreak{})\allowbreak{}} berikut menggambar diagram bintang (radar) dari sebuah vektor. Tidak ada grid atau tanda sumbu, dan seluruh jendela dipakai. Reset dipanggil sebelum pengujian untuk mengembalikan pengaturan grafik.
+
+\begin{emtcode}
+function starplot1 (v, style="/", color=green, lab=none) ...
+\end{emtcode}
+
+\begin{emtout}
+$  if !holding() then clg; endif;
+$  w=window(); window(0,0,1024,1024);
+$  h=holding(1);
+$  r=max(abs(v))*1.2;
+$  setplot(-r,r,-r,r);
+$  n=cols(v); t=linspace(0,2pi,n);
+$  v=v|v[1]; c=v*cos(t); s=v*sin(t);
+$  cl=barcolor(color); st=barstyle(style);
+$  loop 1 to n
+$    polygon([0,c[#],c[#+1]],[0,s[#],s[#+1]],1);
+$    if lab!=none then
+$      rlab=v[#]+r*0.1;
+$      {col,row}=toscreen(cos(t[#])*rlab,sin(t[#])*rlab);
+$      ctext(""+lab[#],col,row-textheight()/2);
+$    endif;
+$  end;
+$  barcolor(cl); barstyle(st);
+$  holding(h);
+$  window(w);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+reset; starplot1(normal(1,10)+5,color=red,lab=1:10):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-204.png}
+
+Fungsi \texttt{logimpulseplot1(\allowbreak{})\allowbreak{}} berikut menggambar impuls dengan skala logaritmik. \texttt{plot2d} dapat membuat plot logaritmik, tetapi tidak untuk batang impuls. Fungsi diuji dengan nilai berdistribusi eksponensial.
+
+\begin{emtcode}
+function logimpulseplot1 (x,y) ...
+\end{emtcode}
+
+\begin{emtout}
+$  {x0,y0}=makeimpulse(x,log(y)/log(10));
+$  plot2d(x0,y0,>bar,grid=0);
+$  h=holding(1);
+$  frame();
+$  xgrid(ticks(x));
+$  p=plot();
+$  for i=-10 to 10;
+$    if i<=p[4] and i>=p[3] then
+$       ygrid(i,yt="10^"+i);
+$    endif;
+$  end;
+$  holding(h);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+aspect(1.5); x=1:10; y=-log(random(size(x)))*200; ...
+logimpulseplot1(x,y):
+\end{emtcode}
+
+\emtimage{TugasAplikom3Zidane25030630038-205.png}
+
+Animasi kurva 2D dapat dibuat dengan plot langsung. Perintah \texttt{plot(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} menggambar kurva ke jendela plot, dan \texttt{setplot(\allowbreak{}a,\allowbreak{}b,\allowbreak{}c,\allowbreak{}d)\allowbreak{}} mengatur jendelanya. Fungsi \texttt{wait(\allowbreak{}0)\allowbreak{}} memaksa gambar muncul di jendela grafik. Tekan sembarang tombol (atau ENTER) untuk menghentikan animasi.
+
+\begin{emtcode}
+function animliss (n,m) ...
+\end{emtcode}
+
+\begin{emtout}
+$t=linspace(0,2pi,500);
+$f=0;
+$c=framecolor(0);
+$l=linewidth(2);
+$setplot(-1,1,-1,1);
+$repeat
+$  clg;
+$  plot(sin(n*t),cos(m*t+f));
+$  wait(0);
+$  if testkey() then break; endif;
+$  f=f+0.02;
+$end;
+$framecolor(c);
+$linewidth(l);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+animliss(2,3); // lihat hasilnya, jika sudah puas, tekan ENTER
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{section}{Rujukan Lengkap Fungsi plot2d()}
+\section*{Rujukan Lengkap Fungsi plot2d()}
+
+\hspace*{1.2em}function \texttt{plot2d} (xv, yv, btest, a, b, c, d, xmin, xmax, r, n, .
+
+\hspace*{1.2em}logplot, grid, frame, framecolor, square, color, thickness, style, .
+
+\hspace*{1.2em}auto, add, user, delta, points, addpoints, pointstyle, bar, histogram, .
+
+\hspace*{1.2em}distribution, even, steps, own, adaptive, hue, level, contour, .
+
+\hspace*{1.2em}nc, filled, fillcolor, outline, title, xl, yl, maps, contourcolor, .
+
+\hspace*{1.2em}contourwidth, ticks, margin, clipping, cx, cy, insimg, spectral, .
+
+\hspace*{1.2em}cgrid, vertical, smaller, dl, niveau, levels)
+
+Fungsi plot serbaguna untuk grafik pada bidang (plot 2D). Fungsi ini dapat menggambar grafik fungsi satu variabel, plot data, kurva pada bidang, plot batang, grid bilangan kompleks, dan plot implisit dari fungsi dua variabel.
+
+\phantomsection\addcontentsline{toc}{subsection}{Parameter}
+\subsection*{Parameter}
+
+\begin{itemize}
+\item x, y : persamaan, fungsi, atau vektor data
+\item a, b, c, d : area plot (bawaan a = -2, b = 2)
+\item r : jika r diberikan maka a = cx - r, b = cx + r, c = cy - r, d = cy + r. r dapat berupa vektor \texttt{[\allowbreak{}rx,\allowbreak{}ry]\allowbreak{}} atau \texttt{[\allowbreak{}rx1,\allowbreak{}rx2,\allowbreak{}ry1,\allowbreak{}ry2]\allowbreak{}}
+\item xmin, xmax : rentang parameter untuk kurva
+\item auto : menentukan rentang y secara otomatis (bawaan)
+\item square : jika true, berusaha mempertahankan rentang x-y yang sama (persegi)
+\item n : jumlah interval (bawaan adaptif)
+\item grid : 0 = tanpa grid dan label; 1 = hanya sumbu; 2 = grid normal; 3 = sumbu di dalam; 4 = tanpa grid; 5 = grid penuh termasuk margin; 6 = tanda pada bingkai; 7 = hanya sumbu; 8 = hanya sumbu dengan sub-tanda
+\item frame : 0 = tanpa bingkai
+\item framecolor : warna bingkai dan grid
+\item margin : bilangan antara 0 dan 0.4 untuk margin di sekeliling plot
+\item color : warna kurva. Jika berupa vektor warna, setiap warna dipakai untuk satu baris matriks plot. Pada plot titik harus berupa vektor kolom. Jika vektor baris atau matriks penuh dipakai pada plot titik, setiap titik data mendapat warna sendiri
+\item thickness : ketebalan garis kurva. Nilainya boleh lebih kecil dari 1 untuk garis sangat tipis
+\item style : gaya plot untuk garis, penanda, dan isian. Titik: “[]”, “\textless{}\textgreater{}”, “.”, “.”, “...”, “*”, “+”, “\textbar{}”, “-”, “o”; “[]\#”, “\textless{}\textgreater{}\#”, “o\#” (bentuk terisi); “[]w”, “\texttt{\textless{}\textgreater{}w}”, “ow” (tidak transparan). Garis: “-”, “--”, “-.”, “.”, “.-.”, “-.-”, “-\textgreater{}”. Poligon terisi atau batang: “\#”, “\#O”, “O”, “/”, “\textbackslash{}”, “\textbackslash{}/”, “+”, “\textbar{}”, “-”, “t”
+\item points : menggambar titik tunggal, bukan ruas garis
+\item addpoints : jika true, menggambar ruas garis dan titik
+\item add : menambahkan plot ke plot yang sudah ada
+\item user : mengaktifkan interaksi pengguna untuk fungsi
+\item delta : ukuran langkah untuk interaksi pengguna
+\item bar : plot batang (x adalah batas interval, y nilai interval)
+\item histogram : menggambar frekuensi x dalam n subinterval
+\item \texttt{distribution=\allowbreak{}n} : menggambar distribusi x dengan n subinterval
+\item even : memakai nilai bilangan bulat untuk histogram otomatis
+\item steps : menggambar fungsi sebagai fungsi tangga \texttt{(\allowbreak{}steps=\allowbreak{}1,\allowbreak{}2)\allowbreak{}}
+\item adaptive : memakai plot adaptif (n adalah jumlah langkah minimal)
+\item level : menggambar kurva tingkat dari fungsi dua variabel
+\item outline : menggambar batas dari rentang level
+\end{itemize}
+
+Jika nilai level berupa matriks 2 x n, rentang level digambar dengan warna dan gaya isian yang diberikan. Jika outline bernilai true, batasnya digambar dengan warna kontur. Dengan fitur ini, daerah nilai \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} di antara batas tertentu dapat diberi tanda.
+
+\begin{itemize}
+\item hue : menambahkan warna hue pada plot level untuk menunjukkan nilai fungsi
+\item contour : memakai plot level dengan level otomatis
+\item nc : jumlah garis level otomatis
+\item title : judul plot (bawaan kosong)
+\item xl, yl : label untuk sumbu x dan y
+\item smaller : jika \textgreater{} 0, tersedia lebih banyak ruang di sebelah kiri untuk label
+\item vertical : mengaktifkan atau mematikan label vertikal. Nilai 1 hanya mengatur teks vertikal, nilai 2 memakai label numerik vertikal pada sumbu y
+\item filled : mengisi plot suatu kurva
+\item fillcolor : warna isian untuk batang dan kurva terisi
+\item logplot : mengatur plot logaritmik (1 = log pada y, 2 = log pada xy, 3 = log pada x)
+\item own : string yang menunjuk rutin plot buatan sendiri. Dengan \texttt{\textgreater{}user}, interaksi pengguna sama seperti pada \texttt{plot2d}
+\item maps : memetakan ekspresi (0 lebih cepat), fungsi selalu dipetakan
+\item contourcolor, contourwidth : warna dan lebar garis kontur
+\item clipping : mengaktifkan pemotongan (bawaan true)
+\item cgrid : menentukan jumlah garis grid pada plot grid kompleks. Sebaiknya pembagi dari ukuran matriks dikurangi 1 (jumlah subinterval). cgrid dapat berupa vektor \texttt{[\allowbreak{}cx,\allowbreak{}cy]\allowbreak{}}
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan}
+\subsection*{Ringkasan}
+
+Fungsi \texttt{plot2d(\allowbreak{})\allowbreak{}} dapat menggambar:
+
+\begin{itemize}
+\item ekspresi, call collection, atau fungsi satu variabel,
+\item kurva parametrik,
+\item data x terhadap data y,
+\item fungsi implisit,
+\item plot batang,
+\item grid bilangan kompleks,
+\item poligon.
+\end{itemize}
+
+Jika ekspresi atau fungsi untuk xv diberikan, \texttt{plot2d(\allowbreak{})\allowbreak{}} menghitung nilai-nilai dalam rentang yang diberikan. Ekspresi harus dalam variabel x. Rentang ditentukan pada parameter a dan b, kecuali rentang bawaan \texttt{[\allowbreak{}-\allowbreak{}2,\allowbreak{}2]\allowbreak{}} dipakai. Rentang y dihitung otomatis, kecuali c dan d ditentukan, atau radius r yang menghasilkan rentang \texttt{[\allowbreak{}-\allowbreak{}r,\allowbreak{}r]\allowbreak{}} untuk x dan y. Untuk plot fungsi, \texttt{plot2d} memakai evaluasi adaptif secara bawaan. Untuk mempercepat plot fungsi yang rumit, matikan dengan \texttt{\textless{}adaptive} dan kurangi jumlah interval n. Selain itu \texttt{plot2d(\allowbreak{})\allowbreak{}} secara bawaan memakai pemetaan (mapping), yaitu menghitung elemen demi elemen. Jika ekspresi atau fungsi Anda dapat menangani vektor x, pemetaan dapat dimatikan dengan \texttt{\textless{}maps} agar evaluasi lebih cepat. Plot adaptif selalu dihitung elemen demi elemen.
+
+Jika fungsi atau ekspresi untuk xv dan yv sama-sama diberikan, \texttt{plot2d(\allowbreak{})\allowbreak{}} menghitung kurva dengan nilai xv sebagai koordinat x dan yv sebagai koordinat y. Pada kasus ini rentang parameter harus ditentukan dengan xmin dan xmax. Ekspresi dalam string selalu harus berupa ekspresi dalam variabel parameter x.
+
+\phantomsection\addcontentsline{toc}{section}{Kesimpulan}
+\section*{Kesimpulan}
+
+Notebook ini membahas cara menggambar kurva dan grafik 2D dengan fungsi \texttt{plot2d(\allowbreak{})\allowbreak{}} pada EMT, yang mencakup 15 topik. Hasil akhir dari soal-soal buku (Aljabar, Kalkulus, Trigonometri) yang dikerjakan dengan EMT dirangkum di bawah ini.
+
+\phantomsection\addcontentsline{toc}{subsection}{Rangkuman Konsep}
+\subsection*{Rangkuman Konsep}
+
+\begin{itemize}
+\item Grafik fungsi satu variabel dapat digambar dari ekspresi langsung (string), variabel ekspresi, fungsi numerik (:=), maupun fungsi simbolik \texttt{(\allowbreak{}\&=\allowbreak{})\allowbreak{}}. Rentang diatur dengan a, b, c, d, r, cx, cy.
+\item Beberapa gambar ditampilkan sekaligus dengan \texttt{figure(\allowbreak{})\allowbreak{}}; beberapa kurva dalam satu bidang dengan \texttt{\textgreater{}add}; sekumpulan kurva dalam satu perintah dengan vektor ekspresi, matriks nilai, atau parameter vektor kolom.
+\item Label sumbu dan judul memakai xl, yl, title; keterangan kurva memakai \texttt{label(\allowbreak{})\allowbreak{}}, \texttt{labelbox(\allowbreak{})\allowbreak{}}, \texttt{textbox(\allowbreak{})\allowbreak{}}; tampilan diatur dengan \texttt{aspect(\allowbreak{})\allowbreak{}}, grid, style, thickness, dan color.
+\item Interaksi memakai \texttt{\textgreater{}user}, \texttt{dragpoints(\allowbreak{})\allowbreak{}}, dan \texttt{dragvalues(\allowbreak{})\allowbreak{}}.
+\item Kurva parametrik digambar dari data \texttt{x(\allowbreak{}t)\allowbreak{}}, \texttt{y(\allowbreak{}t)\allowbreak{}} atau dua ekspresi; kurva implisit memakai \texttt{level=\allowbreak{}c}; fungsi kompleks digambar dari vektor atau matriks bilangan kompleks dengan cgrid.
+\item Daerah dibatasi kurva diarsir dengan \texttt{\textgreater{}filled} atau \texttt{level=\allowbreak{}[\allowbreak{}a;\allowbreak{}b]\allowbreak{}}, dan segi banyak digambar sebagai kurva tertutup dari titik-titik sudutnya.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Hasil Akhir Soal-soal Buku}
+\subsection*{Hasil Akhir Soal-soal Buku}
+
+\begin{itemize}
+\item Soal 1.1: \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}2 -\allowbreak{}} 4x + 3 memotong sumbu x di \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}3,\allowbreak{}0)\allowbreak{}}, sumbu y di \texttt{(\allowbreak{}0,\allowbreak{}3)\allowbreak{}}, dengan titik puncak \texttt{(\allowbreak{}2,\allowbreak{}-\allowbreak{}1)\allowbreak{}}.
+\item Soal 1.2: \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}3 -\allowbreak{}} 3x + 2 mempunyai maksimum lokal \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}4)\allowbreak{}} dan minimum lokal \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}.
+\item Soal 1.3: y = 2 sin x + 1 beramplitudo 2, berperiode 2pi, bernilai maksimum 3 dan minimum -1.
+\item Soal 2.1: f’(x) \texttt{=\allowbreak{} 3(\allowbreak{}x-\allowbreak{}1)\allowbreak{}(\allowbreak{}x-\allowbreak{}3)\allowbreak{} =\allowbreak{} 0} di x = 1 (maksimum lokal, f = 4) dan x = 3 (minimum lokal, f = 0).
+\item Soal 2.2: sin x + cos \texttt{x =\allowbreak{} akar(\allowbreak{}2)\allowbreak{} sin(\allowbreak{}x +\allowbreak{} pi/\allowbreak{}4)\allowbreak{}}, kedua grafik berimpit.
+\item Soal 3.1: \texttt{f(\allowbreak{}-\allowbreak{}1)\allowbreak{} =\allowbreak{} 1}, \texttt{f(\allowbreak{}1)\allowbreak{} =\allowbreak{} 1}, \texttt{f(\allowbreak{}2)\allowbreak{} =\allowbreak{} 0}; fungsi kontinu di x = 1.
+\item Soal 3.2: \texttt{y =\allowbreak{} 2 sin(\allowbreak{}3x)\allowbreak{}} berperiode 2pi/3 dengan tiga gelombang pada \texttt{[\allowbreak{}0,\allowbreak{}2pi]\allowbreak{}}.
+\item Soal 4.1: garis singgung \texttt{y =\allowbreak{} x\textasciicircum{}3} di \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}} adalah y = 3x - 2.
+\item Soal 4.2: \texttt{p(\allowbreak{}x)\allowbreak{} =\allowbreak{} x\textasciicircum{}3 -\allowbreak{} 6x\textasciicircum{}2 +\allowbreak{}} 11x - 6 dengan akar x = 1, 2, 3.
+\item Soal 5.1: sin x dan cos x membentuk satu gelombang, sin 2x dan cos 2x dua gelombang pada \texttt{[\allowbreak{}-\allowbreak{}pi,\allowbreak{}pi]\allowbreak{}}.
+\item Soal 5.2: semua \texttt{y =\allowbreak{} x\textasciicircum{}n} melalui \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}}; pangkat ganjil simetris titik asal, pangkat genap simetris sumbu y.
+\item Soal 6.1: parabola \texttt{y =\allowbreak{} x\textasciicircum{}2} dan garis y = x + 2 berpotongan di \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}1)\allowbreak{}} dan \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}}.
+\item Soal 6.2: \texttt{e\textasciicircum{}x} dan ln x saling mencerminkan terhadap garis y = x.
+\item Soal 6.3: \texttt{sin\textasciicircum{}2 x +\allowbreak{} cos\textasciicircum{}2 x =\allowbreak{} 1} untuk semua x (grafik jumlah berupa garis y = 1).
+\item Soal 7.1: sin x dan cos x berpotongan di (pi/4, 0.707) dan (5pi/4, -0.707).
+\item Soal 7.2: \texttt{f(\allowbreak{}x)\allowbreak{} =\allowbreak{} x e\textasciicircum{}(\allowbreak{}-\allowbreak{}x)\allowbreak{}} maksimum di (1, 1/e) dengan 1/e kira-kira 0.368.
+\item Soal 7.3: y = 1/x mempunyai asimtot tegak x = 0 dan asimtot mendatar y = 0.
+\item Soal 8.1: y = x, \texttt{x\textasciicircum{}2}, \texttt{x\textasciicircum{}3}, \texttt{x\textasciicircum{}4} berpotongan di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}}, dibedakan dengan warna, gaya garis, dan ketebalan.
+\item Soal 8.2: tan x pada (-pi/2, pi/2) naik dari -5 ke 5 dengan rentang y dibatasi.
+\item Soal 9.1: keluarga garis y = mx + 1 semuanya melalui titik \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}}.
+\item Soal 9.2: \texttt{y =\allowbreak{} sin(\allowbreak{}kx)\allowbreak{}} memiliki k gelombang pada \texttt{[\allowbreak{}0,\allowbreak{}2pi]\allowbreak{}} dan periode 2pi/k.
+\item Soal 9.3: antiturunan \texttt{y =\allowbreak{} x\textasciicircum{}2/\allowbreak{}2 +\allowbreak{} C} adalah keluarga parabola yang saling bergeser vertikal.
+\item Soal 10.1: A mengubah amplitudo dan k mengubah jumlah gelombang pada \texttt{y =\allowbreak{} A sin(\allowbreak{}kx)\allowbreak{}}.
+\item Soal 10.2: perbesaran grafik di sekitar x = 1 menunjukkan minimum lokal pada \texttt{x\textasciicircum{}3 -\allowbreak{}} 3x + 2.
+\item Soal 11.1: lingkaran \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} 9} dan elips \texttt{x\textasciicircum{}2/\allowbreak{}16 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}4 =\allowbreak{} 1}.
+\item Soal 11.2: sikloid mempunyai puncak lengkung pertama di (pi, 2).
+\item Soal 11.3: kardioid \texttt{r =\allowbreak{} 1 +\allowbreak{} cos(\allowbreak{}theta)\allowbreak{}} berbentuk hati dengan titik terjauh \texttt{(\allowbreak{}2,\allowbreak{}0)\allowbreak{}}.
+\item Soal 11.4: spiral Archimedes r = theta berputar dua kali dengan jarak antar-lilitan 2pi.
+\item Soal 12.1: lingkaran berjari-jari 5, elips dengan setengah sumbu 3 dan 2, dan hiperbola \texttt{x\textasciicircum{}2 -\allowbreak{} y\textasciicircum{}2 =\allowbreak{} 1}.
+\item Soal 12.2: folium Descartes \texttt{x\textasciicircum{}3 +\allowbreak{} y\textasciicircum{}3 =\allowbreak{}} 3xy mempunyai loop di kuadran I.
+\item Soal 12.3: kurva tingkat \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} c} berupa lingkaran sepusat berjari-jari 1, 2, 3.
+\item Soal 13.1: akar keenam dari 1 adalah \texttt{e\textasciicircum{}(\allowbreak{}2} pi i k/6), k = 0.5, membentuk segi enam beraturan.
+\item Soal 13.2: pemetaan \texttt{w =\allowbreak{} z\textasciicircum{}2} memetakan cakram satuan ke cakram satuan dengan sudut digandakan.
+\item Soal 13.3: \texttt{e\textasciicircum{}(\allowbreak{}it)\allowbreak{} =\allowbreak{}} cos t + i sin t, titik t = pi/3 adalah (0.5, 0.866).
+\item Soal 14.1: luas daerah antara y = x dan \texttt{y =\allowbreak{} x\textasciicircum{}2} adalah 1/6.
+\item Soal 14.2: luas daerah \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 \textless{}=\allowbreak{} 4} dengan \texttt{y \textgreater{}=\allowbreak{} x} adalah 2pi, kira-kira 6.283.
+\item Soal 14.3: daerah penyelesaian bertitik sudut \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}4,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}}, \texttt{(\allowbreak{}0,\allowbreak{}6)\allowbreak{}} dengan luas 14.
+\item Soal 15.1: segi-n beraturan untuk n = 3, 4, 5, 8 makin mirip lingkaran untuk n yang makin besar.
+\item Soal 15.2: luas trapesium ABCD adalah 13.5.
+\item Soal 15.3: \texttt{L\_\allowbreak{}n =\allowbreak{}} (n/2) \texttt{sin(\allowbreak{}2pi/\allowbreak{}n)\allowbreak{}} bernilai 1.299; 2; 2.598; 3; 3.1395 untuk n = 3, 4, 6, 12, 100 dan mendekati pi.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,1999 @@
+% !TEX program = xelatex
+% Dikonversi dari notebook Euler Math Toolbox (TugasAplikom4Zidane25030630038.en)
+% Kompilasi dengan XeLaTeX atau LuaLaTeX. Gambar (*.png) hasil EMT diletakkan
+% di folder yang sama dengan berkas ini agar ikut tampil.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.86]{DejaVu Sans Mono}}{\setmonofont[Scale=0.95]{Latin Modern Mono}}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{./images/}{./gambar/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.2em,parsep=0pt,leftmargin=1.8em}
+\emergencystretch=3em
+\sloppy
+
+\DefineVerbatimEnvironment{emtcode}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{blue!60!black},framesep=6pt,xleftmargin=8pt,formatcom=\color{blue!45!black}}
+\DefineVerbatimEnvironment{emtout}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{black!35},framesep=6pt,xleftmargin=8pt,formatcom=\color{black!80}}
+
+\newcommand{\emtmath}[1]{\par\vspace{0.2em}\noindent\adjustbox{max width=\linewidth,center}{$\displaystyle #1$}\par\vspace{0.2em}}
+\newcommand{\emtmathlong}[1]{\par\noindent{\footnotesize$#1$}\par}
+\newcommand{\emtimage}[1]{%
+  \IfFileExists{#1}{\par\begin{center}\includegraphics[max width=0.92\linewidth,max height=0.45\textheight]{#1}\end{center}\par}%
+  {\par{\footnotesize\itshape\color{gray}[Gambar: \detokenize{#1}]}\par}}
+
+\title{Tugas Aplikom 4: Menggambar Plot 3D dengan EMT}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{itemize}
+\item Nama: Zidane Maulia Rahman
+\item NIM: 25030630038
+\item Program Studi: Matematika E
+\end{itemize}
+
+Notebook ini membahas cara menggambar kurva dan grafik tiga dimensi (3D) dengan Euler Math Toolbox (EMT). Setiap subtopik berisi uraian materi, perintah EMT, penjelasan hasil, dan contoh soal beserta penyelesaiannya.
+
+Daftar subtopik:
+
+\begin{itemize}
+\item 1. Grafik fungsi dua variabel dalam bentuk ekspresi langsung
+\item 2. Grafik fungsi dua variabel yang rumusnya disimpan dalam variabel ekspresi
+\item 3. Grafik fungsi dua variabel yang didefinisikan sebagai fungsi numerik
+\item 4. Grafik fungsi dua variabel yang didefinisikan sebagai fungsi simbolik
+\item 5. Menggambar data x, y, z pada ruang 3D
+\item 6. Gambar 3D interaktif dan animasi grafik 3D
+\item 7. Fungsi parametrik 3D
+\item 8. Fungsi implisit 3D
+\item 9. Titik pada ruang 3D
+\item 10. Mengatur tampilan, warna, dan sudut pandang
+\item 11. Kontur dan bidang kontur
+\item 12. Grafik 3D dalam modus anaglif
+\item 13. Diagram batang 3D
+\item 14. Permukaan benda putar
+\item 15. Grafik 3D dengan Povray
+\end{itemize}
+
+Petunjuk: jalankan perintah secara berurutan dari atas dengan menekan ENTER pada setiap baris bertanda “\textgreater{}”.
+
+\phantomsection\addcontentsline{toc}{subsection}{Pengantar}
+\subsection*{Pengantar}
+
+Plot 3D diperlukan untuk memvisualisasikan fungsi dua variabel. Euler menggambar fungsi tersebut dengan algoritma pengurutan sehingga bagian yang berada di belakang tersembunyi. Secara umum Euler memakai proyeksi sentral. Secara bawaan, pandangan berasal dari kuadran x-y positif menuju titik asal. Sudut pandang dan ketinggian pandang dapat diubah.
+
+Euler dapat menggambar:
+
+\begin{itemize}
+\item permukaan dengan bayangan serta garis atau pita ketinggian,
+\item kumpulan titik,
+\item kurva parametrik,
+\item permukaan implisit.
+\end{itemize}
+
+Teori dasar: grafik fungsi dua variabel f dengan daerah asal D adalah himpunan titik dalam ruang berikut.
+
+\emtmath{G = \{ (x,y,z) : (x,y) \in D, \quad z = f(x,y) \}}
+
+Grafik tersebut umumnya berupa permukaan. Perpotongan permukaan dengan bidang tegak x = k atau y = k disebut jejak (trace), sedangkan perpotongan dengan bidang datar z = k menghasilkan kurva ketinggian.
+
+\phantomsection\addcontentsline{toc}{section}{1. Grafik Fungsi Dua Variabel dalam Bentuk Ekspresi Langsung}
+\section*{1. Grafik Fungsi Dua Variabel dalam Bentuk Ekspresi Langsung}
+
+Perintah utamanya adalah \texttt{plot3d}. Cara termudah ialah menuliskan ekspresi dalam x dan y langsung sebagai string. Parameter a,b menyatakan rentang x, c,d rentang y, dan r menyatakan persegi simetris di sekitar \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}.
+
+\begin{emtcode}
+aspect(1.5); plot3d("x^2+sin(y)",-5,5,0,6*pi):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-001.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk permukaan seperti talang bergelombang. Suku \texttt{x\textasciicircum{}2} membentuk penampang parabola, sedangkan \texttt{sin(\allowbreak{}y)\allowbreak{}} membuat dasar talang naik turun sebanyak tiga periode pada interval 0 sampai 6 pi.
+
+\begin{emtcode}
+plot3d("x^2+x*sin(y)",-5,5,0,6*pi):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-002.png
+\end{emtout}
+
+Penjelasan hasil: suku \texttt{x sin(\allowbreak{}y)\allowbreak{}} membuat dinding kiri dan kanan bergelombang secara berlawanan, sedangkan dasar di \texttt{x=\allowbreak{}0} tetap lurus.
+
+\phantomsection\addcontentsline{toc}{subsection}{Modifikasi: Talang Melengkung Mendatar}
+\subsection*{Modifikasi: Talang Melengkung Mendatar}
+
+Petunjuk pada notebook asli meminta talang bergelombang dimodifikasi agar melingkar, mendatar maupun turun seperti papan peluncur kolam renang. Idenya: sumbu talang yang semula garis lurus diganti dengan lingkaran berjari-jari R. Variabel u menyatakan posisi melintang talang dan v menyatakan sudut sepanjang lintasan.
+
+\emtmath{x = (R+u)\cos v, \quad y = (R+u)\sin v, \quad z = \frac{u^2}{4} + \frac{u \sin 6v}{5}}
+
+\begin{emtcode}
+u=linspace(-2,2,30); v=linspace(0,3*pi/2,150)';
+R=6; X=(R+u)*cos(v); Y=(R+u)*sin(v); Z=u^2/4+u*sin(6*v)/5;
+plot3d(X,Y,Z,>hue,color=orange,<frame,zoom=3.5,height=35*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-003.png
+\end{emtout}
+
+Penjelasan hasil: talang membentuk busur tiga perempat lingkaran pada bidang mendatar dan dindingnya tetap bergelombang.
+
+\phantomsection\addcontentsline{toc}{subsection}{Modifikasi: Papan Peluncur Spiral Turun}
+\subsection*{Modifikasi: Papan Peluncur Spiral Turun}
+
+Agar talang turun, tambahkan suku yang berkurang secara linear terhadap v. Konstanta h menentukan laju penurunan.
+
+\emtmath{x = (R+u)\cos v, \quad y = (R+u)\sin v, \quad z = \frac{u^2}{4} + \frac{u \sin 6v}{5} - h v}
+
+\begin{emtcode}
+v=linspace(0,4*pi,300)'; h=0.8;
+X=(R+u)*cos(v); Y=(R+u)*sin(v); Z=u^2/4+u*sin(6*v)/5-h*v;
+plot3d(X,Y,Z,>hue,color=cyan,<frame,zoom=3.5,height=25*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-004.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk spiral dua putaran yang menurun. Penurunan tiap putaran sebesar 2 pi h, sekitar \texttt{5,\allowbreak{}03} satuan, sehingga lintasan atas dan bawah tidak saling menembus.
+
+\phantomsection\addcontentsline{toc}{subsection}{Fungsi Dua Variabel dan Pengaturan Grid}
+\subsection*{Fungsi Dua Variabel dan Pengaturan Grid}
+
+Grafik fungsi dapat dibuat dari ekspresi dalam x dan y, nama fungsi dua variabel, atau matriks data. Bawaannya berupa jaring terisi dengan warna berbeda pada kedua sisi. Permukaan dibentuk dari 40x40 persegi panjang dengan 10 garis grid.
+
+\begin{itemize}
+\item \texttt{n=\allowbreak{}40} atau \texttt{n=\allowbreak{}[\allowbreak{}40,\allowbreak{}40]\allowbreak{}}: banyaknya subinterval pada tiap arah
+\item \texttt{grid=\allowbreak{}10} atau \texttt{grid=\allowbreak{}[\allowbreak{}10,\allowbreak{}10]\allowbreak{}}: banyaknya garis grid pada tiap arah
+\end{itemize}
+
+\begin{emtcode}
+plot3d("x^2+y^2"):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-005.png
+\end{emtout}
+
+Penjelasan hasil: tampak paraboloid yang terbuka ke atas dengan titik minimum di \texttt{(\allowbreak{}0,\allowbreak{}0,\allowbreak{}0)\allowbreak{}}.
+
+\begin{emtcode}
+plot3d("x^2+y^2",r=2,n=80,grid=20):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-006.png
+\end{emtout}
+
+Penjelasan hasil: dengan \texttt{n=\allowbreak{}80} permukaan lebih halus dan dengan \texttt{grid=\allowbreak{}20} garis jaring lebih rapat.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 1 (Trigonometri)}
+\subsection*{Contoh Soal 1 (Trigonometri)}
+
+Soal: gambarlah permukaan berikut, lalu tentukan nilai maksimum dan periodenya.
+
+\emtmath{z = \sin x \cos y, \quad -2\pi \le x,y \le 2\pi}
+
+Penyelesaian: karena nilai sinus dan kosinus berada pada \texttt{[\allowbreak{}-\allowbreak{}1,\allowbreak{}1]\allowbreak{}}, nilai maksimum z adalah 1 dan minimumnya -1. Periodenya 2 pi pada arah x maupun y.
+
+\begin{emtcode}
+plot3d("sin(x)*cos(y)",r=2*pi,n=80,>spectral,fscale=1,zoom=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-007.png
+\end{emtout}
+
+Penjelasan hasil: permukaan tampak seperti susunan bukit dan lembah yang berselang-seling secara teratur, sesuai sifat periodik fungsi trigonometri.
+
+\phantomsection\addcontentsline{toc}{section}{2. Grafik Fungsi Dua Variabel yang Rumusnya Disimpan dalam Variabel Ekspresi}
+\section*{2. Grafik Fungsi Dua Variabel yang Rumusnya Disimpan dalam Variabel Ekspresi}
+
+Rumus dapat disimpan sebagai string dalam variabel. Cara ini memudahkan pemakaian ulang rumus yang sama untuk berbagai tampilan. Variabel ekspresi dikirim ke \texttt{plot3d} tanpa tanda kutip.
+
+\begin{emtcode}
+ekspr1="x^2-y^2";
+plot3d(ekspr1,r=2):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-008.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk paraboloid hiperbolik atau permukaan pelana. Pada arah x permukaan naik, pada arah y permukaan turun.
+
+\begin{emtcode}
+plot3d(ekspr1,r=2,>spectral,>contour,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-009.png
+\end{emtout}
+
+Penjelasan hasil: rumus yang sama ditampilkan dengan warna spektral dan garis kontur berbentuk hiperbola.
+
+\begin{emtcode}
+ekspr2="exp(-(x^2+y^2)/5)";
+plot3d(ekspr2,r=10,n=80,fscale=4,scale=1.2,frame=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-010.png
+\end{emtout}
+
+Penjelasan hasil: tampak satu puncak berbentuk lonceng di titik asal yang cepat mendekati nol ketika menjauh.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 2 (Kalkulus: Titik Kritis)}
+\subsection*{Contoh Soal 2 (Kalkulus: Titik Kritis)}
+
+Soal: tentukan dan klasifikasikan titik kritis fungsi berikut, lalu gambarkan.
+
+\emtmath{f(x,y) = x^3 - 3x + y^2}
+
+Penyelesaian: turunan parsialnya adalah
+
+\emtmath{f_x = 3x^2 - 3 = 0, \quad f_y = 2y = 0}
+
+sehingga titik kritisnya \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} dan \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}0)\allowbreak{}}. Determinan Hesse adalah D = 12x. Di \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, D positif dan turunan kedua terhadap x positif, jadi terjadi minimum lokal dengan nilai -2. Di \texttt{(\allowbreak{}-\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, D negatif, jadi terjadi titik pelana dengan nilai fungsi 2.
+
+\begin{emtcode}
+ekspr3="x^3-3*x+y^2";
+plot3d(ekspr3,a=-2,b=2,c=-2,d=2,>spectral,>contour,n=80,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-011.png
+\end{emtout}
+
+Penjelasan hasil: di sekitar \texttt{x=\allowbreak{}1} tampak cekungan (minimum lokal), sedangkan di sekitar \texttt{x=\allowbreak{}-\allowbreak{}1} permukaan berbentuk pelana.
+
+\phantomsection\addcontentsline{toc}{section}{3. Grafik Fungsi Dua Variabel yang Didefinisikan sebagai Fungsi Numerik}
+\section*{3. Grafik Fungsi Dua Variabel yang Didefinisikan sebagai Fungsi Numerik}
+
+Fungsi numerik didefinisikan dengan tanda := dan dapat digambar dengan menuliskan namanya sebagai string.
+
+\begin{emtcode}
+function fn(x,y) := x*exp(-x^2-y^2)
+fn(1,0)
+\end{emtcode}
+
+\begin{emtout}
+0.367879441171
+\end{emtout}
+
+Penjelasan hasil: nilai fungsi di \texttt{(\allowbreak{}1,\allowbreak{}0)\allowbreak{}} adalah \texttt{e\textasciicircum{}(\allowbreak{}-\allowbreak{}1)\allowbreak{}}, sekitar \texttt{0,\allowbreak{}3679}.
+
+\begin{emtcode}
+plot3d("fn",r=2,n=60,>hue,color=green):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-012.png
+\end{emtout}
+
+Penjelasan hasil: terdapat satu puncak pada x positif dan satu lembah pada x negatif.
+
+Fungsi juga dapat memiliki parameter tambahan. Nilai parameter dapat ditulis langsung pada pemanggilan fungsi di dalam ekspresi, misalnya k = 2.
+
+\begin{emtcode}
+function gk(x,y,k) := sin(k*sqrt(x^2+y^2))
+plot3d("gk(x,y,2)",r=pi,n=80,>hue):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-013.png
+\end{emtout}
+
+Penjelasan hasil: tampak gelombang melingkar. Semakin besar k, semakin rapat gelombangnya.
+
+Fungsi satu variabel dapat dipakai untuk membentuk permukaan simetris putar, misalnya dengan plot polar. Parameter \texttt{polar=\allowbreak{}true} menggambar permukaan pada daerah lingkaran, sedangkan fungsinya tetap ditulis dalam x dan y.
+
+\begin{emtcode}
+plot3d("1/(x^2+y^2+1)",r=5,>polar,fscale=2,>hue,n=100,zoom=4,>contour,color=blue):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-014.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk puncak simetris di atas daerah lingkaran berjari-jari 5.
+
+\begin{emtcode}
+function fr1(r) := exp(-r/2)*cos(r); ...
+plot3d("fr1(x^2+y^2)",>polar,scale=[1,1,0.4],r=pi,frame=3,zoom=4):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-015.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk gelombang melingkar teredam, tinggi di pusat dan mengecil ke arah tepi.
+
+\phantomsection\addcontentsline{toc}{section}{4. Grafik Fungsi Dua Variabel yang Didefinisikan sebagai Fungsi Simbolik}
+\section*{4. Grafik Fungsi Dua Variabel yang Didefinisikan sebagai Fungsi Simbolik}
+
+Fungsi simbolik didefinisikan dengan tanda \texttt{\&=\allowbreak{}} sehingga dikenal oleh Maxima. Fungsi ini dapat diturunkan atau diintegralkan secara simbolik, lalu digambar.
+
+\begin{emtcode}
+function Fs(x,y) &= x^2*y-y^3/3; $Fs(x,y)
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-016.png
+\end{emtout}
+
+\emtmath{x^2\,y-\frac{y^3}{3}}
+
+\begin{emtcode}
+plot3d("Fs(x,y)",r=2,>spectral,>contour):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-017.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk permukaan pelana monyet (monkey saddle) dengan tiga arah naik dan tiga arah turun.
+
+\begin{emtcode}
+function Fsx(x,y) &= diff(Fs(x,y),x); $Fsx(x,y)
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-018.png
+\end{emtout}
+
+\emtmath{2\,x\,y}
+
+\begin{emtcode}
+plot3d("Fsx(x,y)",r=2,>hue,color=orange):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-019.png
+\end{emtout}
+
+Penjelasan hasil: grafik turunan parsial terhadap x, yaitu 2xy, berbentuk pelana. Nilai nol terjadi pada sumbu x dan sumbu y.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 3 (Kalkulus: Volume dengan Integral Lipat Dua)}
+\subsection*{Contoh Soal 3 (Kalkulus: Volume dengan Integral Lipat Dua)}
+
+Soal: hitung volume benda di bawah permukaan berikut pada daerah persegi satuan, lalu gambarkan permukaannya.
+
+\emtmath{V = \int_0^1 \int_0^1 (4 - x^2 - y^2) \, dx \, dy}
+
+Penyelesaian: integral dalam menghasilkan 11/3 \texttt{-\allowbreak{} y\textasciicircum{}2}. Integral luar menghasilkan V = 11/3 - 1/3 = 10/3.
+
+\begin{emtcode}
+function Fv(x,y) &= 4-x^2-y^2;
+&integrate(integrate(Fv(x,y),x,0,1),y,0,1)
+\end{emtcode}
+
+\begin{emtout}
+                                  10
+                                  --
+                                  3
+\end{emtout}
+
+\begin{emtcode}
+plot3d("Fv(x,y)",a=0,b=1,c=0,d=1,>hue,color=yellow,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-020.png
+\end{emtout}
+
+Penjelasan hasil: Maxima memberikan 10/3. Grafik menunjukkan atap melengkung yang tertinggi di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dengan \texttt{z=\allowbreak{}4} dan terendah di \texttt{(\allowbreak{}1,\allowbreak{}1)\allowbreak{}} dengan \texttt{z=\allowbreak{}2}.
+
+Pemeriksaan numerik dengan metode titik tengah:
+
+\begin{emtcode}
+n=200; h=1/n; xm=((1:n)-0.5)*h; ym=xm';
+sum(sum(4-xm^2-ym^2)')*h^2
+\end{emtcode}
+
+\begin{emtout}
+3.3333375
+\end{emtout}
+
+Penjelasan hasil: nilai numeriknya mendekati \texttt{3,\allowbreak{}3333} sehingga cocok dengan hasil simbolik.
+
+\phantomsection\addcontentsline{toc}{section}{5. Menggambar Data x, y, z pada Ruang 3D}
+\section*{5. Menggambar Data x, y, z pada Ruang 3D}
+
+Seperti \texttt{plot2d}, \texttt{plot3d} dapat menerima data. Untuk objek 3D diperlukan matriks nilai x, y, dan z. Dalam bahasa matriks EMT, vektor baris untuk x dan vektor kolom untuk y menghasilkan matriks nilai pada titik-titik grid.
+
+\begin{emtcode}
+t=-1:0.1:1; s=(-1:0.1:1)'; plot3d(t,s,t*s,grid=10):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-021.png
+\end{emtout}
+
+Penjelasan hasil: data z = ts membentuk permukaan pelana.
+
+\begin{emtcode}
+plot3d(t*s,t,s,angle=180*pi/180,grid=10):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-022.png
+\end{emtout}
+
+Penjelasan hasil: permukaan yang sama diputar peran sumbunya sehingga menjadi grafik x = yz.
+
+\emtmath{x = y z}
+
+Contoh data hasil pengukuran: suhu (derajat Celsius) pada 5x5 titik sebuah pelat.
+
+\begin{emtcode}
+xd=0:4; yd=(0:4)';
+Td=[25,27,30,27,25;27,32,38,32,27;30,38,50,38,30;27,32,38,32,27;25,27,30,27,25];
+plot3d(xd,yd,Td,>zscale,>hue,color=red,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-023.png
+\end{emtout}
+
+Penjelasan hasil: suhu tertinggi 50 derajat berada di pusat pelat \texttt{(\allowbreak{}2,\allowbreak{}2)\allowbreak{}} dan menurun secara simetris ke tepi.
+
+Matriks data besar dapat diskalakan dengan \texttt{\textgreater{}zscale}, ditambah faktor skala masing-masing sumbu.
+
+\begin{emtcode}
+i=1:20; j=i'; ...
+plot3d(i*j^2+100*normal(20,20),>zscale,scale=[1,1,1.5],angle=-40*pi/180,zoom=1.8):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-024.png
+\end{emtout}
+
+Penjelasan hasil: tampak permukaan data yang naik tajam mengikuti \texttt{i j\textasciicircum{}2} dengan gangguan acak. Hasilnya berbeda setiap dijalankan.
+
+Permukaan data juga dapat dipisahkan menjadi beberapa bagian dengan parameter disconnect.
+
+\begin{emtcode}
+x=-1:0.1:1; y=x'; z=x+y; ...
+plot3d(x,y,z,disconnect=2:2:20):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-025.png
+\end{emtout}
+
+Penjelasan hasil: bidang z = x + y terpotong menjadi pita-pita terpisah.
+
+\phantomsection\addcontentsline{toc}{section}{6. Gambar 3D Interaktif dan Animasi Grafik 3D}
+\section*{6. Gambar 3D Interaktif dan Animasi Grafik 3D}
+
+\phantomsection\addcontentsline{toc}{subsection}{Plot Interaktif}
+\subsection*{Plot Interaktif}
+
+Dengan parameter \texttt{\textgreater{}user} pengguna dapat berinteraksi dengan gambar memakai tombol berikut.
+
+\begin{itemize}
+\item panah kiri, kanan, atas, bawah: memutar sudut pandang
+\item + dan -: memperbesar atau memperkecil
+\item a: menghasilkan anaglif
+\item l: mengaktifkan pemutaran sumber cahaya
+\item spasi: kembali ke tampilan awal
+\item return: mengakhiri interaksi
+\end{itemize}
+
+\begin{emtcode}
+plot3d("exp(-x^2+y^2)",>user, ...
+ title="Putar dengan tombol panah (tekan return untuk selesai)"):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-026.png
+\end{emtout}
+
+Penjelasan hasil: permukaan dapat diputar langsung. Fungsi turun cepat pada arah x dan naik cepat pada arah y.
+
+\begin{emtcode}
+plot3d("exp(-(x^2+y^2)/5)",r=10,n=80,fscale=4,scale=1.2,frame=3,>user):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-027.png
+\end{emtout}
+
+Penjelasan hasil: puncak berbentuk lonceng dapat diamati dari berbagai arah.
+
+\phantomsection\addcontentsline{toc}{subsection}{Animasi Rotasi}
+\subsection*{Animasi Rotasi}
+
+Euler dapat menghitung beberapa bingkai lebih dahulu. Fungsi rotate mengubah sudut pandang, menggambar ulang plot, lalu memutar animasinya. Tekan sembarang tombol untuk menghentikan.
+
+\begin{emtcode}
+function testplot () := plot3d("x^2+y^3"); ...
+rotate("testplot"); testplot():
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-028.png
+\end{emtout}
+
+Penjelasan hasil: permukaan berputar sehingga bentuknya terlihat dari semua sisi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Animasi Gelombang Buatan Sendiri}
+\subsection*{Animasi Gelombang Buatan Sendiri}
+
+Animasi juga dapat dibuat dengan perulangan. Pada setiap langkah fase gelombang digeser.
+
+\emtmath{z = \frac{1}{2} \cos \left( 2 \sqrt{x^2+y^2} - p \right)}
+
+\begin{emtcode}
+function animgelombang () ...
+\end{emtcode}
+
+\begin{emtout}
+$  x=-3:0.15:3; y=x';
+$  for k=1:40;
+$    p=2*pi*k/20;
+$    plot3d(x,y,cos(2*sqrt(x^2+y^2)-p)/2,>hue,color=blue);
+$    wait(0.05);
+$  end;
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+animgelombang():
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-029.png
+\end{emtout}
+
+Penjelasan hasil: gelombang tampak merambat keluar dari pusat, seperti riak air. Dua periode animasi ditampilkan.
+
+\phantomsection\addcontentsline{toc}{section}{7. Fungsi Parametrik 3D}
+\section*{7. Fungsi Parametrik 3D}
+
+Kurva ruang dinyatakan dengan satu parameter, sedangkan permukaan parametrik memakai dua parameter.
+
+\emtmath{r(t) = (x(t), y(t), z(t))}
+
+\emtmath{\gamma(t,s) = (x(t,s), y(t,s), z(t,s))}
+
+\phantomsection\addcontentsline{toc}{subsection}{Kurva Parametrik}
+\subsection*{Kurva Parametrik}
+
+Untuk kurva, titik-titiknya dihitung lebih dahulu lalu digambar dengan parameter \texttt{\textgreater{}wire}.
+
+\begin{emtcode}
+t=linspace(0,8pi,500); ...
+plot3d(sin(t),cos(t),t/10,>wire,zoom=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-030.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk heliks sebanyak empat putaran.
+
+\begin{emtcode}
+t=linspace(0,4pi,1000); plot3d(cos(t),sin(t),t/2pi,>wire, ...
+linewidth=3,wirecolor=blue):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-031.png
+\end{emtout}
+
+Penjelasan hasil: heliks dua putaran digambar tebal berwarna biru.
+
+\begin{emtcode}
+X=cumsum(normal(3,100)); ...
+plot3d(X[1],X[2],X[3],>wire):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-032.png
+\end{emtout}
+
+Penjelasan hasil: tampak lintasan acak (random walk) dalam ruang.
+
+\phantomsection\addcontentsline{toc}{subsection}{Permukaan Parametrik: Bola}
+\subsection*{Permukaan Parametrik: Bola}
+
+\emtmath{\gamma(t,s) = (\cos s \cos t, \cos s \sin t, \sin s), \quad 0 \le t \le 2\pi, \quad -\frac{\pi}{2} \le s \le \frac{\pi}{2}}
+
+\begin{emtcode}
+t=linspace(0,2pi,180); s=linspace(-pi/2,pi/2,90)'; ...
+x=cos(s)*cos(t); y=cos(s)*sin(t); z=sin(s); ...
+plot3d(x,y,z,>hue,color=blue,<frame,grid=[10,20], ...
+values=s,contourcolor=red,level=[90-24;90-22]*pi/180, ...
+scale=1.4,height=50*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-033.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk bola satuan dengan pita merah yang menandai daerah dekat kutub.
+
+\phantomsection\addcontentsline{toc}{subsection}{Bola Terdistorsi}
+\subsection*{Bola Terdistorsi}
+
+Jari-jari bola dikalikan faktor berikut.
+
+\emtmath{d(t,s) = 1 + \frac{\cos 4t + \cos 8s}{5}}
+
+\begin{emtcode}
+t=linspace(0,2pi,320); s=linspace(-pi/2,pi/2,160)'; ...
+d=1+0.2*(cos(4*t)+cos(8*s)); ...
+plot3d(cos(t)*cos(s)*d,sin(t)*cos(s)*d,sin(s)*d,hue=1, ...
+ light=[1,0,1],frame=0,zoom=5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-034.png
+\end{emtout}
+
+Penjelasan hasil: bola menjadi bergelombang dengan tonjolan teratur.
+
+\phantomsection\addcontentsline{toc}{subsection}{Pita Mobius}
+\subsection*{Pita Mobius}
+
+\begin{emtcode}
+u=linspace(-1,1,10); v=linspace(0,2*pi,50)'; ...
+X=(3+u*cos(v/2))*cos(v); Y=(3+u*cos(v/2))*sin(v); Z=u*sin(v/2); ...
+plot3d(X,Y,Z,>hue,<frame,scale=2.3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-035.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk pita Mobius, yaitu permukaan yang hanya memiliki satu sisi karena dipuntir setengah putaran.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tiga Fungsi Sekaligus}
+\subsection*{Tiga Fungsi Sekaligus}
+
+\begin{emtcode}
+plot3d("x","x^2+y^2","y",r=2,zoom=3.5,frame=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-036.png
+\end{emtout}
+
+Penjelasan hasil: tiga ekspresi dipakai sebagai koordinat x, y, z sehingga paraboloid membuka ke arah sumbu y.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 4 (Geometri: Torus)}
+\subsection*{Contoh Soal 4 (Geometri: Torus)}
+
+Soal: gambarlah torus dengan \texttt{R=\allowbreak{}3} dan \texttt{r=\allowbreak{}1}, kemudian hitung luas permukaannya.
+
+\emtmath{x = (3+\cos s)\cos t, \quad y = (3+\cos s)\sin t, \quad z = \sin s}
+
+Penyelesaian: luas permukaan torus adalah
+
+\emtmath{L = 4 \pi^2 R r = 12 \pi^2 \approx 118.44}
+
+\begin{emtcode}
+t=linspace(0,2pi,100); s=linspace(0,2pi,50)';
+plot3d((3+cos(s))*cos(t),(3+cos(s))*sin(t),sin(s),>hue,color=green,<frame,zoom=3.5,height=35*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-037.png
+\end{emtout}
+
+\begin{emtcode}
+4*pi^2*3*1
+\end{emtcode}
+
+\begin{emtout}
+118.435252813
+\end{emtout}
+
+Penjelasan hasil: tampak bentuk seperti donat, dan luas permukaannya sekitar \texttt{118,\allowbreak{}44} satuan luas.
+
+\phantomsection\addcontentsline{toc}{section}{8. Fungsi Implisit 3D}
+\section*{8. Fungsi Implisit 3D}
+
+Permukaan implisit adalah himpunan titik yang memenuhi persamaan berikut.
+
+\emtmath{F(x,y,z) = 0}
+
+EMT menggambarnya melalui irisan-irisan yang sejajar bidang koordinat.
+
+\begin{itemize}
+\item \texttt{implicit=\allowbreak{}1}: irisan sejajar bidang y-z
+\item \texttt{implicit=\allowbreak{}2}: irisan sejajar bidang x-z
+\item \texttt{implicit=\allowbreak{}4}: irisan sejajar bidang x-y
+\end{itemize}
+
+Nilai-nilai tersebut dapat dijumlahkan.
+
+\emtmath{M = \{ (x,y,z) : x^2 + y^3 + zy = 1 \}}
+
+\begin{emtcode}
+plot3d("x^2+y^3+z*y-1",r=5,implicit=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-038.png
+\end{emtout}
+
+Penjelasan hasil: permukaan M tampak melalui irisan pada dua arah.
+
+Contoh berikut adalah hasil kali tiga permukaan. Pada notebook asli perintah ini menimbulkan galat karena konstanta diberi nama c dan d, yang juga merupakan nama parameter rentang pada \texttt{plot3d}. Perbaikannya, nilai konstanta 1 ditulis langsung.
+
+\begin{emtcode}
+plot3d("((x^2+y^2-1)^2+(z^2-1)^2)*((y^2+z^2-1)^2+(x^2-1)^2)*((z^2+x^2-1)^2+(y^2-1)^2)-1",r=2,<frame,>implicit):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-039.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk permukaan rumit yang simetris terhadap ketiga sumbu.
+
+\begin{emtcode}
+plot3d("x^2+y^2+4*x*z+z^3",>implicit,r=2,zoom=2.5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-040.png
+\end{emtout}
+
+Penjelasan hasil: tampak permukaan implisit berderajat tiga.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 5 (Geometri Analitik: Hiperboloida)}
+\subsection*{Contoh Soal 5 (Geometri Analitik: Hiperboloida)}
+
+Soal: gambarlah hiperboloida satu daun berikut.
+
+\emtmath{x^2 + y^2 - z^2 = 1}
+
+Penyelesaian: irisan pada z = k berupa lingkaran berjari-jari akar dari \texttt{1 +\allowbreak{} k\textasciicircum{}2}. Jari-jari terkecil adalah 1 pada z = 0.
+
+\begin{emtcode}
+plot3d("x^2+y^2-z^2-1",r=3,implicit=3,zoom=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-041.png
+\end{emtout}
+
+Penjelasan hasil: permukaan menyempit di tengah dan melebar ke atas serta ke bawah.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 6 (Aljabar Linear: Tiga Bidang)}
+\subsection*{Contoh Soal 6 (Aljabar Linear: Tiga Bidang)}
+
+Soal: tentukan titik potong tiga bidang berikut.
+
+\emtmath{x + y + z = 6, \quad 2x - y + z = 3, \quad x + 2y - z = 2}
+
+Penyelesaian: sistem diselesaikan sebagai persamaan matriks.
+
+\begin{emtcode}
+A3=[1,1,1;2,-1,1;1,2,-1]; b3=[6;3;2];
+A3\b3
+\end{emtcode}
+
+\begin{emtout}
+            1 
+            2 
+            3 
+\end{emtout}
+
+\begin{emtcode}
+plot3d("(x+y+z-6)*(2*x-y+z-3)*(x+2*y-z-2)",r=4,implicit=3,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-042.png
+\end{emtout}
+
+Penjelasan hasil: solusinya \texttt{x=\allowbreak{}1}, \texttt{y=\allowbreak{}2}, \texttt{z=\allowbreak{}3}. Ketiga bidang pada gambar berpotongan di satu titik tersebut, sehingga sistem mempunyai solusi tunggal.
+
+\phantomsection\addcontentsline{toc}{section}{9. Titik pada Ruang 3D}
+\section*{9. Titik pada Ruang 3D}
+
+Untuk menggambar titik diperlukan tiga vektor koordinat. Gaya titik sama seperti pada \texttt{plot2d} dengan \texttt{points=\allowbreak{}true}.
+
+\begin{emtcode}
+n=500;  ...
+plot3d(normal(1,n),normal(1,n),normal(1,n),points=true,style="."):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-043.png
+\end{emtout}
+
+Penjelasan hasil: tampak awan titik berdistribusi normal yang memusat di sekitar titik asal.
+
+\begin{emtcode}
+t=linspace(0,4pi,60); ...
+plot3d(cos(t),sin(t),t/(4pi),>points,style="o",color=red,zoom=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-044.png
+\end{emtout}
+
+Penjelasan hasil: titik-titik tersusun mengikuti lintasan heliks.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 7 (Vektor: Jarak Dua Titik)}
+\subsection*{Contoh Soal 7 (Vektor: Jarak Dua Titik)}
+
+Soal: hitung jarak titik \texttt{P(\allowbreak{}1,\allowbreak{}2,\allowbreak{}3)\allowbreak{}} dan \texttt{Q(\allowbreak{}4,\allowbreak{}6,\allowbreak{}15)\allowbreak{}}, lalu gambarkan ruas garisnya.
+
+\emtmath{d = \sqrt{(4-1)^2 + (6-2)^2 + (15-3)^2} = \sqrt{169} = 13}
+
+\begin{emtcode}
+P=[1,2,3]; Q=[4,6,15];
+norm(Q-P)
+\end{emtcode}
+
+\begin{emtout}
+13
+\end{emtout}
+
+\begin{emtcode}
+w=linspace(0,1,25); G=P'+(Q-P)'*w;
+plot3d(G[1],G[2],G[3],>points,style="o",color=blue):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-045.png
+\end{emtout}
+
+Penjelasan hasil: jaraknya 13 satuan. Titik-titik pada gambar membentuk ruas garis dari P ke Q.
+
+\phantomsection\addcontentsline{toc}{section}{10. Mengatur Tampilan, Warna, dan Sudut Pandang}
+\section*{10. Mengatur Tampilan, Warna, dan Sudut Pandang}
+
+\phantomsection\addcontentsline{toc}{subsection}{Skala dan Bingkai}
+\subsection*{Skala dan Bingkai}
+
+\begin{itemize}
+\item fscale: menskalakan nilai fungsi
+\item scale: bilangan atau vektor untuk menskalakan arah x dan y
+\item frame: jenis bingkai (bawaan 1)
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Sudut Pandang}
+\subsection*{Sudut Pandang}
+
+\begin{itemize}
+\item distance: jarak pandang ke gambar
+\item zoom: nilai pembesaran
+\item angle: sudut terhadap sumbu y negatif dalam radian
+\item height: ketinggian pandang dalam radian
+\end{itemize}
+
+Nilai bawaan dapat dilihat dengan fungsi \texttt{view(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+view
+\end{emtcode}
+
+\begin{emtout}
+[5,  2.6,  2,  0.4]
+\end{emtout}
+
+Penjelasan hasil: ditampilkan nilai distance, zoom, angle, dan height.
+
+Jarak yang lebih dekat memerlukan zoom yang lebih kecil, efeknya mirip lensa sudut lebar. Pada contoh berikut gambar dilihat dari arah samping dengan ketinggian nol.
+
+\begin{emtcode}
+plot3d("x^2+y",distance=3,zoom=1,angle=pi/2,height=0):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-046.png
+\end{emtout}
+
+Penjelasan hasil: permukaan terlihat dari samping sehingga label salah satu sumbu tersembunyi.
+
+Pandangan selalu tertuju ke pusat kubus plot. Pusat dapat dipindahkan dengan parameter center.
+
+\begin{emtcode}
+plot3d("x^4+y^2",a=0,b=1,c=-1,d=1,angle=-20*pi/180,height=20*pi/180, ...
+ center=[0.4,0,0],zoom=5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-047.png
+\end{emtout}
+
+Penjelasan hasil: gambar diperbesar dan pusat pandang bergeser ke arah x positif.
+
+Plot diskalakan agar muat dalam kubus satuan. Jika dimatikan dengan \texttt{\textless{}scale}, jarak, zoom, dan pusat harus diatur sendiri.
+
+\begin{emtcode}
+plot3d("5*exp(-x^2-y^2)",r=2,<fscale,<scale,distance=13,height=50*pi/180, ...
+ center=[0,0,-2],frame=3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-048.png
+\end{emtout}
+
+Penjelasan hasil: tinggi puncak 5 ditampilkan dengan perbandingan asli.
+
+\phantomsection\addcontentsline{toc}{subsection}{Warna, Cahaya, dan Transparansi}
+\subsection*{Warna, Cahaya, dan Transparansi}
+
+\begin{itemize}
+\item \texttt{\textgreater{}hue}: bayangan cahaya sebagai pengganti jaring
+\item \texttt{\textgreater{}spectral} atau \texttt{spectral=\allowbreak{}1} sampai 9: skema warna spektral
+\item color: warna atau skema warna
+\item light: arah sumber cahaya
+\item amb: cahaya sekitar antara 0 dan 1
+\end{itemize}
+
+\begin{emtcode}
+figure(3,3); ...
+for i=1:9;  ...
+ figure(i); plot3d("x^2+y^2",spectral=i,>contour,>cp,<frame,zoom=4);  ...
+end; ...
+figure(0):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-049.png
+\end{emtout}
+
+Penjelasan hasil: sembilan skema warna spektral ditampilkan berdampingan untuk dibandingkan.
+
+\begin{emtcode}
+plot3d("-x^2-y^2",hue=true,light=[0,1,1],amb=0,user=true, ...
+ title="Tekan l dan tombol panah (return untuk selesai)"):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-050.png
+\end{emtout}
+
+Penjelasan hasil: arah cahaya dapat diubah sehingga bagian terang dan gelap berpindah. EMT tidak menghitung bayangan jatuh, untuk itu diperlukan Povray.
+
+\begin{emtcode}
+plot3d("-x^2-y^2",color=rgb(0.2,0.2,0),hue=true,frame=false, ...
+ zoom=3,contourcolor=red,level=-2:0.1:1,dl=0.01):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-051.png
+\end{emtout}
+
+Penjelasan hasil: permukaan berwarna gelap dengan garis ketinggian merah.
+
+\begin{emtcode}
+plot3d("x^2/(x^2+y^2+1)",color=0,hue=true,grid=10):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-052.png
+\end{emtout}
+
+Penjelasan hasil: warna 0 memberikan efek pelangi.
+
+\begin{emtcode}
+plot3d("x^2+y^2",>transparent,grid=10,wirecolor=red):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-053.png
+\end{emtout}
+
+Penjelasan hasil: permukaan transparan sehingga jaring merah di bagian belakang tetap terlihat.
+
+\phantomsection\addcontentsline{toc}{section}{11. Kontur dan Bidang Kontur Permukaan 3D}
+\section*{11. Kontur dan Bidang Kontur Permukaan 3D}
+
+Kurva ketinggian (kontur) dari f pada tingkat k adalah himpunan berikut.
+
+\emtmath{C_k = \{ (x,y) : f(x,y) = k \}}
+
+Kontur yang rapat menandakan permukaan yang curam. Vektor gradien selalu tegak lurus terhadap kurva ketinggian.
+
+\begin{itemize}
+\item \texttt{\textgreater{}contour}: menggambar garis kontur otomatis
+\item level: vektor nilai ketinggian
+\item \texttt{\textgreater{}cp}: menampilkan bidang kontur di bawah permukaan
+\item cpcolor dan cpdelta: warna dan jarak bidang kontur
+\end{itemize}
+
+\begin{emtcode}
+plot3d("exp(-x^2-y^2)",r=2,n=100,level="thin", ...
+>contour,>spectral,fscale=1,scale=1.1,angle=45*pi/180,height=20*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-054.png
+\end{emtout}
+
+Penjelasan hasil: kontur berupa lingkaran sepusat pada puncak berbentuk lonceng.
+
+\begin{emtcode}
+plot3d("exp(x*y)",angle=100*pi/180,>contour,color=green):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-055.png
+\end{emtout}
+
+Penjelasan hasil: garis kontur berbentuk hiperbola karena xy konstan.
+
+\begin{emtcode}
+plot3d("x^2+y^2",>spectral,>contour,n=100):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-056.png
+\end{emtout}
+
+Penjelasan hasil: kontur berupa lingkaran, ditampilkan halus karena \texttt{n=\allowbreak{}100}.
+
+\begin{emtcode}
+plot3d("x^2-y^2",0,5,0,5,level=-1:0.1:1,color=redgreen):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-057.png
+\end{emtout}
+
+Penjelasan hasil: hanya ketinggian antara -1 dan 1 yang diberi garis tipis.
+
+\begin{emtcode}
+plot3d("x^2+y^3",level=[-0.1,0.9;0,1], ...
+ >spectral,angle=30*pi/180,grid=10,contourcolor=gray):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-058.png
+\end{emtout}
+
+Penjelasan hasil: level berbentuk matriks menghasilkan dua pita ketinggian, dengan batas tiap pita dibaca per kolom.
+
+Contoh berikut menggambar himpunan penyelesaian persamaan berikut.
+
+\emtmath{f(x,y) = x^y - y^x = 0}
+
+\begin{emtcode}
+plot3d("x^y-y^x",level=0,a=0,b=6,c=0,d=6,contourcolor=red,n=100):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-059.png
+\end{emtout}
+
+Penjelasan hasil: garis merah terdiri atas garis y = x dan sebuah kurva lain yang melalui titik \texttt{(\allowbreak{}2,\allowbreak{}4)\allowbreak{}} dan \texttt{(\allowbreak{}4,\allowbreak{}2)\allowbreak{}}.
+
+\begin{emtcode}
+plot3d("x^2+y^4",>cp,cpcolor=green,cpdelta=0.2):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-060.png
+\end{emtout}
+
+Penjelasan hasil: bidang kontur hijau muncul di bawah permukaan.
+
+\begin{emtcode}
+figure(2,2); ...
+expr="y^3-x^2"; ...
+figure(1);  ...
+ plot3d(expr,<frame,>cp,cpcolor=spectral); ...
+figure(2);  ...
+ plot3d(expr,<frame,>spectral,grid=10,cp=2); ...
+figure(3);  ...
+ plot3d(expr,<frame,>contour,color=gray,nc=5,cp=3,cpcolor=greenred); ...
+figure(4);  ...
+ plot3d(expr,<frame,>hue,grid=10,>transparent,>cp,cpcolor=gray); ...
+figure(0):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-061.png
+\end{emtout}
+
+Penjelasan hasil: satu fungsi ditampilkan dengan empat gaya kontur yang berbeda.
+
+\phantomsection\addcontentsline{toc}{subsection}{Menggambar Bidang Kontur Secara Manual}
+\subsection*{Menggambar Bidang Kontur Secara Manual}
+
+\begin{emtcode}
+x=-1:0.02:1.1; y=x'; z=x^2-y^4;
+function myplotk (x,y,z) ...
+\end{emtcode}
+
+\begin{emtout}
+$  zoom(2);
+$  wi=fullwindow();
+$  plotcontourplane(x,y,z,level="auto",<scale);
+$  plot3d(x,y,z,>hue,<scale,>add,color=white,level="thin");
+$  window(wi);
+$  reset();
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+myplotk(x,y,z):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-062.png
+\end{emtout}
+
+Penjelasan hasil: permukaan putih digambar di atas bidang konturnya.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 8 (Kalkulus: Bidang Singgung)}
+\subsection*{Contoh Soal 8 (Kalkulus: Bidang Singgung)}
+
+Soal: tentukan bidang singgung permukaan berikut di titik (0.5, 0.5, 0.25).
+
+\emtmath{z = \frac{x^2+y^2}{2}}
+
+Penyelesaian: turunan parsialnya \texttt{f\_\allowbreak{}x =\allowbreak{} x} dan \texttt{f\_\allowbreak{}y =\allowbreak{} y}, keduanya bernilai 0.5 di titik tersebut. Jadi persamaan bidang singgungnya
+
+\emtmath{z = 0.25 + 0.5(x-0.5) + 0.5(y-0.5) = 0.5x + 0.5y - 0.25}
+
+\begin{emtcode}
+function myplot ...
+\end{emtcode}
+
+\begin{emtout}
+$  y=-1:0.01:1; x=(-1:0.01:1)';
+$  plot3d(x,y,0.5*x+0.5*y-0.25,<scale,<frame,>hue, ..
+$    hues=0.5,>contour,color=orange);
+$  h=holding(1);
+$  plot3d(x,y,(x^2+y^2)/2,<scale,<frame,>contour,>hue);
+$  holding(h);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+framedplot("myplot",[-1,1,-1,1,-1.3,1.1],height=10*pi/180,angle=-30*pi/180,zoom=2.5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-063.png
+\end{emtout}
+
+Penjelasan hasil: bidang jingga menyentuh paraboloid di titik (0.5, 0.5, 0.25).
+
+\phantomsection\addcontentsline{toc}{section}{12. Grafik 3D dalam Modus Anaglif}
+\section*{12. Grafik 3D dalam Modus Anaglif}
+
+Anaglif menggabungkan dua gambar berwarna merah dan sian dari dua posisi mata sehingga timbul kesan kedalaman. Gunakan kacamata merah/sian untuk melihatnya. Cukup tambahkan parameter \texttt{\textgreater{}anaglyph}.
+
+\begin{emtcode}
+plot3d("x^2+y^3",>anaglyph,>contour,angle=30*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-064.png
+\end{emtout}
+
+Penjelasan hasil: dengan kacamata, permukaan kubik tampak timbul.
+
+\begin{emtcode}
+X=cumsum(normal(3,100)); ...
+plot3d(X[1],X[2],X[3],>anaglyph,>wire):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-065.png
+\end{emtout}
+
+Penjelasan hasil: kedalaman lintasan acak lebih mudah dibedakan.
+
+\begin{emtcode}
+u=linspace(-1,1,10); v=linspace(0,2*pi,50)'; ...
+X=(3+u*cos(v/2))*cos(v); Y=(3+u*cos(v/2))*sin(v); Z=u*sin(v/2); ...
+plot3d(X,Y,Z,>anaglyph,<frame,>wire,scale=2.3):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-066.png
+\end{emtout}
+
+Penjelasan hasil: rangka pita Mobius tampak tiga dimensi.
+
+\begin{emtcode}
+u:=linspace(-pi,pi,160); v:=linspace(-pi,pi,400)';  ...
+x:=(4*(1+.25*sin(3*v))+cos(u))*cos(2*v); ...
+y:=(4*(1+.25*sin(3*v))+cos(u))*sin(2*v); ...
+z:=sin(u)+2*cos(3*v); ...
+plot3d(x,y,z,frame=0,scale=1.5,hue=1,light=[1,0,-1],zoom=2.8,>anaglyph):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-067.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk simpul tabung yang saling melilit dan tampak sangat jelas kedalamannya.
+
+\phantomsection\addcontentsline{toc}{section}{13. Diagram Batang 3D}
+\section*{13. Diagram Batang 3D}
+
+Untuk diagram batang diperlukan:
+
+\begin{itemize}
+\item x: vektor baris dengan n+1 elemen
+\item y: vektor kolom dengan n+1 elemen
+\item z: matriks nxn berisi nilai
+\end{itemize}
+
+Nilai x dan y digeser setengah lebar agar batang berpusat pada titik data.
+
+\begin{emtcode}
+x=-1:0.1:1; y=x'; z=x^2+y^2; ...
+xa=(x|1.1)-0.05; ya=(y_1.1)-0.05; ...
+plot3d(xa,ya,z,bar=true):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-068.png
+\end{emtout}
+
+Penjelasan hasil: batang-batang membentuk pola paraboloid.
+
+\begin{emtcode}
+Z=intrandom(5,100,6); v=zeros(5,6); ...
+loop 1 to 5; v[#]=getmultiplicities(1:6,Z[#]); end; ...
+columnsplot3d(v',scols=1:5,ccols=[1:5]):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-069.png
+\end{emtout}
+
+Penjelasan hasil: diagram menunjukkan frekuensi mata dadu 1 sampai 6 pada lima percobaan, masing-masing 100 lemparan.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 9 (Peluang)}
+\subsection*{Contoh Soal 9 (Peluang)}
+
+Soal: dua dadu dilempar. Gambarkan banyaknya cara memperoleh pasangan (i,j) setelah 3600 lemparan simulasi.
+
+\begin{emtcode}
+D=intrandom(2,3600,6); F=zeros(6,6);
+loop 1 to 3600; F[D[1,#],D[2,#]]=F[D[1,#],D[2,#]]+1; end;
+xb=0.5:1:6.5; yb=xb';
+plot3d(xb,yb,F,bar=true,>zscale):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-070.png
+\end{emtout}
+
+Penjelasan hasil: tinggi semua batang berada di sekitar 100, karena setiap pasangan berpeluang 1/36 dan 3600/36 = 100.
+
+\phantomsection\addcontentsline{toc}{section}{14. Permukaan Benda Putar}
+\section*{14. Permukaan Benda Putar}
+
+Jika kurva \texttt{y =\allowbreak{} f(\allowbreak{}x)\allowbreak{}} diputar mengelilingi sumbu x, diperoleh permukaan benda putar dengan volume
+
+\emtmath{V = \pi \int_a^b f(x)^2 \, dx}
+
+Pada \texttt{plot3d} tersedia parameter rotate.
+
+\begin{itemize}
+\item \texttt{rotate=\allowbreak{}1}: diputar terhadap sumbu x
+\item \texttt{rotate=\allowbreak{}2}: diputar terhadap sumbu z
+\end{itemize}
+
+\begin{emtcode}
+plot3d("x^2+1",a=-1,b=1,rotate=1,grid=5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-071.png
+\end{emtout}
+
+Penjelasan hasil: parabola diputar terhadap sumbu x sehingga berbentuk seperti gulungan yang menyempit di tengah.
+
+\begin{emtcode}
+plot3d("x^2+1",a=-1,b=1,rotate=2,grid=5):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-072.png
+\end{emtout}
+
+Penjelasan hasil: kurva yang sama diputar terhadap sumbu z sehingga berbentuk mangkuk.
+
+\begin{emtcode}
+plot3d("sqrt(25-x^2)",a=0,b=5,rotate=1):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-073.png
+\end{emtout}
+
+Penjelasan hasil: seperempat lingkaran yang diputar menghasilkan setengah bola berjari-jari 5.
+
+\begin{emtcode}
+plot3d("x*sin(x)",a=0,b=6pi,rotate=2):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-074.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk gelombang melingkar dengan amplitudo membesar ke arah luar.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 10 (Kalkulus: Volume Benda Putar)}
+\subsection*{Contoh Soal 10 (Kalkulus: Volume Benda Putar)}
+
+Soal: daerah di bawah kurva berikut diputar terhadap sumbu x. Tentukan volumenya.
+
+\emtmath{y = \sqrt{x}, \quad 0 \le x \le 4}
+
+Penyelesaian:
+
+\emtmath{V = \pi \int_0^4 x \, dx = 8\pi \approx 25.13}
+
+\begin{emtcode}
+integrate("pi*x",0,4)
+\end{emtcode}
+
+\begin{emtout}
+25.1327412287
+\end{emtout}
+
+\begin{emtcode}
+plot3d("sqrt(x)",a=0,b=4,rotate=1,>hue,color=orange):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-075.png
+\end{emtout}
+
+Penjelasan hasil: volumenya sekitar \texttt{25,\allowbreak{}13} satuan volume dan bentuknya paraboloida putar.
+
+\phantomsection\addcontentsline{toc}{subsection}{Memutar Kurva Berbentuk Hati}
+\subsection*{Memutar Kurva Berbentuk Hati}
+
+\begin{emtcode}
+plot2d("(x^2+y^2-1)^3-x^2*y^3",r=1.3, ...
+style="#",color=red,<outline, ...
+level=[-2;0],n=100):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-076.png
+\end{emtout}
+
+Penjelasan hasil: tampak daerah berbentuk hati.
+
+\begin{emtcode}
+ekspresi &= (x^2+y^2-1)^3-x^2*y^3; $ekspresi
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-077.png
+\end{emtout}
+
+\emtmath{\left(y^2+x^2-1\right)^3-x^2\,y^3}
+
+Kurva hati akan diputar terhadap sumbu y. Persamaannya adalah
+
+\emtmath{f(x,y) = (x^2+y^2-1)^3 - x^2 y^3}
+
+lalu digunakan koordinat polar
+
+\emtmath{x = r \cos a, \quad y = r \sin a}
+
+\begin{emtcode}
+function fr(r,a) &= ekspresi with [x=r*cos(a),y=r*sin(a)] | trigreduce; $fr(r,a)
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-078.png
+\end{emtout}
+
+\emtmath{\left(r^2-1\right)^3+\frac{\left(\sin \left(5\,a\right)-\sin \left(  3\,a\right)-2\,\sin a\right)\,r^5}{16}}
+
+Fungsi numerik berikut mencari r jika sudut a diketahui dengan metode bagi dua.
+
+\begin{emtcode}
+function map fhati(a) := bisect("fr",0,2;a);
+t=linspace(-pi/2,pi/2,100); r=fhati(t);  ...
+s=linspace(pi,2pi,100)'; ...
+plot3d(r*cos(t)*sin(s),r*cos(t)*cos(s),r*sin(t), ...
+>hue,<frame,color=red,zoom=4,amb=0,max=0.7,grid=12,height=50*pi/180):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-079.png
+\end{emtout}
+
+Penjelasan hasil: diperoleh permukaan benda putar berbentuk hati (setengah putaran) berwarna merah.
+
+Gambar berikut memutar bangun hati terhadap sumbu z dalam bentuk fungsi implisit.
+
+\begin{emtcode}
+function fhati3(x,y,z) ...
+\end{emtcode}
+
+\begin{emtout}
+$r=x^2+y^2;
+$return (r+z^2-1)^3-r*z^3;
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+plot3d("fhati3(x,y,z)", ...
+xmin=0,xmax=1.2,ymin=-1.2,ymax=1.2,zmin=-1.2,zmax=1.4, ...
+implicit=1,angle=-30*pi/180,zoom=2.5,n=[10,100,60],>anaglyph):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-080.png
+\end{emtout}
+
+Penjelasan hasil: tampak belahan benda hati tiga dimensi dalam modus anaglif.
+
+\phantomsection\addcontentsline{toc}{section}{15. Grafik 3D dengan Povray di EMT}
+\section*{15. Grafik 3D dengan Povray di EMT}
+
+Dengan berkas povray.e, Euler dapat membuat berkas Povray yang menghasilkan gambar dengan penelusuran sinar (ray tracing). Povray harus dipasang dari \url{http://www.povray.org/}. Fungsi \texttt{pov3d} serupa dengan \texttt{plot3d}. Untuk menyusun adegan sendiri, mulai dengan \texttt{povstart(\allowbreak{})\allowbreak{}}, tulis objek dengan \texttt{writeln(\allowbreak{})\allowbreak{}}, lalu akhiri dengan \texttt{povend(\allowbreak{})\allowbreak{}}.
+
+Perintah load povray wajib dijalankan lebih dahulu. Tanpa itu akan muncul pesan “Function povstart not found”. Sesuaikan juga lokasi pvengine.exe dengan komputer yang dipakai.
+
+\begin{emtcode}
+load povray;
+defaultpovray="C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe"
+\end{emtcode}
+
+\begin{emtout}
+C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Plot Fungsi}
+\subsection*{Plot Fungsi}
+
+\begin{emtcode}
+plot3d("x^2+y^2",zoom=2):
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-081.png
+\end{emtout}
+
+\begin{emtcode}
+pov3d("x^2+y^2",zoom=3);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-082.png
+\end{emtout}
+
+Penjelasan hasil: paraboloid yang sama tampil lebih halus dengan pencahayaan dan bayangan pada versi Povray.
+
+\begin{emtcode}
+pov3d("x^2+y^3",axiscolor=red,angle=-45*pi/180,>anaglyph, ...
+ look=povlook(cyan,0.2),level=-1:0.5:1,zoom=3.8);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-083.png
+\end{emtout}
+
+Penjelasan hasil: permukaan sian transparan dengan garis ketinggian dalam modus anaglif.
+
+Himpunan titik di bidang kompleks dengan hasil kali jarak ke 1 dan -1 sama dengan 1 (lemniskat):
+
+\begin{emtcode}
+pov3d("((x-1)^2+y^2)*((x+1)^2+y^2)/40",r=2, ...
+ angle=-120*pi/180,level=1/40,dlevel=0.005,light=[-1,1,1],height=10*pi/180,n=50, ...
+ <fscale,zoom=3.8);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-084.png
+\end{emtout}
+
+Penjelasan hasil: garis ketinggian pada permukaan membentuk angka delapan.
+
+\phantomsection\addcontentsline{toc}{subsection}{Plot dengan Koordinat}
+\subsection*{Plot dengan Koordinat}
+
+\begin{emtcode}
+function fp(x) := x^3-x+1; ...
+x=-1:0.01:1; t=linspace(0,2pi,50)'; ...
+Z=x; X=cos(t)*fp(x); Y=sin(t)*fp(x); ...
+pov3d(X,Y,Z,angle=40*pi/180,look=povlook(red,0.1),height=50*pi/180,axis=0,zoom=4,light=[10,5,15]);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-085.png
+\end{emtout}
+
+Penjelasan hasil: grafik fungsi kubik diputar terhadap sumbu z menjadi benda putar seperti vas.
+
+\begin{emtcode}
+r=linspace(0,1,80); phi=linspace(0,2pi,80)'; ...
+x=r*cos(phi); y=r*sin(phi); z=exp(-5*r)*cos(8*pi*r)/3;  ...
+pov3d(x,y,z,zoom=6,axis=0,height=30*pi/180,add=povsphere([0.5,0,0.25],0.15,povlook(red)), ...
+ w=500,h=300);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-086.png
+\end{emtout}
+
+Penjelasan hasil: gelombang teredam dengan sebuah bola merah di atasnya.
+
+\phantomsection\addcontentsline{toc}{subsection}{Vektor Normal}
+\subsection*{Vektor Normal}
+
+Bayangan halus diperoleh dengan memberikan vektor normal, yaitu hasil kali silang turunan terhadap x dan y.
+
+\begin{emtcode}
+Fz &= x^2*y^3
+\end{emtcode}
+
+\begin{emtout}
+                                 2  3
+                                x  y
+\end{emtout}
+
+\begin{emtcode}
+dx &= diff([x,y,Fz],x); dy &= diff([x,y,Fz],y);
+NV &= crossproduct(dx,dy); NX &= NV[1]; NY &= NV[2]; NZ &= NV[3]; NV,
+\end{emtcode}
+
+\begin{emtout}
+                               3       2  2
+                       [- 2 x y , - 3 x  y , 1]
+\end{emtout}
+
+\begin{emtcode}
+x=-1:0.5:1; y=x';
+pov3d(x,y,Fz(x,y),angle=10*pi/180, ...
+ xv=NX(x,y),yv=NY(x,y),zv=NZ(x,y),<shadow);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-087.png
+\end{emtout}
+
+Penjelasan hasil: hanya dengan 25 titik permukaan sudah tampak halus.
+
+\phantomsection\addcontentsline{toc}{subsection}{Simpul Trefoil}
+\subsection*{Simpul Trefoil}
+
+\begin{emtcode}
+XT &= ((4+sin(3*y))+cos(x))*cos(2*y); ...
+YT &= ((4+sin(3*y))+cos(x))*sin(2*y); ...
+ZT &= sin(x)+2*cos(3*y);
+dx &= diff([XT,YT,ZT],x); dy &= diff([XT,YT,ZT],y);
+dn &= crossproduct(dx,dy);
+x:=linspace(-%pi,%pi,40); y:=linspace(-%pi,%pi,100)';
+pov3d(XT(x,y),YT(x,y),ZT(x,y),>anaglyph,axis=0,zoom=5,w=450,h=350, ...
+ <shadow,look=povlook(blue), ...
+ xv=&"dn[1]"(x,y), yv=&"dn[2]"(x,y), zv=&"dn[3]"(x,y));
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-088.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk simpul trefoil biru yang halus.
+
+\phantomsection\addcontentsline{toc}{subsection}{Grid dan Kurva}
+\subsection*{Grid dan Kurva}
+
+\begin{emtcode}
+povstart(zoom=4); ...
+x=-1:0.5:1; r=1-(x+1)^2/6; ...
+t=((0:30:360)*pi/180)'; y=r*cos(t); z=r*sin(t); ...
+writeln(povgrid(x,y,z,d=0.02,dballs=0.05)); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-089.png
+\end{emtout}
+
+Penjelasan hasil: tampak rangka permukaan putar berupa batang dan bola kecil.
+
+\begin{emtcode}
+povstart(center=[0,0,1],zoom=3.6); ...
+t=linspace(0,2,1000); r=exp(-t); ...
+x=cos(2*pi*10*t)*r; y=sin(2*pi*10*t)*r; z=t; ...
+writeln(povgrid(x,y,z,povlook(red))); ...
+writeAxis(0,2,axis=3); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-090.png
+\end{emtout}
+
+Penjelasan hasil: spiral merah yang jari-jarinya mengecil ke atas.
+
+\phantomsection\addcontentsline{toc}{subsection}{Objek Povray}
+\subsection*{Objek Povray}
+
+Objek Povray disimpan sebagai string di Euler. Fungsi \texttt{povlook(\allowbreak{})\allowbreak{}} mengatur warna, transparansi, dan hasil akhir permukaan.
+
+\begin{emtcode}
+povstart(zoom=4);
+c1=povcylinder(-povx,povx,1,povlook(red)); ...
+c2=povcylinder(-povy,povy,1,povlook(yellow)); ...
+c3=povcylinder(-povz,povz,1,povlook(blue));
+c2
+\end{emtcode}
+
+\begin{emtout}
+cylinder { <0,0,-1>, <0,0,1>, 1
+ texture { pigment { color rgb <0.941176,0.941176,0.392157> }  } 
+ finish { ambient 0.2 } 
+ }
+\end{emtout}
+
+\begin{emtcode}
+povlook(rgb(0.1,0.2,0.3),0.1,0.5)
+\end{emtcode}
+
+\begin{emtout}
+ texture { pigment { color rgbf <0.101961,0.2,0.301961,0.1> }  } 
+ finish { ambient 0.5 } 
+\end{emtout}
+
+\begin{emtcode}
+writeln(povintersection([c1,c2,c3]));
+povend;
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-091.png
+\end{emtout}
+
+Penjelasan hasil: terlihat irisan tiga silinder yang saling tegak lurus (benda Steinmetz).
+
+\phantomsection\addcontentsline{toc}{subsection}{Fraktal Rekursif}
+\subsection*{Fraktal Rekursif}
+
+\begin{emtcode}
+function onebox(x,y,z,d) := povbox([x,y,z],[x+d,y+d,z+d],povlook());
+function fractal (x,y,z,h,n) ...
+\end{emtcode}
+
+\begin{emtout}
+$ if n==1 then writeln(onebox(x,y,z,h));
+$ else
+$   h=h/3;
+$   fractal(x,y,z,h,n-1);
+$   fractal(x+2*h,y,z,h,n-1);
+$   fractal(x,y+2*h,z,h,n-1);
+$   fractal(x,y,z+2*h,h,n-1);
+$   fractal(x+2*h,y+2*h,z,h,n-1);
+$   fractal(x+2*h,y,z+2*h,h,n-1);
+$   fractal(x,y+2*h,z+2*h,h,n-1);
+$   fractal(x+2*h,y+2*h,z+2*h,h,n-1);
+$   fractal(x+h,y+h,z+h,h,n-1);
+$ endif;
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+povstart(fade=10,<shadow);
+fractal(-1,-1,-1,2,4);
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-092.png
+\end{emtout}
+
+Penjelasan hasil: terbentuk fraktal kubus. Setiap kubus diganti sembilan kubus yang berukuran sepertiganya.
+
+\phantomsection\addcontentsline{toc}{subsection}{Selisih Objek (CSG)}
+\subsection*{Selisih Objek (CSG)}
+
+\begin{emtcode}
+povstart(light=[5,-5,5],fade=10);
+povdefine("mycube",povbox(-1,1));
+c1=povobject("mycube",povlook(red));
+c2=povobject("mycube",povlook(yellow),translate=[1,1,1], ...
+ rotate=xrotate(10*pi/180)+yrotate(10*pi/180), scale=1.2);
+writeln(povdifference(c1,c2));
+writeAxis(-1.2,1.2,axis=1); ...
+writeAxis(-1.2,1.2,axis=2); ...
+writeAxis(-1.2,1.2,axis=4); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-093.png
+\end{emtout}
+
+Penjelasan hasil: kubus merah terpotong di salah satu sudutnya oleh kubus kuning.
+
+\phantomsection\addcontentsline{toc}{subsection}{Fungsi Implisit dengan Povray}
+\subsection*{Fungsi Implisit dengan Povray}
+
+Sintaks fungsi implisit Povray berbeda: pangkat ditulis dengan pow dan ekspresi Euler atau Maxima tidak dapat dipakai. Pada notebook asli terjadi galat karena variabel c dan d milik Euler tidak dikenal Povray. Perbaikannya, nilai 0.1 ditulis langsung di dalam string.
+
+\begin{emtcode}
+povstart(angle=70*pi/180,height=50*pi/180,zoom=4);
+writeln(povsurface("(pow(pow(x,2)+pow(y,2)-0.01,2)+pow(pow(z,2)-1,2))*(pow(pow(y,2)+pow(z,2)-0.01,2)+pow(pow(x,2)-1,2))*(pow(pow(z,2)+pow(x,2)-0.01,2)+pow(pow(y,2)-1,2))-0.1",povlook(red))); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-094.png
+\end{emtout}
+
+Penjelasan hasil: tampak permukaan implisit simetris berwarna merah.
+
+\begin{emtcode}
+povstart(angle=25*pi/180,height=10*pi/180); 
+writeln(povsurface("pow(x,2)+pow(y,2)*pow(z,2)-1",povlook(blue),povbox(-2,2,""))); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-095.png
+\end{emtout}
+
+Penjelasan hasil: permukaan biru dibatasi oleh kotak dari -2 sampai 2.
+
+\begin{emtcode}
+povstart(angle=70*pi/180,height=50*pi/180,zoom=4);
+writeln(povsurface("pow(x,2)*y-pow(y,3)-pow(z,2)",povlook(green))); ...
+writeAxes(); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-096.png
+\end{emtout}
+
+Penjelasan hasil: permukaan hijau digambar beserta sumbu koordinat.
+
+\phantomsection\addcontentsline{toc}{subsection}{Objek Mesh}
+\subsection*{Objek Mesh}
+
+Contoh ini memaksimumkan xy dengan syarat x + y = 1 dan memperlihatkan persinggungan garis ketinggian.
+
+\emtmath{\max \; xy \quad \text{dengan} \quad x + y = 1}
+
+Penyelesaian: dengan y = 1 - x diperoleh \texttt{x(\allowbreak{}1-\allowbreak{}x)\allowbreak{}}, yang maksimum di x = 0.5 dengan nilai 0.25.
+
+\begin{emtcode}
+povstart(angle=-10*pi/180,center=[0.5,0.5,0.5],zoom=7);
+x=0:0.02:1; y=x'; z=x*y; vx=-y; vy=-x; vz=1;
+mesh=povtriangles(x,y,z,"",vx,vy,vz);
+cl=povdisc([0.5,0.5,0],[1,1,0],2); ...
+ll=povdisc([0,0,1/4],[0,0,1],2);
+writeln(povdifference(mesh,povunion([cl,ll]),povlook(green)));
+writeln(povintersection([mesh,cl],povlook(red))); ...
+writeln(povintersection([mesh,ll],povlook(gray)));
+writeln(povpoint([1/2,1/2,1/4],povlook(gray),size=2*defaultpointsize));
+writeAxes(0,1,0,1,0,1,d=0.015); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-097.png
+\end{emtout}
+
+Penjelasan hasil: kurva kendala (merah) menyinggung garis ketinggian (abu-abu) tepat di titik maksimum.
+
+\phantomsection\addcontentsline{toc}{subsection}{Anaglif dengan Povray}
+\subsection*{Anaglif dengan Povray}
+
+Untuk anaglif, Povray dijalankan dua kali dari posisi kamera berbeda.
+
+\begin{emtcode}
+pov3d("-exp(-x^2-y^2)/2",r=2,height=45*pi/180,>anaglyph, ...
+ center=[0,0,0.5],zoom=3.5);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-098.png
+\end{emtout}
+
+Penjelasan hasil: lembah berbentuk lonceng tampak timbul dengan kacamata.
+
+Jika adegan terdiri atas beberapa objek, pembuatannya dimasukkan ke dalam fungsi, lalu dipanggil dengan \texttt{povanaglyph(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+function myscene ...
+\end{emtcode}
+
+\begin{emtout}
+$  s=povsphere(povc,1);
+$  cl=povcylinder(-povz,povz,0.5);
+$  clx=povobject(cl,rotate=xrotate(90*pi/180));
+$  cly=povobject(cl,rotate=yrotate(90*pi/180));
+$  c=povbox([-1,-1,0],1);
+$  un=povunion([cl,clx,cly,c]);
+$  obj=povdifference(s,un,povlook(red));
+$  writeln(obj);
+$  writeAxes();
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+povanaglyph("myscene",zoom=4.5);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-099.png
+\end{emtout}
+
+Penjelasan hasil: bola merah berlubang tampak tiga dimensi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Objek Buatan Sendiri}
+\subsection*{Objek Buatan Sendiri}
+
+Pengguna dapat membuat objek sendiri, contohnya torus.
+
+\begin{emtcode}
+function povdonat (r1,r2,look="") ...
+\end{emtcode}
+
+\begin{emtout}
+$  return "torus {"+r1+","+r2+look+"}";
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+t1=povdonat(0.8,0.2)
+\end{emtcode}
+
+\begin{emtout}
+torus {0.8,0.2}
+\end{emtout}
+
+\begin{emtcode}
+t2=povobject(t1,rotate=xrotate(90*pi/180),translate=[0.8,0,0])
+\end{emtcode}
+
+\begin{emtout}
+object { torus {0.8,0.2}
+ rotate 90 *x 
+ translate <0.8,0,0>
+ }
+\end{emtout}
+
+\begin{emtcode}
+povstart(center=[0.4,0,0],angle=0*pi/180,zoom=3.8,aspect=1.5); ...
+writeln(povobject(t1,povlook(green,phong=1))); ...
+writeln(povobject(t2,povlook(green,phong=1))); ...
+povend(h=320,w=480);
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-100.png
+\end{emtout}
+
+Penjelasan hasil: dua torus hijau saling terkait seperti mata rantai. Jika terjadi kesalahan, gunakan \texttt{povend(\allowbreak{}\textless{}exit)\allowbreak{}} agar jendela Povray tetap terbuka dan pesannya terbaca.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 11 (Program Linear)}
+\subsection*{Contoh Soal 11 (Program Linear)}
+
+Soal: selesaikan masalah berikut.
+
+\emtmath{A x \le b, \quad x \ge 0, \quad c \cdot x \to \text{Maks}}
+
+\begin{emtcode}
+A=[10,8,4;5,6,8;6,3,2;9,5,6];
+b=[10,10,10,10]';
+c=[1,1,1];
+x=simplex(A,b,c,>max,>check)'
+\end{emtcode}
+
+\begin{emtout}
+[0,  1,  0.5]
+\end{emtout}
+
+Penyelesaian: metode simpleks memberikan x = (0, 1, 0.5) dengan nilai optimum 1.5.
+
+\begin{emtcode}
+function oneplane (a,b,look="") ...
+\end{emtcode}
+
+\begin{emtout}
+$  return povplane(a,b,look)
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+function adm (A, b, r, look="") ...
+\end{emtcode}
+
+\begin{emtout}
+$  ol=[];
+$  loop 1 to rows(A); ol=ol|oneplane(A[#],b[#]); end;
+$  ol=ol|povbox([0,0,0],[r,r,r]);
+$  return povintersection(ol,look);
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+povstart(angle=120*pi/180,center=[0.5,0.5,0.5],zoom=3.5); ...
+writeln(adm(A,b,2,povlook(green,0.4))); ...
+writeAxes(0,1.3,0,1.6,0,1.5); ...
+writeln(povintersection([povsphere(x,0.5),povplane(c,c.x')], ...
+ povlook(red,0.9))); ...
+writeln(povarrow(x,c*0.5,povlook(red))); ...
+writeln(povtext("Linear Problem",[0,0.2,1.3],size=0.05,rotate=5*pi/180)); ...
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-101.png
+\end{emtout}
+
+Penjelasan hasil: daerah layak berwarna hijau, dan panah merah pada titik optimum menunjukkan arah naiknya fungsi tujuan.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Soal 12 (Geometri: Kurva Viviani)}
+\subsection*{Contoh Soal 12 (Geometri: Kurva Viviani)}
+
+Soal: gambarlah perpotongan bola dan silinder berikut.
+
+\emtmath{x^2 + y^2 + z^2 = 4, \quad (x-1)^2 + y^2 = 1}
+
+Penyelesaian: parametrisasi kurva potongnya adalah
+
+\emtmath{x = 1 + \cos t, \quad y = \sin t, \quad z = 2 \sin \frac{t}{2}, \quad 0 \le t \le 4\pi}
+
+\begin{emtcode}
+povstart(angle=30*pi/180,height=20*pi/180,zoom=3,center=[0,0,0]);
+t=linspace(0,4pi,500);
+writeln(povsphere([0,0,0],2,povlook(blue,0.7)));
+writeln(povgrid(1+cos(t),sin(t),2*sin(t/2),povlook(red),d=0.05));
+writeAxes(-2.5,2.5,-2.5,2.5,-2.5,2.5);
+povend();
+\end{emtcode}
+
+\begin{emtout}
+ %image% TugasAplikom4Zidane25030630038 (4)-102.png
+\end{emtout}
+
+Penjelasan hasil: kurva merah berbentuk angka delapan terletak pada permukaan bola. Ini dapat dibuktikan karena jumlah kuadrat koordinatnya selalu 4.
+
+\phantomsection\addcontentsline{toc}{section}{Kesimpulan}
+\section*{Kesimpulan}
+
+\begin{itemize}
+\item \texttt{plot3d} dapat menggambar fungsi dari ekspresi langsung, variabel ekspresi, fungsi numerik, fungsi simbolik, maupun matriks data.
+\item Kurva dan permukaan parametrik, fungsi implisit, titik, diagram batang, dan benda putar dapat digambar dengan parameter yang sesuai.
+\item Tampilan diatur dengan sudut pandang, warna, cahaya, kontur, serta modus anaglif.
+\item Povray menghasilkan gambar 3D yang lebih realistis.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{section}{Referensi Bacaan}
+\section*{Referensi Bacaan}
+
+\begin{itemize}
+\item Dokumentasi dan notebook tutorial Plot 3D Euler Math Toolbox.
+\item Stewart, J. Calculus: Early Transcendentals (bab fungsi beberapa variabel, turunan parsial, dan integral lipat).
+\item Purcell, E. J., Varberg, D., dan Rigdon, S. E. Kalkulus (bab geometri dalam ruang dan turunan fungsi dua peubah).
+\end{itemize}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\end{document}

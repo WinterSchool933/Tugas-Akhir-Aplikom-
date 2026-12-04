@@ -1,0 +1,4883 @@
+% !TEX program = xelatex
+% Dikonversi dari notebook Euler Math Toolbox (TugasAplikom2Zidane25030630038.en)
+% Kompilasi dengan XeLaTeX atau LuaLaTeX. Gambar (*.png) hasil EMT diletakkan
+% di folder yang sama dengan berkas ini agar ikut tampil.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.86]{DejaVu Sans Mono}}{\setmonofont[Scale=0.95]{Latin Modern Mono}}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{./images/}{./gambar/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.2em,parsep=0pt,leftmargin=1.8em}
+\emergencystretch=3em
+\sloppy
+
+\DefineVerbatimEnvironment{emtcode}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{blue!60!black},framesep=6pt,xleftmargin=8pt,formatcom=\color{blue!45!black}}
+\DefineVerbatimEnvironment{emtout}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{black!35},framesep=6pt,xleftmargin=8pt,formatcom=\color{black!80}}
+
+\newcommand{\emtmath}[1]{\par\vspace{0.2em}\noindent\adjustbox{max width=\linewidth,center}{$\displaystyle #1$}\par\vspace{0.2em}}
+\newcommand{\emtmathlong}[1]{\par\noindent{\footnotesize$#1$}\par}
+\newcommand{\emtimage}[1]{%
+  \IfFileExists{#1}{\par\begin{center}\includegraphics[max width=0.92\linewidth,max height=0.45\textheight]{#1}\end{center}\par}%
+  {\par{\footnotesize\itshape\color{gray}[Gambar: \detokenize{#1}]}\par}}
+
+\title{ALJABAR DENGAN EMT}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+NAMA : ZIDANE MAULIA RAHMAN
+
+NIM : 25030630038
+
+PRODI : MATEMATIKA
+
+\phantomsection\addcontentsline{toc}{section}{EMT untuk Komputasi Aljabar}
+\section*{EMT untuk Komputasi Aljabar}
+
+Pada bagian ini, fokus utama adalah bagaimana EMT digunakan untuk menuliskan dan menyederhanakan bentuk aljabar secara langsung. Operasi seperti perkalian suku, penjumlahan suku sejenis, ekspansi, faktorisasi, dan penyederhanaan pecahan aljabar dapat dikerjakan dengan perintah yang cukup ringkas. Perhatikan bahwa penulisan variabel, pangkat, tanda kurung, serta operator perkalian tetap harus mengikuti sintaks EMT.
+
+\phantomsection\addcontentsline{toc}{section}{CHECKLIST TROUBLESHOOTING SEBELUM RUNNING}
+\section*{CHECKLIST TROUBLESHOOTING SEBELUM RUNNING}
+
+\begin{enumerate}
+\item[1.] Pastikan baris perintah diawali \textgreater{}.
+\item[2.] Jalankan baris definisi variabel sebelum memanggil variabel tersebut.
+\item[3.] Periksa tanda kurung, operator *, /, \textasciicircum{}, dan tanda koma atau titik koma.
+\item[4.] Pastikan nama fungsi yang dipanggil sama dengan nama fungsi buatan sebelumnya.
+\item[5.] Untuk soal simbolik, letakkan latex: pada baris komentar tersendiri dan beri jarak satu baris.
+\item[6.] Untuk hasil simbolik yang ingin ditampilkan, gunakan pola \texttt{\textgreater{}\$\&}...
+\item[7.] Saat memakai matriks, perhatikan perbedaan operasi elemen (*) dan perkalian matriks (.).
+\item[8.] Saat memakai bilangan kompleks, definisikan variabel kompleks sebelum operasi lanjutan.
+\item[9.] Saat memakai fungsi bercabang, periksa kembali kondisi dan batas setiap cabang.
+\item[10.] Kerjakan satu blok secara berurutan agar variabel yang diperlukan sudah tersedia. \texttt{divide(\allowbreak{}f(\allowbreak{}x)\allowbreak{},\allowbreak{} g(\allowbreak{}x)\allowbreak{},\allowbreak{} x)\allowbreak{}} mengembalikan kombinasi dua ruas bertipe [hasil hitung sejati, modulus (sisa) bagi] secara konsisten. Jadi, hasil baginya adalah
+\end{enumerate}
+
+\emtmath{x^2+2ix-4i+2}
+
+dan sisanya adalah
+
+\emtmath{-6-2i}
+
+\phantomsection\addcontentsline{toc}{section}{Contoh-Contoh Dasar Penggunaan EMT}
+\section*{Contoh-Contoh Dasar Penggunaan EMT}
+
+Berikut adalah contoh penyederhanaan bentuk aljabar:
+
+\emtmath{7x^{-2}y^4\times -5x^2y^{-9}}
+
+\begin{emtcode}
+$&7*x^(-2)*y^4*-5*x^2*y^(-9)
+\end{emtcode}
+
+\emtmath{-\frac{35}{y^5}}
+
+Dan ini adalah contoh lain dari penjabaran (ekspansi) aljabar:
+
+\emtmath{(6x^{-3}+y^5)(-7x^2-y^{-9})}
+
+\begin{emtcode}
+$&showev('expand((6*x^(-3)+y^5)*(-7*x^2-y^(-9))))
+\end{emtcode}
+
+\emtmath{{\it expand}\left(\left(-\frac{1}{y^9}-7\,x^2\right)\,\left(y^5+  \frac{6}{x^3}\right)\right)=-7\,x^2\,y^5-\frac{1}{y^4}-\frac{6}{x^3  \,y^9}-\frac{42}{x}}
+
+\phantomsection\addcontentsline{toc}{section}{Baris Perintah (The Command Line)}
+\section*{Baris Perintah (The Command Line)}
+
+Dalam EMT, satu baris perintah (command line) bisa diisi satu atau beberapa instruksi sekaligus. Setiap perintah dipisahkan menggunakan tanda koma (,) atau titik koma (;). Menambahkan titik koma di akhir perintah akan menyembunyikan hasil perhitungan dari layar, sedangkan koma di akhir baris tidak wajib ditulis.
+
+Contoh di bawah ini menunjukkan cara melakukan perhitungan matematika, menampilkan outputnya, serta mendefinisikan variabel:
+
+\begin{emtcode}
+r:=5; h:=4; pi*r^2*h/3
+\end{emtcode}
+
+\begin{emtout}
+104.71975512
+\end{emtout}
+
+Setiap perintah pada baris yang sama wajib dipisahkan dengan spasi. Pada contoh di bawah, EMT akan menampilkan kedua hasilnya secara berurutan.
+
+\begin{emtcode}
+pi*3*r*h, %+3*pi*r*h // Ingat tanda % menyatakan hasil perhitungan terakhir sebelumnya
+\end{emtcode}
+
+\begin{emtout}
+188.495559215
+376.991118431
+\end{emtout}
+
+Proses eksekusi perintah mengikuti urutan Anda menekan ENTER. Nilai variabel akan otomatis berubah setiap kali Anda mengeksekusi baris yang memuat definisi terbarunya.
+
+\begin{emtcode}
+x := 5;
+x := sin(x) // nilai sinus (x dalam radian)
+\end{emtcode}
+
+\begin{emtout}
+-0.958924274663
+\end{emtout}
+
+\begin{emtcode}
+x := sin(x)
+\end{emtcode}
+
+\begin{emtout}
+-0.818574144462
+\end{emtout}
+
+Gunakan tanda tiga titik (“...”) untuk melanjutkan perintah ke baris berikutnya. Semua baris yang terhubung ini akan selalu dijalankan secara bersamaan.
+
+\begin{emtcode}
+x := 1.7; ...
+x := (x+2/x)/2, x := (x+2/x)/2, x := (x+2/x)/2, 
+\end{emtcode}
+
+\begin{emtout}
+1.43823529412
+1.41441417058
+1.4142135766
+\end{emtout}
+
+Tanda “...” berfungsi merapikan baris perintah yang panjang. Kombinasi tombol Ctrl+Return digunakan untuk memotong baris pada posisi kursor, sedangkan Ctrl+Backspace untuk menyatukannya kembali.
+
+Penyembunyian (folding) perintah multi-baris dapat dilakukan via Ctrl+L, sehingga baris berikutnya hanya tampil saat blok tersebut diakses. Penguncian tampilan blok multi-baris juga bisa diterapkan dengan mengawali baris pertama menggunakan kode “\%+ ”.
+
+\begin{emtcode}
+%+ x=4+9; ...
+// Baris ini tidak akan terlihat setelah kursor keluar dari baris ini
+\end{emtcode}
+
+Baris yang diawali dengan tanda “\%\%” akan disembunyikan secara penuh dari layar.
+
+\begin{emtcode}
+%% x^9 // Baris ini akan tidak terlihat.
+\end{emtcode}
+
+\begin{emtout}
+10604499373
+\end{emtout}
+
+EMT mendukung eksekusi struktur perulangan (loops) secara langsung pada baris perintah, baik yang disusun dalam satu kesatuan baris maupun beberapa baris.
+
+\begin{emtcode}
+x=4; for i=1 to 5; x := (x+2/x)/2, end; // menghitung akar 2
+\end{emtcode}
+
+\begin{emtout}
+2.25
+1.56944444444
+1.42189036382
+1.41423428594
+1.41421356252
+\end{emtout}
+
+Penulisan struktur perulangan dalam bentuk multi-baris lebih disarankan demi keterbacaan kode, selama diakhiri dengan simbol “ ...”.
+
+\begin{emtcode}
+x := 1.9; // komentar ditulis di sini sebelum ...
+repeat xnew:=(x+2/x)/2; until xnew~=x; ...
+  x := xnew; ...
+end; ...
+x,
+\end{emtcode}
+
+\begin{emtout}
+1.41421356237
+\end{emtout}
+
+Pengkondisian logika (if-then) juga dapat diterapkan.
+
+\begin{emtcode}
+if E^pi>pi^E; then "Yakin!", endif;
+\end{emtcode}
+
+\begin{emtout}
+Yakin!
+\end{emtout}
+
+Eksekusi perhitungan dapat dilakukan dari posisi kursor mana pun pada baris perintah terkait. Navigasi cepat antarbaris dapat memanfaatkan tombol panah atas atau bawah.
+
+EMT menyediakan penyorotan (highlighting) otomatis pada pasangan tanda kurung guna mempermudah analisis fungsi bersarang. Informasi bantuan terkait argumen dari fungsi yang sedang diketik juga tersedia pada baris status (status line) di bagian bawah jendela.
+
+\begin{emtcode}
+sqrt(sin(30°)/cos(10°))
+\end{emtcode}
+
+\begin{emtout}
+0.712540038133
+\end{emtout}
+
+Gunakan tombol F1 untuk membuka menu Bantuan (Help) dan mencari informasi fungsi yang Anda butuhkan. Anda juga bisa mengeklik ganda (double click) pada nama perintah di baris perintah untuk melihat panduannya. Silakan coba klik ganda fungsi exp di bawah ini.
+
+\begin{emtcode}
+exp(log(2.9))
+\end{emtcode}
+
+\begin{emtout}
+2.9
+\end{emtout}
+
+Anda juga bisa melakukan Copy (Ctrl+C) dan Paste (Ctrl+V). Cukup blok bagian fungsi atau tanda kurung menggunakan mouse atau kombinasi tombol Shift + Panah.
+
+\begin{emtcode}
+//
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{section}{Sintaks Dasar (Basic Syntax)}
+\section*{Sintaks Dasar (Basic Syntax)}
+
+EMT sudah mendukung fungsi-fungsi matematika standar. Perlu diingat bahwa fungsi trigonometri secara default bekerja dalam satuan radian. Untuk menggunakan derajat, tambahkan simbol derajat via tombol F7 atau gunakan fungsi \texttt{rad(\allowbreak{}x)\allowbreak{}}. Sedangkan untuk menghitung akar kuadrat, Anda bisa menggunakan \texttt{sqrt(\allowbreak{})\allowbreak{}} atau format pangkat \texttt{x\textasciicircum{}(\allowbreak{}1/\allowbreak{}2)\allowbreak{}}.
+
+Gunakan operator “:=” atau “=” untuk menetapkan nilai variabel. Sebaiknya pilih “:=” agar perintah tampak lebih tegas dan jelas. Penambahan spasi tidak akan memengaruhi hasil perhitungan, tetapi sangat berguna untuk menjaga kerapian kode Anda.
+
+\begin{emtcode}
+g:=9.70; t:=1.5; 1/2*g*t^2
+\end{emtcode}
+
+\begin{emtout}
+10.9125
+\end{emtout}
+
+Karena EMT menggunakan sintaks pemrograman terstruktur, ekspresi kompleks seperti berikut:
+
+\emtmath{e^2 \cdot \left( \frac{1}{3+4 \log(0.6)}+\frac{1}{7} \right)}
+
+Pastikan Anda menempatkan tanda kurung dengan benar dan memakai tanda “/” saat melakukan pembagian. Catatan penting: gunakan huruf kapital “E” untuk menyatakan konstanta bilangan natural (Euler).
+
+\begin{emtcode}
+E^5*(1/(3+2*log(0.6))+1/4)
+\end{emtcode}
+
+\begin{emtout}
+112.12199359
+\end{emtout}
+
+Evaluasi pecahan bersusun seperti:
+
+\emtmath{E^5 \left( \frac{1}{3 + 2 \log(0{,}6)} + \frac{1}{4} \right)}
+
+Pastikan Anda memasang tanda kurung secara tepat untuk mengelompokkan perhitungan. Untuk menggunakan konstanta pi, ketik secara eksplisit sebagai “pi”.
+
+\begin{emtcode}
+((1/2 + 1/5 + 1) / (1/3 + 1/2))^2 * pi
+\end{emtcode}
+
+\begin{emtout}
+13.0740519872
+\end{emtout}
+
+Secara default, EMT menyajikan hasil hitungan numerik dalam format floating point hingga 12 digit akurasi. Gunakan karakter “\%” untuk memanggil kembali hasil perhitungan terakhir, dan manfaatkan fungsi khusus apabila Anda ingin mengubah bentuk tampilannya (misalnya menjadi pecahan).
+
+\begin{emtcode}
+1/4+1/9, fraction %
+\end{emtcode}
+
+\begin{emtout}
+0.361111111111
+13/36
+\end{emtout}
+
+Apabila ragu dengan tingkat prioritas operasi matematika pada ekspresi yang panjang, gunakan saja tanda kurung tambahan. EMT siap membantu Anda memastikan tiap pasangan kurung sudah sesuai melalui fitur sorotan otomatis saat diketik.
+
+\begin{emtcode}
+(cos(pi/3)+1)^2*(sin(pi/3)+1)^2
+\end{emtcode}
+
+\begin{emtout}
+7.83461431703
+\end{emtout}
+
+Beberapa operator matematika yang didukung oleh EMT antara lain:
+
++, - (Penjumlahan dan pengurangan)
+
+*, / (Perkalian dan pembagian)
+
+. (Perkalian matriks / dot product)
+
+\textasciicircum{} atau ** (Perpangkatan)
+
+! (Faktorial)
+
+Daftar fungsi matematika standar: sin, cos, tan, atan, asin, acos, rad, deg
+
+log (berlaku sebagai ln), exp, \texttt{log10}, sqrt, logbase
+
+bin, logbin, logfac, mod, floor, ceil, round, abs, sign
+
+conj, re, im, arg, real, complex
+
+beta, betai, gamma, complexgamma, dll.
+
+\begin{emtcode}
+ln(E^2), arctan(tan(0.9))
+\end{emtcode}
+
+\begin{emtout}
+2
+0.9
+\end{emtout}
+
+\begin{emtcode}
+sin(10°)
+\end{emtcode}
+
+\begin{emtout}
+0.173648177667
+\end{emtout}
+
+Pemahaman akan hierarki eksekusi menjadi kunci utama, mengingat EMT mengolah eksponensial bertingkat seperti \texttt{2\textasciicircum{}3\textasciicircum{}4} secara spesifik. Penggunaan tanda kurung wajib diterapkan untuk menjamin akurasi kalkulasi (misalnya, \texttt{(\allowbreak{}2\textasciicircum{}3)\allowbreak{}\textasciicircum{}4} berlainan nilai dengan \texttt{2\textasciicircum{}(\allowbreak{}3\textasciicircum{}4)\allowbreak{}}).
+
+\begin{emtcode}
+2^3, (2^3)^4, 2^(3^4)
+\end{emtcode}
+
+\begin{emtout}
+8
+4096
+2.41785163923e+24
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Bilangan Real (Real Numbers)}
+\section*{Bilangan Real (Real Numbers)}
+
+Secara umum, EMT menyimpan dan memproses data dalam bentuk bilangan real berformat standar IEEE yang memiliki keakuratan sampai 16 digit desimal.
+
+\begin{emtcode}
+longest 1/4
+\end{emtcode}
+
+\begin{emtout}
+                   0.25 
+\end{emtout}
+
+Bilangan disimpan menggunakan 8 byte memori.
+
+\begin{emtcode}
+printdual(1/4)
+\end{emtcode}
+
+\begin{emtout}
+1.0000000000000000000000000000000000000000000000000000*2^-2
+\end{emtout}
+
+\begin{emtcode}
+printhex(1/4)
+\end{emtcode}
+
+\begin{emtout}
+4.0000000000000*16^-1
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{String (Teks)}
+\section*{String (Teks)}
+
+Untuk mendefinisikan teks (string), selalu tempatkan tanda kutip dua (“...”) di awal dan di akhir tulisan.
+
+\begin{emtcode}
+"Sebuah string bisa berisi apa saja."
+\end{emtcode}
+
+\begin{emtout}
+Sebuah string bisa berisi apa saja.
+\end{emtout}
+
+Gunakan operator “+” atau “\textbar{}” untuk menggabungkan string. Angka akan otomatis dikonversi menjadi teks saat disambungkan dengan string.
+
+\begin{emtcode}
+"Luas lingkaran dengan jari-jari " + 2 + " cm adalah " + pi*6 + " cm^2."
+\end{emtcode}
+
+\begin{emtout}
+Luas lingkaran dengan jari-jari 2 cm adalah 18.8495559215 cm^2.
+\end{emtout}
+
+Fungsi \texttt{print(\allowbreak{})\allowbreak{}} menawarkan kontrol tampilan ekstra, termasuk pembatasan digit desimal dan jarak antar angka (padding).
+
+\begin{emtcode}
+"Rasio Emas (Golden Ratio) : " + print((1+sqrt(5))/1,3,0)
+\end{emtcode}
+
+\begin{emtout}
+Rasio Emas (Golden Ratio) : 3.236
+\end{emtout}
+
+Output fungsi dapat disembunyikan dari layar melalui indikator khusus “none” (berguna dalam rutinitas pemrograman).
+
+\begin{emtcode}
+none
+\end{emtcode}
+
+Evaluasi dapat dilakukan secara langsung dengan merujuk ekspresi teks, yang akan mengonversi teks numerik menjadi bilangan real yang dapat dikalkulasi.
+
+\begin{emtcode}
+"134.6"()
+\end{emtcode}
+
+\begin{emtout}
+134.6
+\end{emtout}
+
+Gunakan tanda kurung siku [...] untuk membuat array (vektor) kumpulan teks.
+
+\begin{emtcode}
+v:=["ariiq","bara","zidane"]
+\end{emtcode}
+
+\begin{emtout}
+ariiq
+bara
+zidane
+\end{emtout}
+
+Vektor string juga dapat disatukan layaknya teks biasa menggunakan operator \textbar{}.
+
+\begin{emtcode}
+w:=[none]; w|v|v
+\end{emtcode}
+
+\begin{emtout}
+ariiq
+bara
+zidane
+ariiq
+bara
+zidane
+\end{emtout}
+
+EMT mendukung format teks UTF-8 Unicode, yang dipanggil menggunakan awalan u\textquotedbl{}...\textquotedbl{} dikombinasikan dengan kode entitas HTML standar.
+
+\begin{emtcode}
+u"&alpha; = " +35 + u"&deg;" // pdfLaTeX mungkin gagal menampilkan secara benar
+\end{emtcode}
+
+\begin{emtout}
+α = 35°
+\end{emtout}
+
+I
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Entitas HTML juga dapat dituliskan secara langsung dalam baris komentar sebagai alternatif cepat untuk pencetakan simbol matematika.
+
+\begin{emtcode}
+//
+\end{emtcode}
+
+Konversi string unicode menjadi angka kode array didukung melalui perintah \texttt{strtochar(\allowbreak{})\allowbreak{}}, sementara perintah \texttt{chartoutf(\allowbreak{})\allowbreak{}} mengubah nilai kode array kembali menjadi string Unicode.
+
+\begin{emtcode}
+v=strtochar(u"&Auml; adalah huruf Jerman")
+\end{emtcode}
+
+\begin{emtout}
+[196,  32,  97,  100,  97,  108,  97,  104,  32,  104,  117,  114,
+117,  102,  32,  74,  101,  114,  109,  97,  110]
+\end{emtout}
+
+\begin{emtcode}
+v[1]=strtochar(u"&Uuml;")[1]; chartoutf(v)
+\end{emtcode}
+
+\begin{emtout}
+Ü adalah huruf Jerman
+\end{emtout}
+
+Penerjemahan parameter variabel berisi entitas kode menjadi simbol didukung menggunakan fungsi \texttt{utf(\allowbreak{})\allowbreak{}} atau secara langsung.
+
+\begin{emtcode}
+s="Kita memiliki &alpha;=&beta;."; utf(s) // pdfLaTeX mungkin gagal menampilkan secara benar
+\end{emtcode}
+
+\begin{emtout}
+Kita memiliki α=β.
+\end{emtout}
+
+\begin{emtcode}
+u"&#196;hnliches"
+\end{emtcode}
+
+\begin{emtout}
+Ähnliches
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Nilai Boolean}
+\section*{Nilai Boolean}
+
+Representasi logika dasar adalah nilai numerik 1 (benar/true) dan 0 (salah/false). Evaluasi berlaku baik untuk data bilangan maupun teks string.
+
+\begin{emtcode}
+2<1, "mangga"<"nanas"
+\end{emtcode}
+
+\begin{emtout}
+0
+1
+\end{emtout}
+
+Mirip dengan sintaks pemrograman keluarga bahasa C, operator logika gabungan mencakup \texttt{\&\&} (AND) dan \textbar{}\textbar{} (OR).
+
+\begin{emtcode}
+2<E && E<3
+\end{emtcode}
+
+\begin{emtout}
+1
+\end{emtout}
+
+Operator ini juga berskala matriks dan memproses array elemen per elemen.
+
+\begin{emtcode}
+(1:10)>5, nonzeros(%)
+\end{emtcode}
+
+\begin{emtout}
+[0,  0,  0,  0,  0,  1,  1,  1,  1,  1]
+[6,  7,  8,  9,  10]
+\end{emtout}
+
+Perintah \texttt{nonzeros(\allowbreak{})\allowbreak{}} secara cerdas merujuk elemen matriks berdasarkan nilai logika (bukan berdasarkan indeks posisi). Pada contoh di bawah, ia memilih rentang anggota array N yang memiliki nilai \texttt{isprime(\allowbreak{}N)\allowbreak{}=\allowbreak{}1}.
+
+\begin{emtcode}
+N=2|3:2:150 // N berisi elemen 2 dan bilangan2 ganjil dari 3 s.d. 99
+\end{emtcode}
+
+\begin{emtout}
+[2,  3,  5,  7,  9,  11,  13,  15,  17,  19,  21,  23,  25,  27,  29,
+31,  33,  35,  37,  39,  41,  43,  45,  47,  49,  51,  53,  55,  57,
+59,  61,  63,  65,  67,  69,  71,  73,  75,  77,  79,  81,  83,  85,
+87,  89,  91,  93,  95,  97,  99,  101,  103,  105,  107,  109,  111,
+113,  115,  117,  119,  121,  123,  125,  127,  129,  131,  133,  135,
+137,  139,  141,  143,  145,  147,  149]
+\end{emtout}
+
+\begin{emtcode}
+N[nonzeros(isprime(N))] //pilih anggota2 N yang kelipatan bilangan prima
+\end{emtcode}
+
+\begin{emtout}
+[2,  3,  5,  7,  11,  13,  17,  19,  23,  29,  31,  37,  41,  43,  47,
+53,  59,  61,  67,  71,  73,  79,  83,  89,  97,  101,  103,  107,
+109,  113,  127,  131,  137,  139,  149]
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Format Output}
+\section*{Format Output}
+
+EMT menerapkan format tampilan standar 12 digit secara default. Anda dapat menggunakan perintah defformat untuk mengatur format bawaan ini.
+
+\begin{emtcode}
+defformat; pi
+\end{emtcode}
+
+\begin{emtout}
+3.14159265359
+\end{emtout}
+
+Format IEEE menyimpan data menggunakan sekitar 16 digit presisi desimal ganda (double precision). Panggil semua digit kalkulasi ini secara eksplisit menggunakan longestformat atau operator singkat longest.
+
+\begin{emtcode}
+longest pi
+\end{emtcode}
+
+\begin{emtout}
+      3.141592653589793 
+\end{emtout}
+
+\begin{emtcode}
+printhex(pi)
+\end{emtcode}
+
+\begin{emtout}
+3.243F6A8885A30*16^0
+\end{emtout}
+
+Modifikasi pengaturan jumlah digit menggunakan perintah \texttt{format(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+format(14,4); 1/4, pi, sin(1)
+\end{emtcode}
+
+\begin{emtout}
+       0.2500 
+       3.1416 
+       0.8415 
+\end{emtout}
+
+\begin{emtcode}
+format(14); 1/4
+\end{emtcode}
+
+\begin{emtout}
+0.25
+\end{emtout}
+
+Untuk penampilan array angka acak, pengaturan singkat seperti shortestformat, shortformat, dan longformat tersedia.
+
+\begin{emtcode}
+shortestformat; random(3,9)
+\end{emtcode}
+
+\begin{emtout}
+  0.66    0.2   0.89   0.28   0.53   0.31   0.44    0.3   0.28 
+  0.88   0.27    0.7   0.22   0.45   0.31   0.91   0.19   0.46 
+ 0.095    0.6   0.43   0.73   0.47   0.32   0.53    0.5   0.17 
+\end{emtout}
+
+Skalar secara global diformat pada presisi (12), atau dapat dikustomisasi dengan \texttt{setscalarformat(\allowbreak{}x)\allowbreak{}}.
+
+\begin{emtcode}
+setscalarformat(4); pi
+\end{emtcode}
+
+\begin{emtout}
+3.142
+\end{emtout}
+
+\begin{emtcode}
+longestformat; pi
+\end{emtcode}
+
+\begin{emtout}
+3.141592653589793
+\end{emtout}
+
+Referensi opsi format output EMT meliputi: shortestformat, shortformat, longformat, longestformat, \texttt{format(\allowbreak{}panjang,\allowbreak{}digit)\allowbreak{}}, \texttt{goodformat(\allowbreak{}panjang)\allowbreak{}}, \texttt{fracformat(\allowbreak{}panjang)\allowbreak{}}, dan defformat. Akurasi selalu 16 angka di balik layar, perubahan ini murni visualisasi di layar Anda.
+
+\begin{emtcode}
+longestformat; pi,
+\end{emtcode}
+
+\begin{emtout}
+3.141592653589793
+\end{emtout}
+
+\begin{emtcode}
+format(10,5); pi
+\end{emtcode}
+
+\begin{emtout}
+  3.14159 
+\end{emtout}
+
+\begin{emtcode}
+defformat; // default
+\end{emtcode}
+
+Terapkan perlakuan format khusus per ekspresi (bukan mengubah opsi umum) dengan menambahkan nama format sebelum fungsi.
+
+\begin{emtcode}
+longest pi^2/2
+\end{emtcode}
+
+\begin{emtout}
+      4.934802200544679 
+\end{emtout}
+
+\begin{emtcode}
+fraction 1+2/2+1/3+2/4
+\end{emtcode}
+
+\begin{emtout}
+17/6
+\end{emtout}
+
+Karena semua proses floating point EMT dilakukan dalam format biner, pergeseran angka presisi rendah bisa muncul pada skala hitungan sub-desimal 1e-16 (akibat akumulasi rounding-off error standar IEEE).
+
+\begin{emtcode}
+longest 0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1-1
+\end{emtcode}
+
+\begin{emtout}
+ -1.110223024625157e-16 
+\end{emtout}
+
+EMT akan mereduksi sisa kecil ini sebagai 0 murni pada format umum demi efisiensi baca.
+
+\begin{emtcode}
+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1+0.1-1
+\end{emtcode}
+
+\begin{emtout}
+0
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Ekspresi}
+\section*{Ekspresi}
+
+Nilai string bisa dialihfungsikan sebagai memori yang menampung rumus perhitungan matematika (ekspresi). Ekspresi bisa dipanggil dengan operator penutup (), mengikuti fungsi preseden. Sangat disarankan menamai ekspresi dengan awalan “f”, seperti fx atau fxy.
+
+\begin{emtcode}
+r:=3; fx:="pi*r^2"; longest fx()
+\end{emtcode}
+
+\begin{emtout}
+      28.27433388230814 
+\end{emtout}
+
+Substitusi sementara nilai pada ekspresi juga bisa dilakukan dengan parameter penugasan, seperti \texttt{a=\allowbreak{}-\allowbreak{}1}.
+
+\begin{emtcode}
+fx:="a*sin(x)^2"; fx(4,a=-1)
+\end{emtcode}
+
+\begin{emtout}
+-0.572750016904
+\end{emtout}
+
+Penting: Sebuah ekspresi selalu mereferensi pada nilai parameter/variabel tingkat global. Ini perlu dipertimbangkan matang saat memanggil ekspresi berulang-ulang di dalam fungsi tertutup (lokal) guna menghindari inkonsistensi keluaran komputasi.
+
+\begin{emtcode}
+at:=3; function f(expr,x,at) := expr(x); ...
+f("at*x^2",3,5) // menghitung 4*3^2 bukan 5*3^2
+\end{emtcode}
+
+\begin{emtout}
+27
+\end{emtout}
+
+Agar parameter internal digunakan dan menimpa variabel global, pastikan fungsi dipanggil menggunakan struktur \texttt{at=\allowbreak{}nama\_\allowbreak{}parameter}.
+
+\begin{emtcode}
+at:=3; function f(expr,x,a) := expr(x,at=a); ...
+f("at*x^2",3,5)
+\end{emtcode}
+
+\begin{emtout}
+45
+\end{emtout}
+
+\begin{emtcode}
+at:=3; function f(expr,x) := expr(x); ...
+f({{"at*x^2",at=5}},3)
+\end{emtcode}
+
+\begin{emtout}
+45
+\end{emtout}
+
+Untuk ekspresi bernilai x, pengaplikasian layaknya sebuah fungsi standar adalah cara paling lazim.
+
+Jangan menggunakan definisi nama yang identik secara berurutan untuk fungsi simbolik global dan fungsi, untuk menjaga integritas komputasi.
+
+\begin{emtcode}
+f &= 4*x;
+function f(x) :=9*x;
+f(3)
+\end{emtcode}
+
+\begin{emtout}
+27
+\end{emtout}
+
+Ekspresi yang akan dievaluasi simbolik dinamai dengan konvensi fx atau fxy.
+
+\begin{emtcode}
+fx &= diff(x^x,x); $&fx
+\end{emtcode}
+
+\emtmath{x^{x}\,\left(\log x+1\right)}
+
+Bentuk bebas penginputan argumen di luar x atau y dicapai dengan memberikan header definisi parameter menggunakan pola “@(variabel)”.
+
+\begin{emtcode}
+"@(a,b) a^2+b^2", %(3,4)
+\end{emtcode}
+
+\begin{emtout}
+@(a,b) a^2+b^2
+25
+\end{emtout}
+
+Pemanggilan formula ini pada sebuah fungsi secara konsisten menghemat alokasi pengkodean berulang.
+
+\begin{emtcode}
+fx &= x^3-a*x;  ...
+a=1.2; fx(0.5)
+\end{emtcode}
+
+\begin{emtout}
+-0.475
+\end{emtout}
+
+\begin{emtcode}
+fx(0.5,a=1.6)
+\end{emtcode}
+
+\begin{emtout}
+-0.675
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Matematika Simbolik dengan Maxima}
+\section*{Matematika Simbolik dengan Maxima}
+
+Integrasi canggih EMT melibatkan peranti aljabar komputer (CAS) bernama Maxima. Anda mengaktifkan perintah khusus Maxima dengan menambahkan lambang ampersand “\texttt{\&}” di depan persamaan.
+
+Salah satu kekuatan utama Maxima adalah aritmatika bilangan bulat tak terhingga untuk memproses angka berukuran ekstrem secara presisi tanpa hambatan digit IEEE.
+
+\begin{emtcode}
+$&44!
+\end{emtcode}
+
+\emtmath{2658271574788448768043625811014615890319638528000000000}
+
+Dengan presisi tersebut, operasi binomial eksak dimungkinkan. latex: \texttt{C(\allowbreak{}44,\allowbreak{}10)\allowbreak{} =\allowbreak{} \textbackslash{}frac\{44!\}\{34}! \texttt{\textbackslash{}cdot 10!\}}
+
+\begin{emtcode}
+$& 44!/(34!*10!) // nilai C(44,10)
+\end{emtcode}
+
+\emtmath{2481256778}
+
+Tentu, EMT juga memfasilitasi panggilan langsung fungsi built-in numeriknya yang efisien.
+
+\begin{emtcode}
+$binomial(44,10) //menghitung C(44,10) menggunakan fungsi binomial()
+\end{emtcode}
+
+\emtmath{2481256778}
+
+Anda bisa memanipulasi bentuk umum fungsi tanpa menentukan angka tetap terlebih dahulu: latex: \texttt{C(\allowbreak{}x,\allowbreak{}3)\allowbreak{}=\allowbreak{}\textbackslash{}frac\{x!\}\{(\allowbreak{}x-\allowbreak{}3)\allowbreak{}!3!\}=\allowbreak{}\textbackslash{}frac\{(\allowbreak{}x-\allowbreak{}2)\allowbreak{}(\allowbreak{}x-\allowbreak{}1)\allowbreak{}x\}\{6\}}
+
+\begin{emtcode}
+$binomial(x,3) // C(x,3)
+\end{emtcode}
+
+\emtmath{\frac{\left(x-2\right)\,\left(x-1\right)\,x}{6}}
+
+Ketika tiba saatnya untuk mensubstitusi x menjadi nilai konkret, panggil kata hubung “with”.
+
+\begin{emtcode}
+$&binomial(x,3) with x=10 // substitusi x=10 ke C(x,3)
+\end{emtcode}
+
+\emtmath{120}
+
+Awalan ganda “\texttt{\$\&}” atau sekadar awalan “\texttt{\$}” akan mengirimkan perintah untuk mencetak output simbolik melalui interpretasi tipografi LaTeX (dengan prasyarat Anda telah menginstal distribusi LaTeX).
+
+\begin{emtcode}
+$(3+x)/(x^2+1)
+\end{emtcode}
+
+\emtmath{\frac{x+3}{x^2+1}}
+
+Rantai ekspresi kompleks EMT memungkinkan pendefinisian memori Maxima secara simultan melalui bungkus string kutip \texttt{\textquotedbl{}\&\textquotedbl{}...\textquotedbl{}\textquotedbl{}} (meskipun untuk prosedur panjang hal ini kurang disarankan).
+
+\begin{emtcode}
+&"v := 5; v^2"
+\end{emtcode}
+
+\begin{emtout}
+                                  25
+\end{emtout}
+
+Hasil manipulasi polinomial Maxima bisa dipanggil menggunakan token operator \%.
+
+\begin{emtcode}
+$&expand((1+x)^4), $&factor(diff(%,x)) // diff: turunan, factor: faktor
+\end{emtcode}
+
+\emtmath{4\,\left(x+1\right)^3}
+
+\emtimage{TugasAplikom2Zidane25030630038-017.png}
+
+Operator pendefinisian “\texttt{\&=\allowbreak{}}” digunakan khusus untuk merekam fungsi ke dalam memori matriks simbolik Maxima.
+
+\begin{emtcode}
+fx &= (x+1)/(x^4+1); $&fx
+\end{emtcode}
+
+\emtmath{\frac{x+1}{x^4+1}}
+
+\begin{emtcode}
+$&factor(diff(fx,x))
+\end{emtcode}
+
+\emtmath{\frac{-3\,x^4-4\,x^3+1}{\left(x^4+1\right)^2}}
+
+Untuk programmer berpengalaman, akses kode native (asli) sintaks Maxima dapat dilakukan dengan menulis dua (::) atau tiga usap titik dua (:::). Format mode native langsung dieksekusi Maxima tanpa transisi EMT.
+
+\begin{emtcode}
+&factor(20!)
+\end{emtcode}
+
+\begin{emtout}
+                         2432902008176640000
+\end{emtout}
+
+\begin{emtcode}
+::: factor(10!)
+\end{emtcode}
+
+\begin{emtout}
+                               8  4  2
+                              2  3  5  7
+\end{emtout}
+
+\begin{emtcode}
+:: factor(20!)
+\end{emtcode}
+
+\begin{emtout}
+                        18  8  4  2
+                       2   3  5  7  11 13 17 19
+\end{emtout}
+
+\begin{emtcode}
+::: av:g$ av^2;
+\end{emtcode}
+
+\begin{emtout}
+                                   2
+                                  g
+\end{emtout}
+
+\begin{emtcode}
+fx &= x^3*exp(x), $fx
+\end{emtcode}
+
+\begin{emtout}
+                                 3  x
+                                x  E
+\end{emtout}
+
+\emtmath{x^3\,e^{x}}
+
+Evaluasi di sisi Maxima yang dipengaruhi parameter simbolik EMT ditangani secara halus.
+
+\begin{emtcode}
+&(fx with x=5), $%, &float(%)
+\end{emtcode}
+
+\begin{emtout}
+                                     5
+                                125 E
+\end{emtout}
+
+\emtmath{125\,e^5}
+
+\begin{emtout}
+                          18551.64488782208
+\end{emtout}
+
+\begin{emtcode}
+fx(5)
+\end{emtcode}
+
+\begin{emtout}
+18551.6448878
+\end{emtout}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Fungsi eksklusif perata kalkulasi (float) pada argumen Maxima mereduksi hasil besar berjenis rasional atau transendental ke ukuran yang bisa ditampilkan EMT secara kasat mata.
+
+\begin{emtcode}
+&(fx with x=10)-(fx with x=5), &float(%)
+\end{emtcode}
+
+\begin{emtout}
+                                10        5
+                          1000 E   - 125 E
+
+                         2.20079141499189e+7
+\end{emtout}
+
+\begin{emtcode}
+$factor(diff(fx,x,2))
+\end{emtcode}
+
+\emtmath{x\,\left(x^2+6\,x+6\right)\,e^{x}}
+
+Jika Anda menginginkan ekstraksi string LaTeX untuk dokumentasi, panggil perintah \texttt{tex(\allowbreak{}fx)\allowbreak{}}.
+
+\begin{emtcode}
+tex(fx)
+\end{emtcode}
+
+\begin{emtout}
+x^3\,e^{x}
+\end{emtout}
+
+Variasi simbolik dan numerik saling bersinggungan secara transparan di EMT.
+
+\begin{emtcode}
+fx(0.5)
+\end{emtcode}
+
+\begin{emtout}
+0.206090158838
+\end{emtout}
+
+\begin{emtcode}
+$&fx with x=1/2
+\end{emtcode}
+
+\emtmath{\frac{\sqrt{e}}{8}}
+
+\begin{emtcode}
+$&fx with x=1+t
+\end{emtcode}
+
+\emtmath{\left(t+1\right)^3\,e^{t+1}}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Perintah krusial, \texttt{solve(\allowbreak{})\allowbreak{}}, ditujukan untuk memecahkan persamaan berdasarkan target nol, serta mengeluarkan kumpulan vektor dari keseluruhan akarnya.
+
+\begin{emtcode}
+$&solve(x^2+x=4,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-\sqrt{17}-1}{2} , x=\frac{\sqrt{17}-1}{2} \right]}
+
+Eksekusi solver secara numerik wajib memberikan titik estimasi awal (initial guess values), serta dapat dideklarasikan dengan parameter target konstan \texttt{y=\allowbreak{}}....
+
+\begin{emtcode}
+solve("x^2+x",1,y=4)
+\end{emtcode}
+
+\begin{emtout}
+1.56155281281
+\end{emtout}
+
+Pemanggilan array jawaban solve bisa diekstrak per posisinya agar menunjang proses algoritma beruntun.
+
+\begin{emtcode}
+sol &= solve(x^2+2*x=4,x); $&sol, sol(), $&float(sol)
+\end{emtcode}
+
+\emtmath{\left[ x=-\sqrt{5}-1 , x=\sqrt{5}-1 \right]}
+
+\begin{emtout}
+[-3.23607,  1.23607]
+\end{emtout}
+
+\emtmath{\left[ x=-3.23606797749979 , x=1.23606797749979 \right]}
+
+\begin{emtcode}
+$&solve(x^2+x=1,x), x2 &= x with %[2]; $&x2
+\end{emtcode}
+
+\emtmath{\frac{\sqrt{5}-1}{2}}
+
+\emtimage{TugasAplikom2Zidane25030630038-029.png}
+
+Sistem Persamaan Linear (SPL) bisa diselesaikan dengan melemparkan kombinasi vektor persamaan.
+
+\begin{emtcode}
+sol &= solve([x+y=3,x^2+y^2=5],[x,y]); $&sol, $&x*y with sol[1]
+\end{emtcode}
+
+\emtmath{2}
+
+\emtimage{TugasAplikom2Zidane25030630038-031.png}
+
+Penanda tambahan (flag modifier) disisipkan dengan token ganjil “\textbar{}” sebagai pengganti perintah pembungkus “\texttt{ev(\allowbreak{})\allowbreak{}}”. Ini memungkinkan penerapan perintah sekunder Maxima seperti “ratsimp” di tahap evaluasi terakhir.
+
+\begin{emtcode}
+$& diff((x^3-1)/(x+1),x) //turunan bentuk pecahan
+\end{emtcode}
+
+\emtmath{\frac{3\,x^2}{x+1}-\frac{x^3-1}{\left(x+1\right)^2}}
+
+\begin{emtcode}
+$& diff((x^3-1)/(x+1),x) | ratsimp //menyederhanakan pecahan
+\end{emtcode}
+
+\emtmath{\frac{2\,x^3+3\,x^2+1}{x^2+2\,x+1}}
+
+\begin{emtcode}
+$&factor(%)
+\end{emtcode}
+
+\emtmath{\frac{2\,x^3+3\,x^2+1}{\left(x+1\right)^2}}
+
+\phantomsection\addcontentsline{toc}{section}{Mendefinisikan Fungsi}
+\section*{Mendefinisikan Fungsi}
+
+Pembuatan program kustom di EMT diwujudkan melalui pendeklarasian perintah awalan “function”. Anda bisa menetapkan identitas kalkulasi \texttt{f(\allowbreak{}x)\allowbreak{}} secara konstan dengan deklarasi titik dua dan sama dengan “:=” untuk komputasi numerik biasa.
+
+\begin{emtcode}
+function f(x) := x*sqrt(x^2+1)
+f(2)
+\end{emtcode}
+
+\begin{emtout}
+4.472135955
+\end{emtout}
+
+Berkat sifat matriks EMT, input skala larik berurutan langsung tervektorisasi dengan fungsi tersebut.
+
+\begin{emtcode}
+f(0:0.1:1)
+\end{emtcode}
+
+\begin{emtout}
+[0,  0.100499,  0.203961,  0.313209,  0.430813,  0.559017,  0.699714,
+0.854459,  1.0245,  1.21083,  1.41421]
+\end{emtout}
+
+\begin{emtcode}
+solve("f",1,y=1)
+\end{emtcode}
+
+\begin{emtout}
+0.786151377757
+\end{emtout}
+
+Hati-hatilah dalam memberi nama fungsi agar tidak berbenturan dengan perintah sistem internal. Jika terpaksa menimpa (overwrite), gunakan tag awalan “overwrite” dan perhatikan dampaknya secara teliti.
+
+\begin{emtcode}
+function overwrite sin (x) := _sin(x°) // mendefinisikan ulang sinus dalam derajat
+sin(45)
+\end{emtcode}
+
+\begin{emtout}
+0.707106781187
+\end{emtout}
+
+\begin{emtcode}
+forget sin; sin(pi/4)
+\end{emtcode}
+
+\begin{emtout}
+0.707106781187
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Parameter Default}
+\section*{Parameter Default}
+
+Fungsi numerik yang didesain dapat membawa parameter inisial yang terisi otomatis.
+
+\begin{emtcode}
+function f(x,a=1) := a*x^2
+f(4)
+\end{emtcode}
+
+\begin{emtout}
+16
+\end{emtout}
+
+\begin{emtcode}
+f(4,5)
+\end{emtcode}
+
+\begin{emtout}
+80
+\end{emtout}
+
+\begin{emtcode}
+f(4,a=1)
+\end{emtcode}
+
+\begin{emtout}
+16
+\end{emtout}
+
+\begin{emtcode}
+function f(x) := a*x^2
+a=6; f(2)
+\end{emtcode}
+
+\begin{emtout}
+24
+\end{emtout}
+
+\begin{emtcode}
+f(2,a:=5)
+\end{emtcode}
+
+\begin{emtout}
+20
+\end{emtout}
+
+Berbeda dengan “:=”, tanda deklarasi “\texttt{\&=\allowbreak{}}” meneruskan fungsi yang Anda tulis murni ke sisi analitik Maxima. Hasilnya adalah formula yang dapat beroperasi melintasi dua koridor program.
+
+\begin{emtcode}
+function g(x) &= x^3-x*exp(-x); $&g(x)
+\end{emtcode}
+
+\emtmath{x^3-x\,e^ {- x }}
+
+\begin{emtcode}
+$&diff(g(x),x), $&% with x=4/3
+\end{emtcode}
+
+\emtmath{\frac{e^ {- \frac{4}{3} }}{3}+\frac{16}{3}}
+
+\emtimage{TugasAplikom2Zidane25030630038-037.png}
+
+\begin{emtcode}
+g(5+g(1))
+\end{emtcode}
+
+\begin{emtout}
+178.635099908
+\end{emtout}
+
+\begin{emtcode}
+function G(x) &= factor(integrate(g(x),x)); $&G(c) // integrate: mengintegralkan
+\end{emtcode}
+
+\emtmath{\frac{e^ {- c }\,\left(c^4\,e^{c}+4\,c+4\right)}{4}}
+
+\begin{emtcode}
+
+solve(&g(x),0.5)
+\end{emtcode}
+
+\begin{emtout}
+0.703467422498
+\end{emtout}
+
+\begin{emtcode}
+solve(&g,0.5)
+\end{emtcode}
+
+\begin{emtout}
+0.703467422498
+\end{emtout}
+
+\begin{emtcode}
+function P(x,n) &= (2*x-1)^n; $&P(x,n)
+\end{emtcode}
+
+\emtmath{\left(2\,x-1\right)^{n}}
+
+\begin{emtcode}
+function Q(x,n) &= (x+2)^n; $&Q(x,n)
+\end{emtcode}
+
+\emtmath{\left(x+2\right)^{n}}
+
+\begin{emtcode}
+$&P(x,4), $&expand(%)
+\end{emtcode}
+
+\emtmath{16\,x^4-32\,x^3+24\,x^2-8\,x+1}
+
+\emtimage{TugasAplikom2Zidane25030630038-042.png}
+
+\begin{emtcode}
+P(3,4)
+\end{emtcode}
+
+\begin{emtout}
+625
+\end{emtout}
+
+\begin{emtcode}
+$&P(x,4)+ Q(x,3), $&expand(%)
+\end{emtcode}
+
+\emtmath{16\,x^4-31\,x^3+30\,x^2+4\,x+9}
+
+\emtimage{TugasAplikom2Zidane25030630038-044.png}
+
+\begin{emtcode}
+$&P(x,4)-Q(x,3), $&expand(%), $&factor(%)
+\end{emtcode}
+
+\emtmath{16\,x^4-33\,x^3+18\,x^2-20\,x-7}
+
+\emtimage{TugasAplikom2Zidane25030630038-046.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-047.png}
+
+\begin{emtcode}
+$&P(x,4)*Q(x,3), $&expand(%), $&factor(%)
+\end{emtcode}
+
+\emtmath{\left(x+2\right)^3\,\left(2\,x-1\right)^4}
+
+\emtimage{TugasAplikom2Zidane25030630038-049.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-050.png}
+
+\begin{emtcode}
+$&P(x,4)/Q(x,1), $&expand(%), $&factor(%)
+\end{emtcode}
+
+\emtmath{\frac{\left(2\,x-1\right)^4}{x+2}}
+
+\emtimage{TugasAplikom2Zidane25030630038-052.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-053.png}
+
+\begin{emtcode}
+function f(x) &= x^3-x; $&f(x)
+\end{emtcode}
+
+\emtmath{x^3-x}
+
+\begin{emtcode}
+$&integrate(f(x),x)
+\end{emtcode}
+
+\emtmath{\frac{x^4}{4}-\frac{x^2}{2}}
+
+Evaluasi parameter kalkulus seperti pengintegral tentu secara natural mensyaratkan pemanfaatan “=:” berhubung limit dan interval skalar bersifat numerik.
+
+Peningkatan skalar fungsi diizinkan melalui tambahan awalan “map” saat menginisialisasi perulangan pada keseluruhan matriks elemen. Fungsi akan dipaksa mengeksekusi satu elemen demi satu.
+
+\begin{emtcode}
+function map f(x) := integrate("x^x",1,x)
+f(0:0.5:2)
+\end{emtcode}
+
+\begin{emtout}
+[-0.783431,  -0.410816,  0,  0.676863,  2.05045]
+\end{emtout}
+
+\begin{emtcode}
+function mylog (x,base=10) := ln(x)/ln(base);
+mylog(100), mylog(2^6.7,2)
+\end{emtcode}
+
+\begin{emtout}
+2
+6.7
+\end{emtout}
+
+\begin{emtcode}
+mylog(E^2,base=E)
+\end{emtcode}
+
+\begin{emtout}
+2
+\end{emtout}
+
+\begin{emtcode}
+function f([a,b]) &= a^2+b^2-a*b+b; $&f(a,b), $&f(x,y)
+\end{emtcode}
+
+\emtmath{y^2-x\,y+y+x^2}
+
+\emtimage{TugasAplikom2Zidane25030630038-057.png}
+
+\begin{emtcode}
+v=[3,4]; f(v)
+\end{emtcode}
+
+\begin{emtout}
+17
+\end{emtout}
+
+Adapun bentuk deklarasi ketat “\texttt{\&\&=\allowbreak{}}” akan mengunci fungsi sebatas koridor komputasi analitik murni.
+
+\begin{emtcode}
+function lapl(expr,x,y) &&= diff(expr,x,2)+diff(expr,y,2)//turunan parsial kedua
+\end{emtcode}
+
+\begin{emtout}
+                 diff(expr, y, 2) + diff(expr, x, 2)
+\end{emtout}
+
+\begin{emtcode}
+$&realpart((x+I*y)^4), $&lapl(%,x,y)
+\end{emtcode}
+
+\emtmath{0}
+
+\emtimage{TugasAplikom2Zidane25030630038-059.png}
+
+\begin{emtcode}
+function f(x,y) &= factor(lapl((x+y^2)^5,x,y)); $&f(x,y)
+\end{emtcode}
+
+Ringkasan definisi fungsi:
+
+\begin{itemize}
+\item \texttt{\&=\allowbreak{}} untuk fungsi numerik hibrida (simbolik/numerik).
+\item := untuk fungsi kalkulasi numerik murni.
+\item \texttt{\&\&=\allowbreak{}} untuk perlindungan kalkulasi simbolik ketat di Maxima.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{section}{Menyelesaikan Persamaan dan Ekspresi}
+\section*{Menyelesaikan Persamaan dan Ekspresi}
+
+Untuk pencarian akar numerik (aproksimasi titik balik potong nol \texttt{x=\allowbreak{}0}), metode Secant dijalankan otomatis saat Anda memanggil fungsi standar \texttt{solve(\allowbreak{}persamaan,\allowbreak{} dugaan\_\allowbreak{}awal)\allowbreak{}}.
+
+\begin{emtcode}
+solve("x^2-2",1)
+\end{emtcode}
+
+\begin{emtout}
+1.41421356237
+\end{emtout}
+
+\begin{emtcode}
+$&solve(x^2=2,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-\sqrt{2} , x=\sqrt{2} \right]}
+
+\begin{emtcode}
+$&solve(x^2-2,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-\sqrt{2} , x=\sqrt{2} \right]}
+
+\begin{emtcode}
+$&solve(a*x^2+b*x+c=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-\sqrt{b^2-4\,a\,c}-b}{2\,a} , x=\frac{\sqrt{b^2-4\,  a\,c}-b}{2\,a} \right]}
+
+\begin{emtcode}
+$&solve([a*x+b*y=c,d*x+e*y=f],[x,y])
+\end{emtcode}
+
+\emtmath{\left[ \left[ x=-\frac{c\,e}{b\,\left(d-4\right)-a\,e} , y=\frac{c  \,\left(d-4\right)}{b\,\left(d-4\right)-a\,e} \right]  \right]}
+
+\begin{emtcode}
+
+px &= 4*x^8+x^7-x^4-x; $&px
+\end{emtcode}
+
+\emtmath{4\,x^8+x^7-x^4-x}
+
+\begin{emtcode}
+solve(px,1,y=2), px(%)
+\end{emtcode}
+
+\begin{emtout}
+0.966715594851
+2
+\end{emtout}
+
+\begin{emtcode}
+sol &= solve(x^2-x-1,x); $&sol
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{1-\sqrt{5}}{2} , x=\frac{\sqrt{5}+1}{2} \right]}
+
+\begin{emtcode}
+longest sol()
+\end{emtcode}
+
+\begin{emtout}
+    -0.6180339887498949       1.618033988749895 
+\end{emtout}
+
+\begin{emtcode}
+$&x^2 with sol[1], $&expand(x^2-x-1 with sol[2])
+\end{emtcode}
+
+\emtmath{0}
+
+\emtimage{TugasAplikom2Zidane25030630038-067.png}
+
+\begin{emtcode}
+$&solve([x+y=2,x^3+2*y+x=4],[x,y])
+\end{emtcode}
+
+\emtmath{\left[ \left[ x=-1 , y=3 \right]  , \left[ x=1 , y=1 \right]  ,   \left[ x=0 , y=2 \right]  \right]}
+
+\begin{emtcode}
+function f(x,a) := x^a-a^x;
+\end{emtcode}
+
+Alternatif mempassing parameter skalar (di luar variabel utama) dalam baris ekspresi persamaan bisa melalui pembungkus tag ganda list \{\{ \}\} atau dengan tanda hubung penugasan titik koma.
+
+\begin{emtcode}
+solve({{"f",3}},2,y=0.1)
+\end{emtcode}
+
+\begin{emtout}
+2.54116291558
+\end{emtout}
+
+\begin{emtcode}
+solve({{"x^a-a^x",a=3}},2,y=0.1)
+\end{emtcode}
+
+\begin{emtout}
+2.54116291558
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Menyelesaikan Pertidaksamaan}
+\section*{Menyelesaikan Pertidaksamaan}
+
+EMT mengandalkan pustaka Maxima, “\texttt{fourier\_\allowbreak{}elim}”, untuk memetakan domain pertidaksamaan dengan kepastian logis tingkat tinggi. Modul ini wajib diinisialisasi melalui sintaks \texttt{load(\allowbreak{})\allowbreak{}} agar terbuka untuk memproses serangkaian matriks logika.
+
+\begin{emtcode}
+&load(fourier_elim)
+\end{emtcode}
+
+\begin{emtout}
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/f\
+ourier_elim/fourier_elim.lisp
+\end{emtout}
+
+\begin{emtcode}
+$&fourier_elim([x^2 - 1>0],[x]) // x^2-1 > 0
+\end{emtcode}
+
+\emtmath{\left[ 1<x \right] \lor \left[ x<-1 \right]}
+
+\begin{emtcode}
+$&fourier_elim([x^2 - 1<0],[x]) // x^2-1 < 0
+\end{emtcode}
+
+\emtmath{\left[ -1<x , x<1 \right]}
+
+\begin{emtcode}
+$&fourier_elim([x^2 - 1 # 0],[x]) // x^-1 <> 0
+\end{emtcode}
+
+\emtmath{\left[ -1<x , x<1 \right] \lor \left[ 1<x \right] \lor \left[ x<-1   \right]}
+
+\begin{emtcode}
+$&fourier_elim([x # 6],[x])
+\end{emtcode}
+
+\emtmath{\left[ x<6 \right] \lor \left[ 6<x \right]}
+
+\begin{emtcode}
+$&fourier_elim([x < 1, x > 1],[x]) // tidak memiliki penyelesaian
+\end{emtcode}
+
+\emtmath{{\it emptyset}}
+
+\begin{emtcode}
+$&fourier_elim([minf < x, x < inf],[x]) // solusinya R
+\end{emtcode}
+
+\emtmath{{\it universalset}}
+
+\begin{emtcode}
+$&fourier_elim([x^3 - 1 > 0],[x])
+\end{emtcode}
+
+\emtmath{\left[ 1<x , x^2+x+1>0 \right] \lor \left[ x<1 , -x^2-x-1>0   \right]}
+
+\begin{emtcode}
+$&fourier_elim([cos(x) < 1/2],[x]) // ??? gagal
+\end{emtcode}
+
+\emtmath{\left[ 1-2\,\cos x>0 \right]}
+
+\begin{emtcode}
+
+$&fourier_elim([y-x < 5, x - y < 7, 10 < y],[x,y]) // sistem pertidaksamaan
+\end{emtcode}
+
+\emtmath{\left[ y-5<x , x<y+7 , 10<y \right]}
+
+\begin{emtcode}
+$&fourier_elim([y-x < 5, x - y < 7, 10 < y],[y,x])
+\end{emtcode}
+
+\emtmath{\left[ {\it max}\left(10 , x-7\right)<y , y<x+5 , 5<x \right]}
+
+\begin{emtcode}
+$&fourier_elim((x + y < 5) and (x - y >8),[x,y])
+\end{emtcode}
+
+\emtmath{\left[ y+8<x , x<5-y , y<-\frac{3}{2} \right]}
+
+\begin{emtcode}
+$&fourier_elim(((x + y < 5) and x < 1) or  (x - y >8),[x,y])
+\end{emtcode}
+
+\emtmath{\left[ y+8<x \right] \lor \left[ x<{\it min}\left(1 , 5-y\right)   \right]}
+
+\begin{emtcode}
+&fourier_elim([max(x,y) > 6, x # 8, abs(y-1) > 12],[x,y])
+\end{emtcode}
+
+\begin{emtout}
+        [6 < x, x < 8, y < - 11] or [8 < x, y < - 11]
+ or [x < 8, 13 < y] or [x = y, 13 < y] or [8 < x, x < y, 13 < y]
+ or [y < x, 13 < y]
+\end{emtout}
+
+\begin{emtcode}
+$&fourier_elim([(x+6)/(x-9) <= 6],[x])
+\end{emtcode}
+
+\emtmath{\left[ x=12 \right] \lor \left[ 12<x \right] \lor \left[ x<9   \right]}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{section}{Bahasa Matriks di EMT}
+\section*{Bahasa Matriks di EMT}
+
+Pemisahan indeks matriks sangat penting: tanda koma memisahkan penambahan kolom matriks, sementara titik koma mencetak iterasi bergeser ke baris bawah matriks.
+
+\begin{emtcode}
+A=[1,2;3,4]
+\end{emtcode}
+
+\begin{emtout}
+            1             2 
+            3             4 
+\end{emtout}
+
+\begin{emtcode}
+
+b=[3;4]
+\end{emtcode}
+
+\begin{emtout}
+            3 
+            4 
+\end{emtout}
+
+\begin{emtcode}
+b' // transpose b
+\end{emtcode}
+
+\begin{emtout}
+[3,  4]
+\end{emtout}
+
+\begin{emtcode}
+inv(A) //invers A
+\end{emtcode}
+
+\begin{emtout}
+           -2             1 
+          1.5          -0.5 
+\end{emtout}
+
+Operator perkalian mutlak dari kaidah determinan dot-cross matriks secara eksplisit diwakili karakter titik “.”
+
+\begin{emtcode}
+A.b //perkalian matriks
+\end{emtcode}
+
+\begin{emtout}
+           11 
+           25 
+\end{emtout}
+
+\begin{emtcode}
+A.inv(A)
+\end{emtcode}
+
+\begin{emtout}
+            1             0 
+            0             1 
+\end{emtout}
+
+Penting: Perkalian skalar elemen-per-elemen secara linier selalu digandeng token bintang “*”.
+
+\begin{emtcode}
+A.A
+\end{emtcode}
+
+\begin{emtout}
+            7            10 
+           15            22 
+\end{emtout}
+
+\begin{emtcode}
+A^2 //perpangkatan elemen2 A
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            9            16 
+\end{emtout}
+
+\begin{emtcode}
+A.A.A
+\end{emtcode}
+
+\begin{emtout}
+           37            54 
+           81           118 
+\end{emtout}
+
+\begin{emtcode}
+power(A,3) //perpangkatan matriks
+\end{emtcode}
+
+\begin{emtout}
+           37            54 
+           81           118 
+\end{emtout}
+
+\begin{emtcode}
+A/A //pembagian elemen-elemen matriks yang seletak
+\end{emtcode}
+
+\begin{emtout}
+            1             1 
+            1             1 
+\end{emtout}
+
+\begin{emtcode}
+A/b //pembagian elemen2 A oleh elemen2 b kolom demi kolom (karena b vektor kolom)
+\end{emtcode}
+
+\begin{emtout}
+     0.333333      0.666667 
+         0.75             1 
+\end{emtout}
+
+\begin{emtcode}
+A\b // hasilkali invers A dan b, A^(-1)b 
+\end{emtcode}
+
+\begin{emtout}
+           -2 
+          2.5 
+\end{emtout}
+
+\begin{emtcode}
+inv(A).b
+\end{emtcode}
+
+\begin{emtout}
+           -2 
+          2.5 
+\end{emtout}
+
+\begin{emtcode}
+A\A   //A^(-1)A
+\end{emtcode}
+
+\begin{emtout}
+            1             0 
+            0             1 
+\end{emtout}
+
+\begin{emtcode}
+inv(A).A
+\end{emtcode}
+
+\begin{emtout}
+            1             0 
+            0             1 
+\end{emtout}
+
+\begin{emtcode}
+A*A //perkalian elemen-elemen matriks seletak
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            9            16 
+\end{emtout}
+
+Perkalian ini (*) bukanlah dot cross, array merata hanya dikalikan ke pasangannya sendiri.
+
+\begin{emtcode}
+b^2 // perpangkatan elemen-elemen matriks/vektor
+\end{emtcode}
+
+\begin{emtout}
+            9 
+           16 
+\end{emtout}
+
+Array berukuran lebih pendek secara otomatis menyesuaikan skalabilitas sebaran matriks induknya agar tercapai hitungan yang simetris dan proporsional.
+
+\begin{emtcode}
+2*A
+\end{emtcode}
+
+\begin{emtout}
+            2             4 
+            6             8 
+\end{emtout}
+
+\begin{emtcode}
+[1,2]*A
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            3             8 
+\end{emtout}
+
+\begin{emtcode}
+A*[2,3]
+\end{emtcode}
+
+\begin{emtout}
+            2             6 
+            6            12 
+\end{emtout}
+
+\begin{emtcode}
+dup([1,2],2) // dup: menduplikasi/menggandakan vektor [1,2] sebanyak 2 kali (baris)
+\end{emtcode}
+
+\begin{emtout}
+            1             2 
+            1             2 
+\end{emtout}
+
+\begin{emtcode}
+A*dup([1,2],2) 
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            3             8 
+\end{emtout}
+
+Pembentukan pola grid hitungan array kombinasi ini sering dijumpai dalam membangun kontur dasar kalkulus multi varian 3 dimensi.
+
+\begin{emtcode}
+(1:5)*(1:5)' // hasilkali elemen-elemen vektor baris dan vektor kolom
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3             4             5 
+            2             4             6             8            10 
+            3             6             9            12            15 
+            4             8            12            16            20 
+            5            10            15            20            25 
+\end{emtout}
+
+\begin{emtcode}
+(1:5).(1:5)' // hasilkali vektor baris dan vektor kolom
+\end{emtcode}
+
+\begin{emtout}
+55
+\end{emtout}
+
+\begin{emtcode}
+sum((1:5)*(1:5)) // sama hasilnya
+\end{emtcode}
+
+\begin{emtout}
+55
+\end{emtout}
+
+Pengecekan logika logika boolean untuk serangkaian vektor diizinkan berkat skalabilitas komparator array \texttt{sum(\allowbreak{})\allowbreak{}} atau \texttt{mnonzeros(\allowbreak{})\allowbreak{}}.
+
+\begin{emtcode}
+(1:10)<6 // menguji elemen-elemen yang kurang dari 6
+\end{emtcode}
+
+\begin{emtout}
+[1,  1,  1,  1,  1,  0,  0,  0,  0,  0]
+\end{emtout}
+
+\begin{emtcode}
+sum((1:10)<6) // banyak elemen yang kurang dari 6
+\end{emtcode}
+
+\begin{emtout}
+5
+\end{emtout}
+
+\begin{emtcode}
+t=(1:10)^2; t==25 //menguji elemen2 t yang sama dengan 25 (hanya ada 1)
+\end{emtcode}
+
+\begin{emtout}
+[0,  0,  0,  0,  1,  0,  0,  0,  0,  0]
+\end{emtout}
+
+\begin{emtcode}
+nonzeros(t>50) //indeks elemen2 t yang lebih besar daripada 50
+\end{emtcode}
+
+\begin{emtout}
+[8,  9,  10]
+\end{emtout}
+
+\begin{emtcode}
+t[nonzeros(t>50)] //elemen2 t yang lebih besar daripada 50
+\end{emtcode}
+
+\begin{emtout}
+[64,  81,  100]
+\end{emtout}
+
+Contoh matematis: Mencari bilangan berpangkat di range tertentu dengan operasi sisa bagi.
+
+\begin{emtcode}
+t=1:1000; nonzeros(mod(t^2,11)==5 && mod(t^2,13)==3)
+\end{emtcode}
+
+\begin{emtout}
+[4,  48,  95,  139,  147,  191,  238,  282,  290,  334,  381,  425,
+433,  477,  524,  568,  576,  620,  667,  711,  719,  763,  810,  854,
+862,  906,  953,  997]
+\end{emtout}
+
+Operasi filter juga dapat diterapkan di matriks yang kompleks.
+
+\begin{emtcode}
+t=1:1000; length(nonzeros(isprime(t^2+1)))
+\end{emtcode}
+
+\begin{emtout}
+112
+\end{emtout}
+
+\begin{emtcode}
+seed(2); A=random(3,4)
+\end{emtcode}
+
+\begin{emtout}
+     0.765761      0.401188      0.406347      0.267829 
+      0.13673      0.390567      0.495975      0.952814 
+     0.548138      0.006085      0.444255      0.539246 
+\end{emtout}
+
+\begin{emtcode}
+k=mnonzeros(A<0.4) //indeks elemen2 A yang kurang dari 0,4
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            2             1 
+            2             2 
+            3             2 
+\end{emtout}
+
+\begin{emtcode}
+mset(A,k,0) //mengganti elemen2 suatu matriks pada indeks tertentu
+\end{emtcode}
+
+\begin{emtout}
+     0.765761      0.401188      0.406347             0 
+            0             0      0.495975      0.952814 
+     0.548138             0      0.444255      0.539246 
+\end{emtout}
+
+\begin{emtcode}
+mset(A,k,-random(size(A)))
+\end{emtcode}
+
+\begin{emtout}
+     0.765761      0.401188      0.406347     -0.126917 
+    -0.122404     -0.691673      0.495975      0.952814 
+     0.548138     -0.483902      0.444255      0.539246 
+\end{emtout}
+
+\begin{emtcode}
+mget(A,k)
+\end{emtcode}
+
+\begin{emtout}
+[0.267829,  0.13673,  0.390567,  0.006085]
+\end{emtout}
+
+\begin{emtcode}
+ex=extrema(A)
+\end{emtcode}
+
+\begin{emtout}
+     0.267829             4      0.765761             1 
+      0.13673             1      0.952814             4 
+     0.006085             2      0.548138             1 
+\end{emtout}
+
+\begin{emtcode}
+ex[,3]'
+\end{emtcode}
+
+\begin{emtout}
+[0.765761,  0.952814,  0.548138]
+\end{emtout}
+
+\begin{emtcode}
+max(A)'
+\end{emtcode}
+
+\begin{emtout}
+[0.765761,  0.952814,  0.548138]
+\end{emtout}
+
+\begin{emtcode}
+j=(1:rows(A))'|ex[,4], mget(-A,j)
+\end{emtcode}
+
+\begin{emtout}
+            1             1 
+            2             4 
+            3             1 
+[-0.765761,  -0.952814,  -0.548138]
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Fungsi Membangun Matriks Tingkat Lanjut}
+\section*{Fungsi Membangun Matriks Tingkat Lanjut}
+
+Matriks parsial dapat ditumpuk berdampingan, dan sistem akan menginjeksi pengisi nilai nol otomatis bila panjang susunannya asimetris.
+
+\begin{emtcode}
+v=1:3; v_v
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            1             2             3 
+\end{emtout}
+
+\begin{emtcode}
+A=random(3,4); A|v'
+\end{emtcode}
+
+\begin{emtout}
+     0.032444     0.0534171      0.595713      0.564454             1 
+      0.83916      0.175552      0.396988       0.83514             2 
+    0.0257573      0.658585      0.629832      0.770895             3 
+\end{emtout}
+
+\begin{emtcode}
+A|1
+\end{emtcode}
+
+\begin{emtout}
+     0.032444     0.0534171      0.595713      0.564454             1 
+      0.83916      0.175552      0.396988       0.83514             1 
+    0.0257573      0.658585      0.629832      0.770895             1 
+\end{emtout}
+
+\begin{emtcode}
+[v;v]
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            1             2             3 
+\end{emtout}
+
+\begin{emtcode}
+[v',v']
+\end{emtcode}
+
+\begin{emtout}
+            1             1 
+            2             2 
+            3             3 
+\end{emtout}
+
+\begin{emtcode}
+"[x,x^2]"(v')
+\end{emtcode}
+
+\begin{emtout}
+            1             1 
+            2             4 
+            3             9 
+\end{emtout}
+
+\begin{emtcode}
+C=zeros(2,4); rows(C), cols(C), size(C), length(C)
+\end{emtcode}
+
+\begin{emtout}
+2
+4
+[2,  4]
+4
+\end{emtout}
+
+\begin{emtcode}
+length(2:10)
+\end{emtcode}
+
+\begin{emtout}
+9
+\end{emtout}
+
+\begin{emtcode}
+ones(2,2)
+\end{emtcode}
+
+\begin{emtout}
+            1             1 
+            1             1 
+\end{emtout}
+
+\begin{emtcode}
+ones(5)*6
+\end{emtcode}
+
+\begin{emtout}
+[6,  6,  6,  6,  6]
+\end{emtout}
+
+\begin{emtcode}
+random(2,2)
+\end{emtcode}
+
+\begin{emtout}
+      0.66566      0.831835 
+        0.977      0.544258 
+\end{emtout}
+
+\begin{emtcode}
+redim(1:9,3,3) // menyusun elemen2 1, 2, 3, ..., 9 ke bentuk matriks 3x3
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            4             5             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+function rep(v,n) := redim(dup(v,n),1,n*cols(v))
+rep(1:3,5)
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  1,  2,  3,  1,  2,  3,  1,  2,  3,  1,  2,  3]
+\end{emtout}
+
+\begin{emtcode}
+multdup(1:3,5), multdup(1:3,[2,3,2])
+\end{emtcode}
+
+\begin{emtout}
+[1,  1,  1,  1,  1,  2,  2,  2,  2,  2,  3,  3,  3,  3,  3]
+[1,  1,  2,  2,  2,  3,  3]
+\end{emtout}
+
+\begin{emtcode}
+flipx(1:5) //membalik elemen2 vektor baris
+\end{emtcode}
+
+\begin{emtout}
+[5,  4,  3,  2,  1]
+\end{emtout}
+
+\begin{emtcode}
+rotleft(1:5) // memutar elemen2 vektor baris
+\end{emtcode}
+
+\begin{emtout}
+[2,  3,  4,  5,  1]
+\end{emtout}
+
+\begin{emtcode}
+drop(10:20,3)
+\end{emtcode}
+
+\begin{emtout}
+[10,  11,  13,  14,  15,  16,  17,  18,  19,  20]
+\end{emtout}
+
+\begin{emtcode}
+v=primes(50), i=indexof(v,10:20), drop(v,i)
+\end{emtcode}
+
+\begin{emtout}
+[2,  3,  5,  7,  11,  13,  17,  19,  23,  29,  31,  37,  41,  43,  47]
+[0,  5,  0,  6,  0,  0,  0,  7,  0,  8,  0]
+[2,  3,  5,  7,  23,  29,  31,  37,  41,  43,  47]
+\end{emtout}
+
+\begin{emtcode}
+drop(1:10,shuffle([0,0,5,5,7,12,12]))
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4,  6,  8,  9,  10]
+\end{emtout}
+
+\begin{emtcode}
+A=id(5) // matriks identitas 5x5
+\end{emtcode}
+
+\begin{emtout}
+            1             0             0             0             0 
+            0             1             0             0             0 
+            0             0             1             0             0 
+            0             0             0             1             0 
+            0             0             0             0             1 
+\end{emtout}
+
+\begin{emtcode}
+setdiag(A,-1,1:4) //mengganti diagonal di bawah diagonal utama
+\end{emtcode}
+
+\begin{emtout}
+            1             0             0             0             0 
+            1             1             0             0             0 
+            0             2             1             0             0 
+            0             0             3             1             0 
+            0             0             0             4             1 
+\end{emtout}
+
+\begin{emtcode}
+function tridiag (n,a,b,c) := setdiag(setdiag(b*id(n),1,c),-1,a); ...
+tridiag(5,1,2,3)
+\end{emtcode}
+
+\begin{emtout}
+            2             3             0             0             0 
+            1             2             3             0             0 
+            0             1             2             3             0 
+            0             0             1             2             3 
+            0             0             0             1             2 
+\end{emtout}
+
+\begin{emtcode}
+A=redim(1:9,3,3)
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            4             5             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+d=getdiag(A,0)
+\end{emtcode}
+
+\begin{emtout}
+[1,  5,  9]
+\end{emtout}
+
+\begin{emtcode}
+fraction A/d'
+\end{emtcode}
+
+\begin{emtout}
+        1         2         3 
+      4/5         1       6/5 
+      7/9       8/9         1 
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Skalabilitas dan Vektorisasi}
+\section*{Skalabilitas dan Vektorisasi}
+
+Pengaplikasian fungsi tunggal pada array mendatangkan hasil iteratif tanpa kode berbelit berkat skalabilitas otomatis fungsi vektor EMT.
+
+\begin{emtcode}
+sqrt(1:3)
+\end{emtcode}
+
+\begin{emtout}
+[1,  1.41421,  1.73205]
+\end{emtout}
+
+\begin{emtcode}
+x=1:0.01:5; y=log(x)/x^2; // terlalu panjang untuk ditampikan
+t=-1:0.1:1; s=t^3-t
+\end{emtcode}
+
+\begin{emtout}
+[0,  0.171,  0.288,  0.357,  0.384,  0.375,  0.336,  0.273,  0.192,
+0.099,  0,  -0.099,  -0.192,  -0.273,  -0.336,  -0.375,  -0.384,
+-0.357,  -0.288,  -0.171,  0]
+\end{emtout}
+
+\begin{emtcode}
+shortest (1:5)*(1:5)'
+\end{emtcode}
+
+\begin{emtout}
+     1      2      3      4      5 
+     2      4      6      8     10 
+     3      6      9     12     15 
+     4      8     12     16     20 
+     5     10     15     20     25 
+\end{emtout}
+
+\begin{emtcode}
+(1:5).(1:5)'
+\end{emtcode}
+
+\begin{emtout}
+55
+\end{emtout}
+
+\begin{emtcode}
+[1,2,3,4]
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4]
+\end{emtout}
+
+\begin{emtcode}
+v:=[1,2]; v.v', %^2
+\end{emtcode}
+
+\begin{emtout}
+5
+25
+\end{emtout}
+
+\begin{emtcode}
+v=1:4; v'
+\end{emtcode}
+
+\begin{emtout}
+            1 
+            2 
+            3 
+            4 
+\end{emtout}
+
+\begin{emtcode}
+A=[1,2,3,4;5,6,7,8]; A.v'
+\end{emtcode}
+
+\begin{emtout}
+           30 
+           70 
+\end{emtout}
+
+\begin{emtcode}
+v'.v
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3             4 
+            2             4             6             8 
+            3             6             9            12 
+            4             8            12            16 
+\end{emtout}
+
+\begin{emtcode}
+v.v'
+\end{emtcode}
+
+\begin{emtout}
+30
+\end{emtout}
+
+\begin{emtcode}
+norm(v)^2
+\end{emtcode}
+
+\begin{emtout}
+30
+\end{emtout}
+
+Aturan vektorisasi merangkum beberapa hukum baku di EMT:
+
+\begin{itemize}
+\item Fungsi skalar jika dieksekusi di vektor akan meniru iterasi parsial loop. - Operator yang berada di tengah persilangan dua matriks senama merujuk fungsi per pasangan. - Bila benturan antar elemen berskala dimensi asing muncul, sistem mencoba menggandakannya sebisa mungkin, sampai proporsi setara terhimpun secara natural.
+\end{itemize}
+
+\begin{emtcode}
+[1,2,3]^2
+\end{emtcode}
+
+\begin{emtout}
+[1,  4,  9]
+\end{emtout}
+
+\begin{emtcode}
+v:=[1,2,3]; v*v'
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            2             4             6 
+            3             6             9 
+\end{emtout}
+
+\begin{emtcode}
+v.v'
+\end{emtcode}
+
+\begin{emtout}
+14
+\end{emtout}
+
+\begin{emtcode}
+v*v, sum(v*v), cumsum(v*v)
+\end{emtcode}
+
+\begin{emtout}
+[1,  4,  9]
+14
+[1,  5,  14]
+\end{emtout}
+
+\begin{emtcode}
+1:4, 1:2:10
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4]
+[1,  3,  5,  7,  9]
+\end{emtout}
+
+\begin{emtcode}
+[1,2,3]|[4,5], [1,2,3]_1
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4,  5]
+            1             2             3 
+            1             1             1 
+\end{emtout}
+
+\begin{emtcode}
+A:=[1,2,3;4,5,6;7,8,9]; A[2,3]
+\end{emtcode}
+
+\begin{emtout}
+6
+\end{emtout}
+
+\begin{emtcode}
+v:=[2,4,6,8]; v[3], A[3]
+\end{emtcode}
+
+\begin{emtout}
+6
+[7,  8,  9]
+\end{emtout}
+
+\begin{emtcode}
+v[1:2], A[:,2]
+\end{emtcode}
+
+\begin{emtout}
+[2,  4]
+            2 
+            5 
+            8 
+\end{emtout}
+
+\begin{emtcode}
+A[,2:3]
+\end{emtcode}
+
+\begin{emtout}
+            2             3 
+            5             6 
+            8             9 
+\end{emtout}
+
+\begin{emtcode}
+A{4}
+\end{emtcode}
+
+\begin{emtout}
+4
+\end{emtout}
+
+\begin{emtcode}
+redim(A,1,prod(size(A))), flatten(A)
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4,  5,  6,  7,  8,  9]
+[1,  2,  3,  4,  5,  6,  7,  8,  9]
+\end{emtout}
+
+\begin{emtcode}
+defformat; w=0°:45°:360°; w=w'; deg(w)
+\end{emtcode}
+
+\begin{emtout}
+Variable Ã not found!
+Error in:
+defformat; w=0°:45°:360°; w=w'; deg(w) ...
+               ^
+\end{emtout}
+
+\begin{emtcode}
+M = deg(w)|w|cos(w)|sin(w)
+\end{emtcode}
+
+\begin{emtout}
+Variable or function w not found.
+Error in:
+M = deg(w)|w|cos(w)|sin(w) ...
+         ^
+\end{emtout}
+
+\begin{emtcode}
+function map f(x) := integrate("x^x",1,x)
+
+f([1:5])
+\end{emtcode}
+
+\begin{emtout}
+[0,  2.05045,  13.7251,  113.336,  1241.03]
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Mengekstraksi Elemen pada Matriks}
+\section*{Mengekstraksi Elemen pada Matriks}
+
+\begin{emtcode}
+A=[1,2,3;4,5,6;7,8,9], A[2,2]
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            4             5             6 
+            7             8             9 
+5
+\end{emtout}
+
+\begin{emtcode}
+A[2]
+\end{emtcode}
+
+\begin{emtout}
+[4,  5,  6]
+\end{emtout}
+
+\begin{emtcode}
+v=1:3; v[2]
+\end{emtcode}
+
+\begin{emtout}
+2
+\end{emtout}
+
+\begin{emtcode}
+A[2,]
+\end{emtcode}
+
+\begin{emtout}
+[4,  5,  6]
+\end{emtout}
+
+\begin{emtcode}
+A[[1,2]]
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            4             5             6 
+\end{emtout}
+
+\begin{emtcode}
+A[[3,2,1]]
+\end{emtcode}
+
+\begin{emtout}
+            7             8             9 
+            4             5             6 
+            1             2             3 
+\end{emtout}
+
+\begin{emtcode}
+A[1:3,2:3]
+\end{emtcode}
+
+\begin{emtout}
+            2             3 
+            5             6 
+            8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[:,3]
+\end{emtcode}
+
+\begin{emtout}
+            3 
+            6 
+            9 
+\end{emtout}
+
+\begin{emtcode}
+A[,2:3]
+\end{emtcode}
+
+\begin{emtout}
+            2             3 
+            5             6 
+            8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[-1]
+\end{emtcode}
+
+\begin{emtout}
+[7,  8,  9]
+\end{emtout}
+
+\begin{emtcode}
+A[1,1]=4
+\end{emtcode}
+
+\begin{emtout}
+            4             2             3 
+            4             5             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[1]=[-1,-1,-1]
+\end{emtcode}
+
+\begin{emtout}
+           -1            -1            -1 
+            4             5             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[1:2,1:2]=[5,6;7,8]
+\end{emtcode}
+
+\begin{emtout}
+            5             6            -1 
+            7             8             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[1:2,1:2]=0
+\end{emtcode}
+
+\begin{emtout}
+            0             0            -1 
+            0             0             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+A[4]
+\end{emtcode}
+
+\begin{emtout}
+Row index 4 out of bounds!
+Error in:
+A[4] ...
+    ^
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Mengurutkan dan Mengacak Array (Sorting and Shuffling)}
+\section*{Mengurutkan dan Mengacak Array (Sorting and Shuffling)}
+
+\texttt{sort(\allowbreak{})\allowbreak{}} difungsikan untuk mereorganisasi baris vektor terkecil hingga ke terbesar secara menaik (ascending).
+
+\begin{emtcode}
+sort([5,6,4,8,1,9])
+\end{emtcode}
+
+\begin{emtout}
+[1,  4,  5,  6,  8,  9]
+\end{emtout}
+
+Sebaliknya, peranti acak \texttt{shuffle(\allowbreak{})\allowbreak{}} akan mengaduk isi array murni secara acak.
+
+\begin{emtcode}
+v=shuffle(1:10)
+\end{emtcode}
+
+\begin{emtout}
+[4,  5,  10,  6,  8,  9,  1,  7,  2,  3]
+\end{emtout}
+
+\begin{emtcode}
+{vs,ind}=sort(v); v[ind]
+\end{emtcode}
+
+\begin{emtout}
+[1,  2,  3,  4,  5,  6,  7,  8,  9,  10]
+\end{emtout}
+
+\begin{emtcode}
+s=["a","d","e","a","aa","e"]
+\end{emtcode}
+
+\begin{emtout}
+a
+d
+e
+a
+aa
+e
+\end{emtout}
+
+\begin{emtcode}
+{ss,ind}=sort(s); ss
+\end{emtcode}
+
+\begin{emtout}
+a
+a
+aa
+d
+e
+e
+\end{emtout}
+
+\begin{emtcode}
+ind
+\end{emtcode}
+
+\begin{emtout}
+[4,  1,  5,  2,  6,  3]
+\end{emtout}
+
+\begin{emtcode}
+intrandom(1,10,10), unique(%)
+\end{emtcode}
+
+\begin{emtout}
+[4,  4,  9,  2,  6,  5,  10,  6,  5,  1]
+[1,  2,  4,  5,  6,  9,  10]
+\end{emtout}
+
+\begin{emtcode}
+unique(s)
+\end{emtcode}
+
+\begin{emtout}
+a
+aa
+d
+e
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Pemanfaatan EMT dalam Aljabar Linear Terapan}
+\section*{Pemanfaatan EMT dalam Aljabar Linear Terapan}
+
+Pemecahan algoritma matriks terinversi \texttt{Ax=\allowbreak{}b} merupakan bagian dari sistem komputasi nativ EMT.
+
+\begin{emtcode}
+A=[1,2;3,4]; b=[5;6]; A\b
+\end{emtcode}
+
+\begin{emtout}
+           -4 
+          4.5 
+\end{emtout}
+
+\begin{emtcode}
+A=normal(200,200); b=sum(A); longest totalmax(abs(inv(A).b-1))
+\end{emtcode}
+
+\begin{emtout}
+  8.790745908981989e-13 
+\end{emtout}
+
+\begin{emtcode}
+A=[1,2,3;4,5,6;7,8,9]
+\end{emtcode}
+
+\begin{emtout}
+            1             2             3 
+            4             5             6 
+            7             8             9 
+\end{emtout}
+
+\begin{emtcode}
+det(A)
+\end{emtcode}
+
+\begin{emtout}
+0
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Matriks Simbolik}
+\section*{Matriks Simbolik}
+
+\begin{emtcode}
+A &= [a,1,1;1,a,1;1,1,a]; $A
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}a & 1 & 1 \\ 1 & a & 1 \\ 1 & 1 & a \\ \end{pmatrix}}
+
+\begin{emtcode}
+$&det(A), $&factor(%)
+\end{emtcode}
+
+\emtmath{\left(a-1\right)^2\,\left(a+2\right)}
+
+\emtimage{TugasAplikom2Zidane25030630038-084.png}
+
+\begin{emtcode}
+$&invert(A) with a=0
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}-\frac{1}{2} & \frac{1}{2} & \frac{1}{2} \\ \frac{1  }{2} & -\frac{1}{2} & \frac{1}{2} \\ \frac{1}{2} & \frac{1}{2} & -  \frac{1}{2} \\ \end{pmatrix}}
+
+\begin{emtcode}
+A &= [1,a;b,2]; $A
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}1 & a \\ b & 2 \\ \end{pmatrix}}
+
+\begin{emtcode}
+$&det(A-x*ident(2)), $&solve(%,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{3-\sqrt{4\,a\,b+1}}{2} , x=\frac{\sqrt{4\,a\,b+1}+3  }{2} \right]}
+
+\emtimage{TugasAplikom2Zidane25030630038-088.png}
+
+\begin{emtcode}
+$&eigenvalues([a,1;1,a])
+\end{emtcode}
+
+\emtmath{\left[ \left[ a-1 , a+1 \right]  , \left[ 1 , 1 \right]  \right]}
+
+\begin{emtcode}
+$&eigenvectors([a,1;1,a]), &%[2][1][1]
+\end{emtcode}
+
+\emtmath{\left[ \left[ \left[ a-1 , a+1 \right]  , \left[ 1 , 1 \right]    \right]  , \left[ \left[ \left[ 1 , -1 \right]  \right]  , \left[   \left[ 1 , 1 \right]  \right]  \right]  \right]}
+
+\begin{emtout}
+                               [1, - 1]
+\end{emtout}
+
+\begin{emtcode}
+A(a=4,b=5)
+\end{emtcode}
+
+\begin{emtout}
+            1             4 
+            5             2 
+\end{emtout}
+
+\begin{emtcode}
+$&A[1]
+\end{emtcode}
+
+\emtmath{\left[ 1 , a \right]}
+
+\begin{emtcode}
+&A[1,1]:=t+1; $&A
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}t+1 & a \\ b & 2 \\ \end{pmatrix}}
+
+\begin{emtcode}
+v &= makelist(1/(i+j),i,1,3); $v
+\end{emtcode}
+
+\emtmath{\left[ \frac{1}{j+1} , \frac{1}{j+2} , \frac{1}{j+3} \right]}
+
+\begin{emtcode}
+B &:= [1,2;3,4]; $B, $&invert(B)
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}-2 & 1 \\ \frac{3}{2} & -\frac{1}{2} \\   \end{pmatrix}}
+
+\emtimage{TugasAplikom2Zidane25030630038-095.png}
+
+\begin{emtcode}
+$&invert(B)()
+\end{emtcode}
+
+\begin{emtout}
+           -2             1 
+          1.5          -0.5 
+\end{emtout}
+
+\begin{emtcode}
+longest B.xinv(B)
+\end{emtcode}
+
+\begin{emtout}
+                      1                       0 
+                      0                       1 
+\end{emtout}
+
+\begin{emtcode}
+A=[1,2,3;4,5,6;7,8,9]; real(eigenvalues(A))
+\end{emtcode}
+
+\begin{emtout}
+[16.1168,  -1.11684,  0]
+\end{emtout}
+
+\begin{emtcode}
+$&eigenvalues(@A)
+\end{emtcode}
+
+\emtmath{\left[ \left[ \frac{15-3\,\sqrt{33}}{2} , \frac{3\,\sqrt{33}+15}{2}   , 0 \right]  , \left[ 1 , 1 , 1 \right]  \right]}
+
+\phantomsection\addcontentsline{toc}{subsection}{Nilai Numerik dalam Ekspresi Simbolik}
+\subsection*{Nilai Numerik dalam Ekspresi Simbolik}
+
+\begin{emtcode}
+A &:= [1,pi;4,5]
+\end{emtcode}
+
+\begin{emtout}
+            1       3.14159 
+            4             5 
+\end{emtout}
+
+\begin{emtcode}
+$&A
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}1 & \frac{1146408}{364913} \\ 4 & 5 \\ \end{pmatrix}}
+
+\begin{emtcode}
+mxmset(A); $&A
+\end{emtcode}
+
+\emtmath{\begin{pmatrix}1 & 3.141592653589793 \\ 4 & 5 \\ \end{pmatrix}}
+
+\begin{emtcode}
+$&bfloat(sqrt(2)), $&float(sqrt(2))
+\end{emtcode}
+
+\emtmath{1.414213562373095}
+
+\emtimage{TugasAplikom2Zidane25030630038-100.png}
+
+\begin{emtcode}
+&fpprec:=100; &bfloat(pi)
+\end{emtcode}
+
+\begin{emtout}
+        3.14159265358979323846264338327950288419716939937510582097494\
+4592307816406286208998628034825342117068b0
+\end{emtout}
+
+\begin{emtcode}
+B:=[1,pi;3,4]; $&det(@B)
+\end{emtcode}
+
+\emtmath{-5.424777960769379}
+
+\phantomsection\addcontentsline{toc}{section}{Studi Kasus: Perhitungan Suku Bunga}
+\section*{Studi Kasus: Perhitungan Suku Bunga}
+
+Untuk memvisualisasikan bagaimana EMT sangat efektif menyelesaikan dilema analisis riil, mari berlatih pada perhitungan investasi dan suku bunga. Anggaplah Anda menyimpan dana utama sebesar \texttt{\$5.000}.
+
+\begin{emtcode}
+K=5000
+\end{emtcode}
+
+\begin{emtout}
+5000
+\end{emtout}
+
+Dengan rasio tambahan bunga konstan sebesar 3\% setiap setahunnya.
+
+\begin{emtcode}
+K*1.03
+\end{emtcode}
+
+\begin{emtout}
+5150
+\end{emtout}
+
+\begin{emtcode}
+K+K*3%
+\end{emtcode}
+
+\begin{emtout}
+5150
+\end{emtout}
+
+Demi mempermudah sistem perhitungan matematis majemuk, kita cukup meringkas pengalinya sebagai variabel tunggal \texttt{q =\allowbreak{} 1,\allowbreak{}03}.
+
+\begin{emtcode}
+q=1+3%, K*q
+\end{emtcode}
+
+\begin{emtout}
+1.03
+5150
+\end{emtout}
+
+Untuk jangka waktu proyeksi pelunasan/pertumbuhan 10 tahun ke depan, kalkulasi logaritmik geometri sederhana bisa langsung dipanggil.
+
+\begin{emtcode}
+K*q^10
+\end{emtcode}
+
+\begin{emtout}
+6719.58189672
+\end{emtout}
+
+\begin{emtcode}
+format(12,2); K*q^10
+\end{emtcode}
+
+\begin{emtout}
+    6719.58 
+\end{emtout}
+
+\begin{emtcode}
+"Berawal dari " + K + "$ Anda mendapatkan " + round(K*q^10,2) + "$."
+\end{emtcode}
+
+\begin{emtout}
+Berawal dari 5000$ Anda mendapatkan 6719.58$.
+\end{emtout}
+
+Pemanfaatan vektor secara horizontal seketika akan menampilkan lintasan proyeksi berurutan dari rentang tahun pertama hingga kesepuluh.
+
+\begin{emtcode}
+K*q^(0:10)
+\end{emtcode}
+
+\begin{emtout}
+Real 1 x 11 matrix
+
+    5000.00     5150.00     5304.50     5463.64     ...
+\end{emtout}
+
+\begin{emtcode}
+short 0:10
+\end{emtcode}
+
+\begin{emtout}
+[0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10]
+\end{emtout}
+
+\begin{emtcode}
+short q^(0:10)
+\end{emtcode}
+
+\begin{emtout}
+[1,  1.03,  1.0609,  1.0927,  1.1255,  1.1593,  1.1941,  1.2299,
+1.2668,  1.3048,  1.3439]
+\end{emtout}
+
+\begin{emtcode}
+VK=K*q^(0:10);
+function oneyear (K) := round(K*q,2)
+longest oneyear(1234.57), longest 1234.57*q
+\end{emtcode}
+
+\begin{emtout}
+                1271.61 
+              1271.6071 
+\end{emtout}
+
+Perintah \texttt{iterate(\allowbreak{})\allowbreak{}} terbukti sangat ampuh. Proses loop tahun demi tahun direduksi menjadi hanya sepenggal sintaks memutar algoritma secara progresif.
+
+\begin{emtcode}
+VKr=iterate("oneyear",5000,10)
+\end{emtcode}
+
+\begin{emtout}
+Real 1 x 11 matrix
+
+    5000.00     5150.00     5304.50     5463.64     ...
+\end{emtout}
+
+\begin{emtcode}
+VKr'
+\end{emtcode}
+
+\begin{emtout}
+    5000.00 
+    5150.00 
+    5304.50 
+    5463.64 
+    5627.55 
+    5796.38 
+    5970.27 
+    6149.38 
+    6333.86 
+    6523.88 
+    6719.60 
+\end{emtout}
+
+\begin{emtcode}
+VKr[2], VKr[1:3]
+\end{emtcode}
+
+\begin{emtout}
+    5150.00 
+    5000.00     5150.00     5304.50 
+\end{emtout}
+
+\begin{emtcode}
+VKr[-1], VK[-1]
+\end{emtcode}
+
+\begin{emtout}
+    6719.60 
+    6719.58 
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Analisis Kritis Pembayaran Suku Bunga}
+\section*{Analisis Kritis Pembayaran Suku Bunga}
+
+Saat kita memodifikasi kasus suku bunga dengan injeksi (penambahan R) berkala di atas suku bunga geometri.
+
+\begin{emtcode}
+function onepay (K) := K*q+R
+R=200; iterate("onepay",5000,10)
+\end{emtcode}
+
+\begin{emtout}
+Real 1 x 11 matrix
+
+    5000.00     5350.00     5710.50     6081.82     ...
+\end{emtout}
+
+Tapi bagaimana jika Anda menarik sebagian uang Anda (R minus), berakibat arus negatif secara perlahan?
+
+\begin{emtcode}
+R=-200; iterate("onepay",5000,10)
+\end{emtcode}
+
+\begin{emtout}
+Real 1 x 11 matrix
+
+    5000.00     4950.00     4898.50     4845.45     ...
+\end{emtout}
+
+\begin{emtcode}
+VKR=iterate("onepay",5000,50)
+\end{emtcode}
+
+\begin{emtout}
+Real 1 x 51 matrix
+
+    5000.00     4950.00     4898.50     4845.45     ...
+\end{emtout}
+
+\begin{emtcode}
+min(nonzeros(VKR<0))
+\end{emtcode}
+
+\begin{emtout}
+      48.00 
+\end{emtout}
+
+Menggunakan metode iterasi dan matriks array, kita bisa mengecek di titik batas iterasi keberapa dompet digital akan berakhir menembus nol.
+
+\begin{emtcode}
+{x,n}=iterate("onepay",5000,till="x<0"); x, n,
+\end{emtcode}
+
+\begin{emtout}
+     -19.83 
+      47.00 
+\end{emtout}
+
+\begin{emtcode}
+function f(K,R,P,n) := iterate("x*(1+P/100)+R",K,n;P,R)[-1]
+f(5000,-200,3,47)
+\end{emtcode}
+
+\begin{emtout}
+     -19.83 
+\end{emtout}
+
+\begin{emtcode}
+solve("f(5000,-200,x,50)",3)
+\end{emtcode}
+
+\begin{emtout}
+       3.15 
+\end{emtout}
+
+\begin{emtcode}
+solve("f(5000,x,3,20)",-200)
+\end{emtcode}
+
+\begin{emtout}
+    -336.08 
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Transformasi Solusi Secara Simbolik}
+\section*{Transformasi Solusi Secara Simbolik}
+
+Kasus perbankan di atas dapat diekstrak rumus murninya oleh sistem simbolik.
+
+\begin{emtcode}
+function op(K) &= K*q+R; $&op(K)
+\end{emtcode}
+
+\emtmath{R+q\,K}
+
+\begin{emtcode}
+$&op(op(op(op(K)))), $&expand(%)
+\end{emtcode}
+
+\emtmath{q^3\,R+q^2\,R+q\,R+R+q^4\,K}
+
+\emtimage{TugasAplikom2Zidane25030630038-104.png}
+
+Maxima mampu mengenali formulasi turunan deret ukur: latex: \texttt{K\_\allowbreak{}n =\allowbreak{} q\textasciicircum{}n K +\allowbreak{} R (\allowbreak{}1+\allowbreak{}q+\allowbreak{}\textbackslash{}ldots+\allowbreak{}q\textasciicircum{}\{n-\allowbreak{}1\})\allowbreak{} =\allowbreak{} q\textasciicircum{}n K +\allowbreak{} \textbackslash{}frac\{q\textasciicircum{}n-\allowbreak{}1\}\{q-\allowbreak{}1\} R}
+
+\begin{emtcode}
+&sum(q^k,k,0,n-1); $& % = ev(%,simpsum)
+\end{emtcode}
+
+\emtmath{\sum_{k=0}^{n-1}{q^{k}}=\frac{q^{n}-1}{q-1}}
+
+\begin{emtcode}
+function fs(K,R,P,n) &= (1+P/100)^n*K + ((1+P/100)^n-1)/(P/100)*R; $&fs(K,R,P,n)
+\end{emtcode}
+
+\emtmath{\frac{100\,\left(\left(\frac{P}{100}+1\right)^{n}-1\right)\,R}{P}+K  \,\left(\frac{P}{100}+1\right)^{n}}
+
+\begin{emtcode}
+longest f(5000,-200,3,47), longest fs(5000,-200,3,47)
+\end{emtcode}
+
+\begin{emtout}
+     -19.82504734650985 
+     -19.82504734652684 
+\end{emtout}
+
+\begin{emtcode}
+solve("fs(5000,-330,3,x)",30)
+\end{emtcode}
+
+\begin{emtout}
+      20.51 
+\end{emtout}
+
+\begin{emtcode}
+equ &= fs(K,R,P,n)=Kn; $&equ
+\end{emtcode}
+
+\emtmath{\frac{100\,\left(\left(\frac{P}{100}+1\right)^{n}-1\right)\,R}{P}+K  \,\left(\frac{P}{100}+1\right)^{n}={\it Kn}}
+
+\begin{emtcode}
+equ &= (equ with P=100*i); $&equ
+\end{emtcode}
+
+\emtmath{\frac{\left(\left(i+1\right)^{n}-1\right)\,R}{i}+\left(i+1\right)^{  n}\,K={\it Kn}}
+
+\begin{emtcode}
+$&solve(equ,R)
+\end{emtcode}
+
+\emtmath{\left[ R=\frac{i\,{\it Kn}-i\,\left(i+1\right)^{n}\,K}{\left(i+1  \right)^{n}-1} \right]}
+
+\begin{emtcode}
+$&limit(R(5000,0,x,10),x,0)
+\end{emtcode}
+
+\emtmath{\lim_{x\rightarrow 0}{R\left(5000 , 0 , x , 10\right)}}
+
+\begin{emtcode}
+fn &= solve(equ,n) | ratsimp; $&fn
+\end{emtcode}
+
+\emtmath{\left[ n=\frac{\log \left(\frac{R+i\,{\it Kn}}{R+i\,K}\right)}{  \log \left(i+1\right)} \right]}
+
+\phantomsection\addcontentsline{toc}{section}{Merangkum Operasi Aljabar Standar}
+\section*{Merangkum Operasi Aljabar Standar}
+
+\texttt{\$expand(\allowbreak{}ekspresi)\allowbreak{}} : Mengekspansi persamaan.
+
+\texttt{\$factor(\allowbreak{}ekspresi)\allowbreak{}} : Memfaktorkan persamaan persekutuan/kuadratik.
+
+\texttt{\$ratsimp(\allowbreak{}ekspresi)\allowbreak{}} : Mensimplifikasi pecahan silang berbelit.
+
+\begin{emtcode}
+$expand((x+y)^3)
+\end{emtcode}
+
+\emtmath{y^3+3\,x\,y^2+3\,x^2\,y+x^3}
+
+Ekspansi bentuk \texttt{(\allowbreak{}x+\allowbreak{}y)\allowbreak{}\textasciicircum{}3} dijabarkan menjadi deret binomial utuh.
+
+\begin{emtcode}
+$factor(x^3 - 6*x^2 + 11*x - 6)
+\end{emtcode}
+
+\emtmath{\left(x-3\right)\,\left(x-2\right)\,\left(x-1\right)}
+
+Polinomial tingkat tinggi yang nampak acak langsung diekstrak akar akarnya.
+
+\begin{emtcode}
+$ratsimp((x^2 - 1) / (x - 1))
+\end{emtcode}
+
+\emtmath{x+1}
+
+Fraksional rasional direduksi memotong pembilang vs penyebut sejenis.
+
+\phantomsection\addcontentsline{toc}{section}{Kalkulus Fundamental (Limit, Turunan, Integral)}
+\section*{Kalkulus Fundamental (Limit, Turunan, Integral)}
+
+\begin{emtcode}
+$limit((2*x^2 - 5) / (3*x^2 + x), x, inf)
+\end{emtcode}
+
+\emtmath{\frac{2}{3}}
+
+Perhitungan fungsi pergerakan asimtotik asimtot dipecahkan pada ambang tidak terbatas limit inf.
+
+\begin{emtcode}
+$diff(sin(x)*cos(x), x)
+\end{emtcode}
+
+\emtmath{\cos ^2x-\sin ^2x}
+
+Turunan persamaan kalkulus kompleks diselesaikan mengikuti aturan produk bersarang (product rule).
+
+\begin{emtcode}
+$integrate(x^2 * exp(x), x, 0, 1)
+\end{emtcode}
+
+\emtmath{e-2}
+
+Integral Tentu dengan penentuan batas wilayah luasan (area boundary constraint).
+
+\begin{emtcode}
+$(2*x3*y+z-7)+(4*x-2*y-z+8)+(-3*x+7-2*z-4)
+\end{emtcode}
+
+\emtmath{-2\,z+2\,{\it x_3}\,y-2\,y+x+4}
+
+\begin{emtcode}
+$integrate((2*x3*y+z-7)+(4*x-2*y-z+8)+(-3*x+7-2*z-4), x)
+\end{emtcode}
+
+\emtmath{-2\,x\,z+2\,x\,{\it x_3}\,y-2\,x\,y+\frac{x^2}{2}+4\,x}
+
+\begin{emtcode}
+$powerdisp: true;
+\end{emtcode}
+
+Mode powerdisp membalik penyusunan matriks deret dari basis kuadrat terkecil menanjak (ascending).
+
+\begin{emtcode}
+$%
+\end{emtcode}
+
+\emtmath{\mathbf{true}}
+
+\begin{emtcode}
+$powerdisp: false;
+$hasil : integrate((2*x3*y+z-7)+(4*x-2*y-z+8)+(-3*x+7-2*z-4), x)
+\end{emtcode}
+
+\emtmath{-2\,x\,z+2\,x\,{\it x_3}\,y-2\,x\,y+\frac{x^2}{2}+4\,x}
+
+\phantomsection\addcontentsline{toc}{section}{Menyelesaikan Polinomial Kustom Sendiri}
+\section*{Menyelesaikan Polinomial Kustom Sendiri}
+
+\begin{emtcode}
+$ev(%+1, inf);
+function f(x) &= x^3 - 3*x^2 + 5
+\end{emtcode}
+
+\begin{emtout}
+                             3      2
+                            x  - 3 x  + 5
+\end{emtout}
+
+\begin{emtcode}
+$p(x) = x^3 - 3*x^2 + 5
+\end{emtcode}
+
+\emtmath{p\left(x\right)=x^3-3\,x^2+5}
+
+\begin{emtcode}
+function f(x) &= x^3 - 3*x^2 + 5
+\end{emtcode}
+
+\begin{emtout}
+                             3      2
+                            x  - 3 x  + 5
+\end{emtout}
+
+\begin{emtcode}
+::cfdisrep([1,0,1,2,1,3,1,4])
+\end{emtcode}
+
+\begin{emtout}
+                                    1
+                    1 + -------------------------
+                                      1
+                        0 + ---------------------
+                                        1
+                            1 + -----------------
+                                          1
+                                2 + -------------
+                                            1
+                                    1 + ---------
+                                              1
+                                        3 + -----
+                                                1
+                                            1 + -
+                                                4
+\end{emtout}
+
+\begin{emtcode}
+::cfdisrep([3000/1,2,2,2])
+\end{emtcode}
+
+\begin{emtout}
+                                      1
+                           3000 + ---------
+                                        1
+                                  2 + -----
+                                          1
+                                      2 + -
+                                          2
+\end{emtout}
+
+\begin{emtcode}
+$fib(1), $fib(3), $fib(6), $fib(24), $fib(79)
+\end{emtcode}
+
+\emtmath{14472334024676221}
+
+\emtimage{TugasAplikom2Zidane25030630038-124.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-125.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-126.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-127.png}
+
+\begin{emtcode}
+$fibtophi(fib(n))
+\end{emtcode}
+
+\emtmath{\frac{{\it \%phi}^{n}-\left(1-{\it \%phi}\right)^{n}}{2\,  {\it \%phi}-1}}
+
+\phantomsection\addcontentsline{toc}{section}{Relasi Interlocking (Fungsi Komposisi/Invers)}
+\section*{Relasi Interlocking (Fungsi Komposisi/Invers)}
+
+\begin{emtcode}
+function f(x) &= sqrt(2*x+5); $'f(x)=f(x)
+\end{emtcode}
+
+\emtmath{f\left(x\right)=\sqrt{2\,x+5}}
+
+\begin{emtcode}
+function g(x) &= sqrt(2^x+1); $'g(x)=g(x)
+\end{emtcode}
+
+\emtmath{g\left(x\right)=\sqrt{2^{x}+1}}
+
+\begin{emtcode}
+g(f(3))
+\end{emtcode}
+
+\begin{emtout}
+       3.31 
+\end{emtout}
+
+\begin{emtcode}
+$f(a)
+\end{emtcode}
+
+\emtmath{\sqrt{2\,a+5}}
+
+\begin{emtcode}
+$f(9999999991)
+\end{emtcode}
+
+\emtmath{\sqrt{19999999987}}
+
+\phantomsection\addcontentsline{toc}{section}{Operasi Bentuk Pangkat Tingkat Lanjut}
+\section*{Operasi Bentuk Pangkat Tingkat Lanjut}
+
+\begin{emtcode}
+$(a^x)^y|radexpandall
+\end{emtcode}
+
+\emtmath{\left(a^{x}\right)^{y}}
+
+\phantomsection\addcontentsline{toc}{section}{Menyederhanakan Basis dan Logaritma}
+\section*{Menyederhanakan Basis dan Logaritma}
+
+\begin{emtcode}
+logbase(16,2)
+\end{emtcode}
+
+\begin{emtout}
+       4.00 
+\end{emtout}
+
+\begin{emtcode}
+&logexpand:all; $log(a^x*b^y)
+\end{emtcode}
+
+\emtmath{\log b\,y+\log a\,x}
+
+\begin{emtcode}
+$logcontract(log(x)+log(y))
+\end{emtcode}
+
+\emtmath{\log y+\log x}
+
+\begin{emtcode}
+:: logcontract(log(x)+log(y))
+\end{emtcode}
+
+\begin{emtout}
+                               log(x y)
+\end{emtout}
+
+\begin{emtcode}
+logbase(3^5,2)
+\end{emtcode}
+
+\begin{emtout}
+       7.92 
+\end{emtout}
+
+\begin{emtcode}
+&solve(logbase(2*x^2-x,3)=1,x)
+\end{emtcode}
+
+\begin{emtout}
+                                  2
+                      [logbase(2 x  - x, 3) = 1]
+\end{emtout}
+
+\begin{emtcode}
+$solve(log(2*x^2-x)/log(3)=1,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{3}{2} , x=-1 \right]}
+
+\begin{emtcode}
+$solve(log(2*x^2-6*x-7)/log(2)=log(2*x^2-6*x-7)/log(3),x)
+\end{emtcode}
+
+\emtmath{\left[ x=4 , x=-1 \right]}
+
+\begin{emtcode}
+$log(2*x^2-6*x-7)/log(2) with x=4
+\end{emtcode}
+
+\emtmath{0}
+
+Pastikan berhati-hati, perintah \texttt{logbase(\allowbreak{})\allowbreak{}} dikhususkan memroses kalkulasi di ranah komputasi numerik murni.
+
+\begin{emtcode}
+$solve(logbase(2*x^2+5*x-10,5)=logbase(x^2-2*x+18,5),x)
+\end{emtcode}
+
+\emtmath{\left[ {\it logbase}\left(x^2-2\,x+18 , 5\right)={\it logbase}  \left(2\,x^2+5\,x-10 , 5\right) \right]}
+
+\begin{emtcode}
+$solve(x^2-2*x+18=2*x^2+5*x-10,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-\sqrt{161}-7}{2} , x=\frac{\sqrt{161}-7}{2}   \right]}
+
+\begin{emtcode}
+$solve(log(2*x^2+5*x-10)/log(5)=log(x^2-2*x+18)/log(5),x)
+\end{emtcode}
+
+\emtmath{\left[ \log \left(x^2-2\,x+18\right)=\log \left(2\,x^2+5\,x-10  \right) \right]}
+
+\begin{emtcode}
+$solve(log(2*x^2+5*x-10)/(x^2-2*x+18)=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-\sqrt{113}-5}{4} , x=\frac{\sqrt{113}-5}{4}   \right]}
+
+\begin{emtcode}
+$solve(log(2*x^2-2*x+20)/(x^2+6*x+5),x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{1-\sqrt{37}\,i}{2} , x=\frac{\sqrt{37}\,i+1}{2}   \right]}
+
+\begin{emtcode}
+$y=pi/4
+\end{emtcode}
+
+\emtmath{y=\frac{\pi}{4}}
+
+\phantomsection\addcontentsline{toc}{section}{Konversi Geometri Hiperbolik}
+\section*{Konversi Geometri Hiperbolik}
+
+\begin{emtcode}
+$'sinh(x)=exponentialize(sinh(x))
+\end{emtcode}
+
+\emtmath{\sinh x=\frac{e^{x}-e^ {- x }}{2}}
+
+\begin{emtcode}
+$'cosh(x)=exponentialize(cosh(x))
+\end{emtcode}
+
+\emtmath{\cosh x=\frac{e^{x}+e^ {- x }}{2}}
+
+\begin{emtcode}
+$'tanh(x)=exponentialize(tanh(x))
+\end{emtcode}
+
+\emtmath{\tanh x=\frac{e^{x}-e^ {- x }}{e^{x}+e^ {- x }}}
+
+\begin{emtcode}
+$'cosh(x)^2-sinh(x)=trigsimp(cosh(x)^2-sinh(x))
+\end{emtcode}
+
+\emtmath{\cosh ^2x-\sinh x=\cosh ^2x-\sinh x}
+
+\begin{emtcode}
+$'sin(x+y)=trigexpand(sin(x+y))
+\end{emtcode}
+
+\emtmath{\sin \left(y+x\right)=\cos x\,\sin y+\sin x\,\cos y}
+
+\begin{emtcode}
+&assume(x>0, x<2*pi); &halfangles:true; $sin(x/2), $sinh(x/2)
+\end{emtcode}
+
+\emtmath{\frac{\sqrt{\cosh x-1}}{\sqrt{2}}}
+
+\emtimage{TugasAplikom2Zidane25030630038-151.png}
+
+\begin{emtcode}
+$-sin(x)^2+3*cos(x)^2+x=trigreduce(-sin(x)^2+3*cos(x)^2+x)
+\end{emtcode}
+
+\emtmath{-\sin ^2x+3\,\cos ^2x+x=\frac{\cos \left(2\,x\right)}{2}+3\,\left(  \frac{\cos \left(2\,x\right)}{2}+\frac{1}{2}\right)+x-\frac{1}{2}}
+
+\texttt{trigreduce(\allowbreak{})\allowbreak{}} ditugaskan menjembatani ekspansi perpotongan/pengkuadratan formula cos sin menjadi formula linier lipat ganda tunggal.
+
+\begin{emtcode}
+$'sin(x)^2+sin(x)*cos(x)+cos(x)^2=...
+trigreduce(sin(x)^2+sin(x)*cos(x)+cos(x)^2)|radcan
+\end{emtcode}
+
+\emtmath{\sin ^2x+\cos x\,\sin x+\cos ^2x=\frac{\sin \left(2\,x\right)+2}{2}}
+
+\texttt{trigrat(\allowbreak{})\allowbreak{}} berperan mensimplifikasinya kembali ke quasi-linier.
+
+\begin{emtcode}
+&%=trigrat(rhs(%))
+\end{emtcode}
+
+\begin{emtout}
+incorrect syntax: Found LOGICAL expression where ALGEBRAIC expression expected
+2 = (sin(2*x)+2)/2 =
+                  ^
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{section}{Visualisasi Bilangan Imajiner Complex}
+\section*{Visualisasi Bilangan Imajiner Complex}
+
+\begin{emtcode}
+sqrt(complex(-1))
+\end{emtcode}
+
+\begin{emtout}
+             0.00+1.00i 
+\end{emtout}
+
+\begin{emtcode}
+-3i
+\end{emtcode}
+
+\begin{emtout}
+            -0.00-3.00i 
+\end{emtout}
+
+\begin{emtcode}
+$i // simbolik, i sebagai variabel
+\end{emtcode}
+
+\emtmath{i}
+
+\begin{emtcode}
+$2+%i, $2+I // menggunakan i sebagai bilangan imajiner pada operasi simbolik
+\end{emtcode}
+
+\emtmath{i+2}
+
+\emtimage{TugasAplikom2Zidane25030630038-156.png}
+
+\begin{emtcode}
+z=1+2*I
+\end{emtcode}
+
+\begin{emtout}
+             1.00+2.00i 
+\end{emtout}
+
+\begin{emtcode}
+re(z)
+\end{emtcode}
+
+\begin{emtout}
+       1.00 
+\end{emtout}
+
+\begin{emtcode}
+im(z)
+\end{emtcode}
+
+\begin{emtout}
+       2.00 
+\end{emtout}
+
+\begin{emtcode}
+conj(z)
+\end{emtcode}
+
+\begin{emtout}
+             1.00-2.00i 
+\end{emtout}
+
+\begin{emtcode}
+$z:a+b*i, $conjugate(z)
+\end{emtcode}
+
+\emtmath{b\,i+a}
+
+\emtimage{TugasAplikom2Zidane25030630038-158.png}
+
+\begin{emtcode}
+abs(z), arg(z) // abs() absolute/modulus arg() sudut
+\end{emtcode}
+
+\begin{emtout}
+       2.24 
+       1.11 
+\end{emtout}
+
+\begin{emtcode}
+$z, $abs(z), $r=cabs(z), $carg(z)
+\end{emtcode}
+
+\emtmath{{\rm atan2}\left(0 , b\,i+a\right)}
+
+\emtimage{TugasAplikom2Zidane25030630038-160.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-161.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-162.png}
+
+\begin{emtcode}
+$'1+sqrt(2)*I=polarform(1+sqrt(2)*I)
+\end{emtcode}
+
+\emtmath{\sqrt{2}\,i+1=\sqrt{3}\,e^{i\,\arctan \sqrt{2}}}
+
+\begin{emtcode}
+$'cos(z)=radcan(demoivre(polarform(cos(z))))
+\end{emtcode}
+
+\emtmath{\cos \left(b\,i+a\right)=\cos \left(b\,i+a\right)}
+
+\phantomsection\addcontentsline{toc}{section}{Sistem Perpotongan Kurva (Akar Transendental)}
+\section*{Sistem Perpotongan Kurva (Akar Transendental)}
+
+\begin{emtcode}
+
+function f(x)&=x*sin(x)-3*cos(x); $'f(x)=f(x)
+\end{emtcode}
+
+\emtmath{f\left(x\right)=x\,\sin x-3\,\cos x}
+
+\begin{emtcode}
+plot2d("f(x)-1", -2*pi, 2*pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom2Zidane25030630038-166.png}
+
+\begin{emtcode}
+plot3d("f(x)-1", -2*pi, 2*pi, >contour, >hue, angle=pi):
+\end{emtcode}
+
+\emtimage{TugasAplikom2Zidane25030630038-167.png}
+
+\begin{emtcode}
+x2=solve("x*sin(x)-3*cos(x)-1",3,5)
+\end{emtcode}
+
+\begin{emtout}
+       3.62 
+\end{emtout}
+
+\begin{emtcode}
+$solve(f(x)-1,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{3\,\cos x+1}{\sin x} \right]}
+
+\begin{emtcode}
+&load(to_poly_solve)
+\end{emtcode}
+
+\begin{emtout}
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/t\
+o_poly_solve/to_poly_solve.mac
+\end{emtout}
+
+\begin{emtcode}
+&load(trigtools)
+\end{emtcode}
+
+\begin{emtout}
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/c\
+ontrib/trigtools/trigtools.mac
+\end{emtout}
+
+\begin{emtcode}
+::example(solve)
+\end{emtcode}
+
+\begin{emtout}
+(I536) solve(asin(cos(3*x))*(f(x)-1),x)
+
+solve: using arc-trig functions to get a solution.
+Some solutions will be lost.
+                           pi      3 cos(x) + 1
+                      [x = --, x = ------------]
+                           6          sin(x)
+(I537) ev(solve(5^f(x) = 125,f(x)),solveradcan)
+                                          log(125)
+(%o537)            [x sin(x) - 3 cos(x) = --------]
+                                           log(5)
+(I538) [4*x^2-y^2 = 12,x*y-x = 2]
+                        2    2
+(%o538)             [4 x  - y  = 12, x y - x = 2]
+(I539) solve(%,[x,y])
+(%o539) [[x = 2, y = 2], [x = 0.5202594388652008 I
+ - 0.1331240357358706, y = 0.07678378523787788
+ - 3.608003221870287 I], [x = - 0.5202594388652008 I
+ - 0.1331240357358706, y = 3.608003221870287 I
+ + 0.07678378523787788], [x = - 1.733751846381093, 
+y = - 0.1535675710019696]]
+(I540) solve(1+a*x+x^3,x)
+                                        3
+                sqrt(3) I   1   sqrt(4 a  + 27)   1 1/3
+(%o540) [x = (- --------- - -) (--------------- - -)
+                    2       2          3/2        2
+                                    2 3
+        sqrt(3) I   1
+       (--------- - -) a
+            2       2
+ - --------------------------, x = 
+              3
+      sqrt(4 a  + 27)   1 1/3
+   3 (--------------- - -)
+             3/2        2
+          2 3
+                         3
+ sqrt(3) I   1   sqrt(4 a  + 27)   1 1/3
+(--------- - -) (--------------- - -)
+     2       2          3/2        2
+                     2 3
+         sqrt(3) I   1
+      (- --------- - -) a
+             2       2
+ - --------------------------, x = 
+              3
+      sqrt(4 a  + 27)   1 1/3
+   3 (--------------- - -)
+             3/2        2
+          2 3
+         3
+ sqrt(4 a  + 27)   1 1/3               a
+(--------------- - -)    - --------------------------]
+        3/2        2                  3
+     2 3                      sqrt(4 a  + 27)   1 1/3
+                           3 (--------------- - -)
+                                     3/2        2
+                                  2 3
+(I541) solve(x^3-1)
+                sqrt(3) I - 1        sqrt(3) I + 1
+(%o541)    [x = -------------, x = - -------------, x = 1]
+                      2                    2
+(I542) solve(x^6-1)
+             sqrt(3) I + 1      sqrt(3) I - 1
+(%o542) [x = -------------, x = -------------, x = - 1, 
+                   2                  2
+                            sqrt(3) I + 1        sqrt(3) I - 1
+                      x = - -------------, x = - -------------, x = 1]
+                                  2                    2
+(I543) ev(x^6-1,%[1])
+                                        6
+                         (sqrt(3) I + 1)
+(%o543)                  ---------------- - 1
+                                64
+(I544) expand(%)
+(%o544)                           0
+(I545) x^2-1
+                                 2
+(%o545)                         x  - 1
+(I546) solve(%,x)
+(%o546)                    [x = - 1, x = 1]
+(I547) ev(%th(2),%[1])
+(%o547)                           0
+(%o547)                          done
+\end{emtout}
+
+\begin{emtcode}
+$solve([x+2*y=10,5*x-3*y+6=9*x+8*y+4]) // SIKU Y
+\end{emtcode}
+
+\emtmath{\left[ \left[ y=-\frac{38}{3} , x=\frac{106}{3} \right]  \right]}
+
+\begin{emtcode}
+p1 &= (x^2+y^2+x=6); p2 &= (x+y=3); $p1, $'p2 
+\end{emtcode}
+
+\emtmath{y+x=3}
+
+\emtimage{TugasAplikom2Zidane25030630038-171.png}
+
+\begin{emtcode}
+$solve(p2,x), $p1 with %, p3 &= expand(%); $p3
+\end{emtcode}
+
+\emtmath{2\,y^2-7\,y+12=6}
+
+\emtimage{TugasAplikom2Zidane25030630038-173.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-174.png}
+
+\begin{emtcode}
+$expand(p3/2), $%-6+(7/4)^2, $factor(%), $%*16
+\end{emtcode}
+
+\emtmath{\left(4\,y-7\right)^2=1}
+
+\emtimage{TugasAplikom2Zidane25030630038-176.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-177.png}
+
+\emtimage{TugasAplikom2Zidane25030630038-178.png}
+
+\begin{emtcode}
+&load(fourier_elim)
+\end{emtcode}
+
+\begin{emtout}
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/f\
+ourier_elim/fourier_elim.lisp
+\end{emtout}
+
+\begin{emtcode}
+$fourier_elim([x^2-1>0],[x])
+\end{emtcode}
+
+\emtmath{\left[ 1<x \right] \lor \left[ x<-1 \right]}
+
+\begin{emtcode}
+$fourier_elim([x^2-1#0],[x])
+\end{emtcode}
+
+\emtmath{\left[ -1<x , x<1 \right] \lor \left[ 1<x \right] \lor \left[ x<-1   \right]}
+
+\begin{emtcode}
+$fourier_elim([x^2+1#0],[x])
+\end{emtcode}
+
+\emtmath{{\it universalset}}
+
+\begin{emtcode}
+$fourier_elim([minf<x,x>inf],[x])
+$fourier_elim([x^3-1>0],[x])
+\end{emtcode}
+
+\emtmath{{\it fourier\_\_elim}\left(\left[ x^3-1>0 \right]  , \left[ x   \right] \right)}
+
+\begin{emtcode}
+$fourier_elim([x^2+x+1>0],[x])
+\end{emtcode}
+
+\emtmath{{\it fourier\_\_elim}\left(\left[ x^2+x+1>0 \right]  , \left[ x   \right] \right)}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{section}{Contoh Penyelesaian Latihan Soal Aljabar}
+\section*{Contoh Penyelesaian Latihan Soal Aljabar}
+
+Set latihan R.2
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Sederhanakan bentuk pangkat pecahan silang:
+
+\emtmath{49. \left(\frac{24a^{10}b^{-8}c^7}{12a^6b^{-3}c^5}\right)^{-5}}
+
+\begin{emtcode}
+$ ratsimp(((24*a^10*b^(-8)*c^7)/(12*a^6*b^(-3)*c^5))^(-5))
+\end{emtcode}
+
+\emtmath{\frac{b^{25}}{32\,a^{20}\,c^{10}}}
+
+Melalui penerapan peranti \texttt{ratsimp(\allowbreak{})\allowbreak{}} bersama eksekusi flag \texttt{\$}, pecahan polinomial tingkat ekstrem berhasil diringkas tanpa melanggar tatanan kaidah aljabar.
+
+\emtmath{50.\left(\frac{125p^{12}q^{-14}r^{22}}{25p^{8}q^{6}r^{-15}}\right)^{-4}}
+
+\begin{emtcode}
+$ ratsimp(((125*p^12*q^(-14)*r^22)/(25*p^8*q^6*r^(-15)))^(-4))
+\end{emtcode}
+
+\emtmath{\frac{q^{80}}{625\,p^{16}\,r^{148}}}
+
+Hitung operasi pangkat linier berurutan:
+
+\emtmath{90. \quad 2^6 \cdot 2^{-3} \div 2^{10} \div 2^{-8}}
+
+\begin{emtcode}
+2^6*2^(-3)/2^10/2^(-8)
+\end{emtcode}
+
+\begin{emtout}
+2
+\end{emtout}
+
+Karena barisan logika aritmatika di soal nomor 90 hanya meminta operasi skalar numerik secara utuh, tanda awalan \texttt{\$} menjadi tidak relevan, kalkulasi berjalan otomatis secara akurat.
+
+\emtmath{91. \quad \frac{4(8-6)^2-4\cdot3+2\cdot8}{3^1+19^0}}
+
+\begin{emtcode}
+(4*(8-6)^2-4*3+2*8)/(3^1+19^0)
+\end{emtcode}
+
+\begin{emtout}
+5
+\end{emtout}
+
+Sederhanakan perkalian basis variabel berpangkat polinom:
+
+\emtmath{104. \quad (m^{x-b}\cdot n^{x+b})^{x}(m^{b}n^{-b})^{x}}
+
+\begin{emtcode}
+$ radcan((m^(x-b)*n^(x+b))^(x)*(m^b*n^(-b))^(x))
+\end{emtcode}
+
+\emtmath{m^{x^2}\,n^{x^2}}
+
+Ketika perintah rasional biasa \texttt{ratsimp(\allowbreak{})\allowbreak{}} membentur batasan limit simplifikasi pangkat bertumpuk, opsi tingkat lebih lanjut yakni \texttt{radcan(\allowbreak{})\allowbreak{}} dipanggil guna me-reduksi komplikasi akar/pangkat.
+
+\emtmath{106. \quad \left[\left(\frac{x^r}{y^t}\right)^2 \left(\frac{x^{2r}}{y^{4t}}\right)^{-2}\right]^{-3}}
+
+\begin{emtcode}
+$ radcan(((x^r/y^t)^2*(x^(2*r)/y^(4*t))^(-2))^(-3))
+\end{emtcode}
+
+\emtmath{\frac{x^{6\,r}}{y^{18\,t}}}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Set Latihan R.3
+
+Mengurangkan polinomial:
+
+\emtmath{12. \quad (2x^4-3x^2+7x)-(5x^3+2x^2-3x+5)}
+
+\begin{emtcode}
+$ (2*x^4-3*x^2+7*x)-(5*x^3-2*x^2-3*x+5)
+\end{emtcode}
+
+\emtmath{2\,x^4-5\,x^3-x^2+10\,x-5}
+
+Memanfaatkan integrasi \texttt{\$} langsung mengeluarkan penyederhanaan aljabar parsial linear.
+
+\emtmath{17. \quad (a-b)(2a^3-ab+3b^2)}
+
+\begin{emtcode}
+& powerdisp: true;
+$ radcan((a-b)*(2*a^3-a*b+3*b^2))
+\end{emtcode}
+
+\emtmath{2\,a^4+\left(-a^2-2\,a^3\right)\,b+4\,a\,b^2-3\,b^3}
+
+Mengaktifkan token powerdisp membalikkan orientasi barisan tampilan derajat dari naik (ascending) atau turun.
+
+\emtmath{47. \quad (a^n+b^n)(a^n-b^n)}
+
+\begin{emtcode}
+$ radcan((a^n+b^n)*(a^n-b^n))
+\end{emtcode}
+
+\emtmath{a^{2\,n}-b^{2\,n}}
+
+\emtmath{49. \quad (a^n+b^n)^2}
+
+\begin{emtcode}
+$ radcan((a^n+b^n)^2)
+\end{emtcode}
+
+\emtmath{a^{2\,n}+2\,a^{n}\,b^{n}+b^{2\,n}}
+
+\emtmath{54. \quad (t^{m+n})^{m+n}\cdot (t^{m-n})^{m-n}}
+
+\begin{emtcode}
+$ radcan((t^(m+n))^(m+n)*(t^(m-n))^(m-n))
+\end{emtcode}
+
+\emtmath{t^{2\,m^2+2\,n^2}}
+
+\emtmath{55. \quad (a+b+c)^2}
+
+\begin{emtcode}
+$ radcan((a+b+c)^2)
+\end{emtcode}
+
+\emtmath{a^2+2\,a\,b+b^2+\left(2\,a+2\,b\right)\,c+c^2}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Set Latihan R.4
+
+Ekstraksi titik potong dan distribusi ulang via operasi faktorisasi:
+
+\emtmath{56. \quad 25ab^4-25az^4}
+
+\begin{emtcode}
+$ factor(25*a*b^4-25*a*z^4)
+\end{emtcode}
+
+\emtmath{-25\,a\,\left(-b+z\right)\,\left(b+z\right)\,\left(b^2+z^2\right)}
+
+Perintah \texttt{factor(\allowbreak{})\allowbreak{}} mendeteksi celah perkalian skalar, lalu memecah nilai persamaan menuju irisan linier paling minimum.
+
+\emtmath{66. \quad 5a^2-10ab+5b^2}
+
+\begin{emtcode}
+$ factor(5*a^2-10*a*b+5*b^2)
+\end{emtcode}
+
+\emtmath{5\,\left(-a+b\right)^2}
+
+\emtmath{76. \quad 27x^6-8}
+
+\begin{emtcode}
+$ factor(27*x^6-8)
+\end{emtcode}
+
+\emtmath{\left(-2+3\,x^2\right)\,\left(4+6\,x^2+9\,x^4\right)}
+
+\emtmath{136. \quad bdy^2+ady+bcy+ac}
+
+\begin{emtcode}
+$ factor(b*d*y^2+a*d*y+b*c*y+a*c)
+\end{emtcode}
+
+\emtmath{\left(a+b\,y\right)\,\left(c+d\,y\right)}
+
+\emtmath{137. \quad 25y^{2m}-(x^{2n}-2x^n+1)}
+
+\begin{emtcode}
+$ factor(25*y^(2*m)-(x^(2*n)-2*x^n+1))
+\end{emtcode}
+
+\emtmath{\left(1-x^{n}+5\,y^{m}\right)\,\left(-1+x^{n}+5\,y^{m}\right)}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Set Latihan R.5
+
+Menemukan akar-akar kuadrat:
+
+\emtmath{60. \quad 5x^2-75=0}
+
+\begin{emtcode}
+$ solve(5*x^2-75=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-\sqrt{15} , x=\sqrt{15} \right]}
+
+Menyederhanakan subjek rumus spesifik, misal perumusan fisika / luas segitiga mencari tumpuan alas b:
+
+\emtmath{61. \quad A=\frac{1}{2}bh,\quad for\quad b}
+
+\begin{emtcode}
+$ solve(A=(1/2)*b*h, b)
+\end{emtcode}
+
+\emtmath{\left[ b=\frac{2\,A}{h} \right]}
+
+\emtmath{63. \quad P=2l+2w,\quad for\quad w}
+
+\begin{emtcode}
+$ solve(P=2*l+2*w, w)
+\end{emtcode}
+
+\emtmath{\left[ w=\frac{-2\,l+P}{2} \right]}
+
+Mengisolasi persamaan ke koordinat intersep sumbu standar \texttt{f(\allowbreak{}x)\allowbreak{}=\allowbreak{}y}:
+
+\emtmath{70. \quad Ax+By=C,\quad for\quad y}
+
+\begin{emtcode}
+$ solve(A*x+B*y=C,y)
+\end{emtcode}
+
+\emtmath{\left[ y=\frac{-x\,A+C}{B} \right]}
+
+\emtmath{86. \quad (3x^2+7x-20)(x^2-4x)=0}
+
+\begin{emtcode}
+$ solve((3*x^2+7*x-20)*(x^2-4*x)=0, x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{5}{3} , x=-4 , x=0 , x=4 \right]}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Set Latihan R.6
+
+Mengeksekusi penyerderhanaan fungsi silang secara tuntas berkat bantuan \texttt{radcan(\allowbreak{})\allowbreak{}}:
+
+\emtmath{18. \quad \frac{x^2-y^2}{(x-y)^2} \cdot \frac{1}{x+y}}
+
+\begin{emtcode}
+$ radcan((x^2-y^2)/((x-y)^2)/(x+y))
+\end{emtcode}
+
+\emtmath{-\frac{1}{-x+y}}
+
+\emtmath{68. \quad \frac{\frac{1-x}{x}+\frac{x}{1+x}}{\frac{1+x}{x}+\frac{x}{1-x}}}
+
+\begin{emtcode}
+$ radcan(((1-x)/x+x/(1+x))/((1+x)/x+x/(1-x)))
+\end{emtcode}
+
+\emtmath{\frac{1-x}{1+x}}
+
+\emtmath{75. \quad \left[\frac{\frac{x+1}{x-1}+1}{\frac{x+1}{x-1}-1}\right]^5}
+
+\begin{emtcode}
+$ radcan((((x+1)/(x-1)+1)/((x+1)/(x-1)-1))^5)
+\end{emtcode}
+
+\emtmath{x^5}
+
+Pecahan rumit (termasuk bersarang) diproses langsung ke wujud akar tunggalnya \texttt{(\allowbreak{}x\textasciicircum{}5)\allowbreak{}}.
+
+\emtmath{76. \quad 1+\frac{1}{1+\frac{1}{1+\frac{1}{1+\frac{1}{x}}}}}
+
+\begin{emtcode}
+$ radcan(1+(1)/(1+(1)/(1+(1)/(1+(1)/x))))
+\end{emtcode}
+
+\emtmath{\frac{3+5\,x}{2+3\,x}}
+
+Penggunaan bersama metode faktorisasi terhadap fraksi eksponensial panjang demi menyusun format paling enak dipandang.
+
+\emtmath{77. \quad \frac{n(n+1)(n+2}{2\cdot 3}+\frac{(n+1)(n+2)}{2}}
+
+\begin{emtcode}
+$ factor(radcan((n*(n+1)*(n+2)/(2*3)+((n+1)*(n+2))/(2))))
+\end{emtcode}
+
+\emtmath{\frac{\left(1+n\right)\,\left(2+n\right)\,\left(3+n\right)}{6}}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Set Latihan 2.3
+
+Diketahui
+
+\emtmath{f(x)=3x+1}
+
+\emtmath{g(x)=x^2-2x-6}
+
+\emtmath{h(x)=x^3}
+
+Tentukan operasi substitusi silang
+
+\emtmath{7. \quad f(h(-3))}
+
+\begin{emtcode}
+function f(x) &=3*x+1; $'f(x)=f(x); ...
+function g(x) &=x^2-2*x-6; $'g(x)=g(x); ...
+function h(x) &=x^3; $'h(x)=h(x);
+f(h(-3))
+\end{emtcode}
+
+\begin{emtout}
+-80
+\end{emtout}
+
+Mekanisme internal akan menghitung lapis bagian terdalam fungsi terlebih dahulu sebelum disubstitusikan utuh mengarah ke wujud kulit perumusan akhir.
+
+\emtmath{15. \quad h(h(x))}
+
+\begin{emtcode}
+$h(h(x))
+\end{emtcode}
+
+\emtmath{x^9}
+
+Penentuan batas interval (domain validity).
+
+\emtmath{f(g(x)), g(f(x))}
+
+dan domain
+
+\emtmath{27. \quad f(x)=2x+1, g(x)=\sqrt{x}}
+
+\begin{emtcode}
+function f(x)&=2*x+1; $'f(x)=f(x); 
+function g(x)&=sqrt(x); $'g(x)=g(x);
+$f(g(x))
+\end{emtcode}
+
+\emtmath{2\,\sqrt{x}+1}
+
+Jelas bahwa rentang interval akar tidak menerima limit rasional minus. Domain terkunci di ambang
+
+\emtmath{\{x\ge 0|x\in \mathbb{R} \}}
+
+\begin{emtcode}
+$g(f(x))
+\end{emtcode}
+
+\emtmath{\sqrt{2\,x+1}}
+
+Dengan memisahkan ruas di dalam kurung kurawal, diperoleh pertidaksamaan linier batas riil.
+
+\emtmath{1+2x\ge 0}
+
+sehingga domain bergeser ke:
+
+\emtmath{\left\{x\ge -\frac{1}{2}\|x\in \mathbb{R}\right\}}
+
+Mencari fungsi komponen pembentuk.
+
+\emtmath{43. \quad h(x)=\frac{x^3-1}{x^3+1}}
+
+\begin{emtcode}
+function h(x)&=(x^3-1)/(x^3+1);
+// Ambil f(x)=(x-1)/(x+1) dan g(x)=x^3;
+function f(x)&=(x-1)/(x+1); ...
+function g(x)&=x^3;
+&is(f(g(x))=h(x))
+\end{emtcode}
+
+\begin{emtout}
+                                 true
+\end{emtout}
+
+Uji komparasi logikal boolean antara dua buah ruas secara absolut menggunakan perintah khusus “\texttt{is(\allowbreak{})\allowbreak{}}” memvalidasi temuan aljabar.
+
+\begin{emtcode}
+&kill(f,g,h)
+\end{emtcode}
+
+\begin{emtout}
+                                 done
+\end{emtout}
+
+\emtmath{h(x)=2(x-1)^{\frac{5}{3}}+5(x-1)^{\frac{2}{3}}}
+
+\begin{emtcode}
+function h(x)&=2*(x-1)^(5/3)+5*(x-1)^(2/3);
+\end{emtcode}
+
+Ambil
+
+\emtmath{f(x)=2x^{\frac{5}{3}}+5x^{\frac{2}{3}}}
+
+\emtmath{g(x)=x-1}
+
+\begin{emtcode}
+function f(x)&=2*x^(5/3)+5*x^(2/3);...
+function g(x)&=x-1;
+&is(h(x)=f(g(x)))
+\end{emtcode}
+
+\begin{emtout}
+                                 true
+\end{emtout}
+
+Set Latihan 3.1
+
+Menyederhanakan penambahan/pengurangan besaran bilangan imajiner:
+
+\emtmath{18. \quad (-5-i)+(6+2i)}
+
+\begin{emtcode}
+&((-5-%i)+(6+2*%i))
+\end{emtcode}
+
+\begin{emtout}
+                                I + 1
+\end{emtout}
+
+Huruf \%i bertindak menyambung sintaks memori alokasi konstan Maxima untuk simbol bilangan imajiner (I).
+
+\emtmath{20. \quad (7-\sqrt{-36})+(2+\sqrt{-9})}
+
+\begin{emtcode}
+&((7-sqrt(-36))+(2+sqrt(-9)))
+\end{emtcode}
+
+\begin{emtout}
+                               9 - 3 I
+\end{emtout}
+
+\emtmath{66. \quad \frac{i}{2+i}}
+
+\begin{emtcode}
+&rectform(%i/(2+%i))
+\end{emtcode}
+
+\begin{emtout}
+                               2 I   1
+                               --- + -
+                                5    5
+\end{emtout}
+
+Perintah \texttt{rectform(\allowbreak{})\allowbreak{}} merasionalkan dominasi bentuk silang akar di bagian penyebut secara independen.
+
+\emtmath{76. \quad \frac{1-i}{(1+i)^2}}
+
+\begin{emtcode}
+&rectform((1-%i)/((1+%i)^2))
+\end{emtcode}
+
+\begin{emtout}
+                                 I   1
+                               - - - -
+                                 2   2
+\end{emtout}
+
+\emtmath{78. \quad \frac{3+2i}{1-i}+\frac{6+2i}{1-i}}
+
+\begin{emtcode}
+&rectform((3+2*%i)/(1-%i)+(6+2*%i)/(1-%i))
+\end{emtcode}
+
+\begin{emtout}
+                               13 I   5
+                               ---- + -
+                                2     2
+\end{emtout}
+
+Set Latihan 3.2
+
+Mencari himpunan kuadrat sejati:
+
+\emtmath{56. \quad 3x^2+3x=-4}
+
+\begin{emtcode}
+$solve(3*x^2+3*x=-4,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-\sqrt{39}\,i-3}{6} , x=\frac{\sqrt{39}\,i-3}{6}   \right]}
+
+\emtmath{85. \quad x-3\sqrt{x}-4=0}
+
+\begin{emtcode}
+$solve(x-3*sqrt(x)-4=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=3\,\sqrt{x}+4 \right]}
+
+Jika algoritma Maxima gagal menemukan presisi penyeimbang karena halangan pangkat setengah, aplikasikan manual pemisalan subyek.
+
+\emtmath{a=\sqrt{x}}
+
+sehingga persamaan disederhanakan murni menjadi:
+
+\emtmath{a^2-3a-4=0}
+
+\begin{emtcode}
+$solve(a^2-3*a-4=0)
+\end{emtcode}
+
+\emtmath{\left[ a=4 , a=-1 \right]}
+
+diperoleh
+
+\emtmath{\left[x=2,x=i\right]}
+
+\emtmath{90. \quad x^{\frac{1}{2}}-4x^{\frac{1}{4}}=-3}
+
+\begin{emtcode}
+$solve(x^(1/2)-4*x^(1/4)=-3,x)
+\end{emtcode}
+
+\emtmath{\left[ \sqrt{x}=4\,x^{\frac{1}{4}}-3 \right]}
+
+Kembali lagi pemisalan rasional dibutuhkan.
+
+\emtmath{a=x^{\frac{1}{4}}}
+
+sehingga persamaan direduksi drastis:
+
+\emtmath{a^2-4a=-3}
+
+\begin{emtcode}
+$solve(a^2-4*a=-3,a)
+\end{emtcode}
+
+\emtmath{\left[ a=3 , a=1 \right]}
+
+diperoleh
+
+\emtmath{\left[x=3^\frac{1}{4},x=1\right]}
+
+\emtmath{126. \quad (x+1)^3=(x-1)^3+26}
+
+\begin{emtcode}
+$solve((x+1)^3=(x-1)^3+26,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-2 , x=2 \right]}
+
+\emtmath{133. \quad \sqrt{x-3}-\sqrt[4]{x-3}=2}
+
+\begin{emtcode}
+$solve(sqrt(x-3)-(x-3)^(1/4)=2,x)
+\end{emtcode}
+
+\emtmath{\left[ \sqrt{x-3}=\left(x-3\right)^{\frac{1}{4}}+2 \right]}
+
+Modifikasi pemisalan:
+
+\emtmath{a=\sqrt[4]{x-3}}
+
+menghasilkan:
+
+\emtmath{a^2-a=2}
+
+\begin{emtcode}
+$solve(a^2-a=2,a)
+\end{emtcode}
+
+\emtmath{\left[ a=2 , a=-1 \right]}
+
+\begin{emtcode}
+$solve((x-3)^(1/4)=2), $solve((x-3)^(1/4)=-1)
+\end{emtcode}
+
+\emtmath{\left[ \left(x-3\right)^{\frac{1}{4}}=-1 \right]}
+
+\emtimage{TugasAplikom2Zidane25030630038-280.png}
+
+\begin{emtcode}
+$rectform(solve(-3+x=(-1)^(1/4),x))
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{i}{\sqrt{2}}+\frac{1}{\sqrt{2}}+3 \right]}
+
+Set Latihan 3.4
+
+\emtmath{10. \quad x-\frac{12}{x}=1}
+
+\begin{emtcode}
+$solve(x-12/x=1,x)
+\end{emtcode}
+
+\emtmath{\left[ x=-3 , x=4 \right]}
+
+Menangani persamaan ruas pecah silang melalui simplifikasi lintasan gabungan dari solver.
+
+\emtmath{28. \quad \frac{1}{x-15}-\frac{1}{x}=\frac{15}{x^2-15x}}
+
+\begin{emtcode}
+$solve(ratsimp(1/(x-15)-1/x=15/(x^2-15*x)),x)
+\end{emtcode}
+
+\emtmath{{\it all}}
+
+\emtmath{70. \quad \sqrt{4p+5}+\sqrt{p+5}=3}
+
+\begin{emtcode}
+$solve(sqrt(4*p+5)+sqrt(p+5)=3,p)
+\end{emtcode}
+
+\emtmath{\left[ \sqrt{4\,p+5}=3-\sqrt{p+5} \right]}
+
+Pendekatan manual substitusi akar ganda ke kanan dan kiri, untuk selanjutnya merasionalkannya ke pangkat bulat.
+
+\emtmath{4p+5=9-6\sqrt{p+5}+(p+5)}
+
+\emtmath{p-3=-2\sqrt{p+5}}
+
+kuadratkan kedua ruas, diperoleh
+
+\emtmath{p^2-10p-11=0}
+
+\begin{emtcode}
+$solve(p^2-10*p-11=0,p)
+\end{emtcode}
+
+\emtmath{\left[ p=11 , p=-1 \right]}
+
+\emtmath{94. \quad \frac{x+3}{x+2}-\frac{x+4}{x+3}=\frac{x+5}{x+4}-\frac{x+6}{x+5}}
+
+\begin{emtcode}
+$solve((x+3)/(x+2)-(x+4)/(x+3)=(x+5)/(x+4)-(x+6)/(x+5),x)
+\end{emtcode}
+
+\emtmath{\left[ x=-\frac{7}{2} \right]}
+
+\emtmath{96. \quad \sqrt{15+\sqrt{2x+80}}=5}
+
+\begin{emtcode}
+$solve(sqrt(15+sqrt(2*x+80))=5,x)
+\end{emtcode}
+
+\emtmath{\left[ x=10 \right]}
+
+Set Latihan 3.5
+
+Menghimpun rentang akar menggunakan metode pembatasan logikal ganda fourier.
+
+\emtmath{23. \quad |x+3|-2=8}
+
+\begin{emtcode}
+&load(fourier_elim)
+\end{emtcode}
+
+\begin{emtout}
+        C:/Program Files/Euler x64/maxima/share/maxima/5.35.1/share/f\
+ourier_elim/fourier_elim.lisp
+\end{emtout}
+
+\begin{emtcode}
+$fourier_elim([abs(x+3)-2=8],[x])
+\end{emtcode}
+
+\emtmath{\left[ x=7 \right] \lor \left[ x=-13 \right]}
+
+\emtmath{43. \quad |2x|\ge 6}
+
+\begin{emtcode}
+$fourier_elim([abs(2*x)>=6],[x])
+\end{emtcode}
+
+\emtmath{\left[ x=3 \right] \lor \left[ x=-3 \right] \lor \left[ 3<x   \right] \lor \left[ x<-3 \right]}
+
+Interval batas validasi dikumpulkan menuju satu rentang (x \textgreater{} 3 / x \textless{} -3).
+
+\emtmath{60. \quad \left|\frac{2x-1}{3}\right|\ge \frac{5}{6}}
+
+\begin{emtcode}
+$fourier_elim([abs((2*x-1)/3)>=5/6],[x])
+\end{emtcode}
+
+\emtmath{\left[ x=-\frac{3}{4} \right] \lor \left[ x=\frac{7}{4} \right]   \lor \left[ x<-\frac{3}{4} \right] \lor \left[ \frac{7}{4}<x   \right]}
+
+\emtmath{72. \quad |x+2|\le |x-5|}
+
+\begin{emtcode}
+$fourier_elim([abs(x+2)<=abs(x-5)],[x])
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{3}{2} \right] \lor \left[ x<-2 \right] \lor \left[ x=  -2 \right] \lor \left[ -2<x , x<\frac{3}{2} \right]}
+
+\emtmath{74. \quad |x|+|x+1|<10}
+
+\begin{emtcode}
+$fourier_elim([abs(x)+abs(x+1)<10],[x])
+\end{emtcode}
+
+\emtmath{\left[ -\frac{11}{2}<x , x<-1 \right] \lor \left[ x=-1 \right]   \lor \left[ -1<x , x<0 \right] \lor \left[ x=0 \right] \lor \left[ 0<  x , x<\frac{9}{2} \right]}
+
+Set Latihan 4.1
+
+\begin{enumerate}
+\item[26.] Pembuktian sisa pembagian 0 terhadap nilai kandidat intersep polinomial panjang.
+\end{enumerate}
+
+\emtmath{g(x)=x^4-x^3-3x^2+5x-2}
+
+\begin{emtcode}
+function g(x)&=x^4-x^3-3*x^3+5*x-2;
+g(1)
+\end{emtcode}
+
+\begin{emtout}
+0
+\end{emtout}
+
+\begin{emtcode}
+g(-2)
+\end{emtcode}
+
+\begin{emtout}
+36
+\end{emtout}
+
+\begin{emtcode}
+g(3)
+\end{emtcode}
+
+\begin{emtout}
+-14
+\end{emtout}
+
+Dapat dipastikan bahwa 1 merupakan akar valid (menghasilkan nol) dari deretan kandidat polinomial.
+
+Mencari ekstraksi titik x perpotongan fungsi
+
+\emtmath{36. \quad (x^2-5x+6)^2}
+
+\begin{emtcode}
+$solve((x^2-5*x+6)^2=0,x)
+\end{emtcode}
+
+\emtmath{\left[ x=3 , x=2 \right]}
+
+\begin{enumerate}
+\item[54.] Penerapan substitusi estimasi polinomial derajat 4.
+\end{enumerate}
+
+\emtmath{-0.006093x^4+0.849362x^3-51.892087x^2+1627.3581x+41334.7289}
+
+\begin{emtcode}
+&kill(f); function f(x)&=-0.006093*x^4+0.849362*x^3-51.892087*x^2+1627.3581*x+41334.7289;
+f(1945-1940)
+\end{emtcode}
+
+\begin{emtout}
+48276.57935
+\end{emtout}
+
+\begin{emtcode}
+f(1985-1940)
+\end{emtcode}
+
+\begin{emtout}
+61897.37135
+\end{emtout}
+
+\begin{emtcode}
+f(2008-1940)
+\end{emtcode}
+
+\begin{emtout}
+48835.937828
+\end{emtout}
+
+Mengekspansi domain sejati pertidaksamaan silang linier ke kuadratik menggunakan eliminasi Fourier.
+
+\emtmath{61. \quad 2y-3\ge 1-y+5}
+
+\begin{emtcode}
+$fourier_elim([2*y-3>=1-y+5],[y])
+\end{emtcode}
+
+\emtmath{\left[ y=3 \right] \lor \left[ 3<y \right]}
+
+\emtmath{62. \quad (x-2)(x+5)>x(x-3)}
+
+\begin{emtcode}
+$fourier_elim([(x-2)*(x+5)>x*(x-3)],[x])
+\end{emtcode}
+
+\emtmath{\left[ \frac{5}{3}<x \right]}
+
+Set Latihan 4.3
+
+Pembuktian sisa faktorial bagi habis.
+
+\emtmath{3. \quad g(x)=x^3-2x^2-11x+12}
+
+\begin{emtcode}
+$factor(x^3-2*x^2-11*x+12)
+\end{emtcode}
+
+\emtmath{\left(x-4\right)\,\left(x-1\right)\,\left(x+3\right)}
+
+Jelas bahwa hanya (x-4) dan (x-1) yang merupakan faktor bagi genap dari kelompok fungsi g.
+
+Merinci hasil bagi beserta sisanya:
+
+\emtmath{19. \quad (x^4-1)\div (x-1)}
+
+\begin{emtcode}
+$factor(x^4-1)
+\end{emtcode}
+
+\emtmath{\left(x-1\right)\,\left(x+1\right)\,\left(x^2+1\right)}
+
+Membuktikan bahwa hasil reduksinya mencapai rentang:
+
+\emtmath{(x^2+1)(x+1)}
+
+yang berakhir sisa modulus eksak bernilai 0.
+
+\begin{enumerate}
+\item[30.] Substitusi berantai dan eksekusi \texttt{plot2d} untuk membangkitkan grafik di kanvas bidang rasional (Cartesius).
+\end{enumerate}
+
+\emtmath{f(x)=x^5}
+
+\begin{emtcode}
+&kill(f); function f(x)&=x^5;
+f(2)
+\end{emtcode}
+
+\begin{emtout}
+32
+\end{emtout}
+
+\begin{emtcode}
+f(-2)
+\end{emtcode}
+
+\begin{emtout}
+-32
+\end{emtout}
+
+\begin{emtcode}
+f(3)
+\end{emtcode}
+
+\begin{emtout}
+243
+\end{emtout}
+
+\begin{emtcode}
+&f(2+3*%i)
+\end{emtcode}
+
+\begin{emtout}
+                                       5
+                              (3 I + 2)
+\end{emtout}
+
+\begin{emtcode}
+plot2d("f(x)",-3,3):
+\end{emtcode}
+
+\emtimage{TugasAplikom2Zidane25030630038-320.png}
+
+\emtmath{54. \quad -x^4+2x^3+3x^2-4x-4}
+
+\begin{emtcode}
+&kill(f); function f(x)&=-x^4+2*x^3+3*x^2-4*x-4; plot2d("f(x)",-5,5):
+\end{emtcode}
+
+\emtimage{TugasAplikom2Zidane25030630038-321.png}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\end{document}

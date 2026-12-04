@@ -1,0 +1,3706 @@
+% !TEX program = xelatex
+% Dikonversi dari notebook Euler Math Toolbox (TugasAplikom6Zidane25030630038.en)
+% Kompilasi dengan XeLaTeX atau LuaLaTeX. Gambar (*.png) hasil EMT diletakkan
+% di folder yang sama dengan berkas ini agar ikut tampil.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{DejaVu Sans Mono}{\setmonofont[Scale=0.86]{DejaVu Sans Mono}}{\setmonofont[Scale=0.95]{Latin Modern Mono}}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{./}{./images/}{./gambar/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.15em,topsep=0.2em,parsep=0pt,leftmargin=1.8em}
+\emergencystretch=3em
+\sloppy
+
+\DefineVerbatimEnvironment{emtcode}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{blue!60!black},framesep=6pt,xleftmargin=8pt,formatcom=\color{blue!45!black}}
+\DefineVerbatimEnvironment{emtout}{Verbatim}{fontsize=\footnotesize,breaklines=true,breakanywhere=true,%
+  listparameters=\setlength{\topsep}{6pt}\setlength{\parskip}{0pt}\setlength{\partopsep}{0pt},frame=leftline,framerule=1.6pt,rulecolor=\color{black!35},framesep=6pt,xleftmargin=8pt,formatcom=\color{black!80}}
+
+\newcommand{\emtmath}[1]{\par\vspace{0.2em}\noindent\adjustbox{max width=\linewidth,center}{$\displaystyle #1$}\par\vspace{0.2em}}
+\newcommand{\emtmathlong}[1]{\par\noindent{\footnotesize$#1$}\par}
+\newcommand{\emtimage}[1]{%
+  \IfFileExists{#1}{\par\begin{center}\includegraphics[max width=0.92\linewidth,max height=0.45\textheight]{#1}\end{center}\par}%
+  {\par{\footnotesize\itshape\color{gray}[Gambar: \detokenize{#1}]}\par}}
+
+\title{Visualisasi dan Perhitungan Geometri dengan EMT}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+NAMA : Zidane Maulia Rahman
+
+NIM : 25030630038
+
+MATA KULIAH : Aplikasi Komputer (SMT60309)
+
+KEGIATAN BELAJAR : Pekan 11-12, Visualisasi dan Perhitungan Geometri dengan EMT
+
+Notebook ini membahas visualisasi (menggambar objek-objek geometri) dan perhitungan geometri (analitik) dengan Euler Math Toolbox (EMT). Catatan berbahasa Inggris pada notebook asli sudah diterjemahkan ke bahasa Indonesia. Pada setiap contoh ditambahkan uraian materi (teori) dan ringkasan hasil. Latihan yang ada di notebook dikerjakan dengan EMT, dan ditambahkan bagian tambahan berisi soal-soal geometri beserta penyelesaian dan penjelasan hasilnya.
+
+Hal-hal yang dipelajari dan dikerjakan:
+
+\begin{enumerate}
+\item[1.] Memanggil program geometry.e untuk menggunakan perintah-perintah atau fungsi-fungsi geometri.
+\item[2.] Mengatur luas bidang koordinat untuk menggambar objek-objek geometri.
+\item[3.] Menggambar titik, ruas garis, garis, segi banyak, lingkaran, ellips, parabola, hiperbola, dan objek geometri lainnya.
+\item[4.] Menentukan titik tengah suatu ruas garis, titik potong dua garis, titik potong garis dan lingkaran, serta titik potong dua lingkaran.
+\item[5.] Menentukan persamaan garis yang melalui dua titik, garis sumbu suatu ruas garis, garis bagi sudut, garis berat suatu segitiga, dan sebagainya.
+\item[6.] Menentukan titik pusat dan jari-jari suatu lingkaran.
+\item[7.] Menentukan persamaan lingkaran yang melalui tiga titik.
+\item[8.] Menentukan titik pusat dan jari-jari lingkaran luar dan lingkaran dalam suatu segitiga.
+\item[9.] Menentukan persamaan dan menggambar parabola yang diketahui titik fokus dan garis arahnya.
+\item[10.] Menentukan persamaan dan menggambar ellips yang diketahui kedua titik fokusnya.
+\item[11.] Melakukan berbagai perhitungan geometris, seperti jarak dua titik (panjang ruas garis), luas segitiga, keliling segitiga, luas lingkaran, keliling lingkaran, dan sebagainya.
+\end{enumerate}
+
+Letak masing-masing topik di notebook ini: topik 1 dan 2 pada bagian Fungsi-fungsi Geometri dan Contoh 1; topik 3 pada Contoh 1 dan Tambahan A; topik 4 dan 5 pada Contoh 1, Contoh 2, dan Tambahan B; topik 6, 7, dan 8 pada Contoh 1, Contoh 4, dan Tambahan C; topik 9 pada Contoh 4 dan Tambahan D; topik 10 pada Contoh 3 dan Tambahan E; topik 11 pada Contoh 1, Contoh 3, Contoh 5, dan Tambahan F. Jawaban Latihan berada di bawah soal Latihan masing-masing.
+
+Cara menggunakan notebook: arahkan kursor ke setiap baris perintah yang diawali tanda “\textgreater{}” lalu tekan ENTER, urut mulai dari atas. Jika perintah diakhiri tanda titik dua (:), gambar langsung disisipkan di notebook. Anda boleh mengubah perintah dan menekan ENTER lagi untuk melihat perubahan hasilnya.
+
+Catatan penting: EMT hanya mengingat fungsi geometri selama sesi berjalan. Jika notebook ditutup lalu dibuka kembali, jalankan dulu perintah “load geometry” (tekan ENTER pada perintah tersebut) sebelum menjalankan perintah lain. Setiap contoh di bawah juga memuat geometry.e di awalnya agar tidak terjadi galat “Function ... not found”.
+
+Euler menyediakan beberapa fungsi untuk melakukan visualisasi dan perhitungan geometri, baik secara numerik maupun analitik (seperti biasanya tentunya, menggunakan Maxima). Fungsi-fungsi untuk visualisasi dan perhitungan geometri tersebut disimpan di dalam file program “geometry.e”, sehingga file tersebut harus dipanggil sebelum menggunakan fungsi-fungsi atau perintah-perintah untuk geometri.
+
+\begin{emtcode}
+load geometry
+\end{emtcode}
+
+\begin{emtout}
+Numerical and symbolic geometry.
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Fungsi-fungsi Geometri}
+\subsection*{Fungsi-fungsi Geometri}
+
+Fungsi-fungsi untuk Menggambar Objek Geometri:
+
+\hspace*{1.2em}\texttt{defaultd:\allowbreak{}=\allowbreak{}textheight(\allowbreak{})\allowbreak{}*\allowbreak{}1.5}: nilai asli untuk parameter d
+
+\hspace*{1.2em}\texttt{setPlotRange(\allowbreak{}x1,\allowbreak{}x2,\allowbreak{}y1,\allowbreak{}y2)\allowbreak{}}: menentukan rentang x dan y pada bidang koordinat
+
+\hspace*{1.2em}\texttt{setPlotRange(\allowbreak{}r)\allowbreak{}}: pusat bidang koordinat \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} dan batas-batas sumbu-x dan y adalah -r sd r
+
+\hspace*{1.2em}\texttt{plotPoint} (P, “P”): menggambar titik P dan diberi label “P”
+
+\hspace*{1.2em}\texttt{plotSegment} (A,B, “AB”, d): menggambar ruas garis AB, diberi label “AB” sejauh d
+
+\hspace*{1.2em}\texttt{plotLine} (g, “g”, d): menggambar garis g diberi label “g” sejauh d
+
+\hspace*{1.2em}\texttt{plotCircle} (c,\textquotedbl{}c\textquotedbl{},v,d): Menggambar lingkaran c dan diberi label “c”
+
+\hspace*{1.2em}\texttt{plotLabel} (label, P, V, d): menuliskan label pada posisi P
+
+Fungsi-fungsi Geometri Analitik (numerik maupun simbolik):
+
+\hspace*{1.2em}\texttt{turn(\allowbreak{}v,\allowbreak{} phi)\allowbreak{}}: memutar vektor v sejauh phi
+
+\hspace*{1.2em}\texttt{turnLeft(\allowbreak{}v)\allowbreak{}}: memutar vektor v ke kiri
+
+\hspace*{1.2em}\texttt{turnRight(\allowbreak{}v)\allowbreak{}}: memutar vektor v ke kanan
+
+\hspace*{1.2em}\texttt{normalize(\allowbreak{}v)\allowbreak{}}: normal vektor v
+
+\hspace*{1.2em}\texttt{crossProduct(\allowbreak{}v,\allowbreak{} w)\allowbreak{}}: hasil kali silang vektorv dan w.
+
+\hspace*{1.2em}\texttt{lineThrough(\allowbreak{}A,\allowbreak{} B)\allowbreak{}}: garis melalui A dan B, hasilnya \texttt{[\allowbreak{}a,\allowbreak{}b,\allowbreak{}c]\allowbreak{}} sdh. \texttt{ax+\allowbreak{}by=\allowbreak{}c}.
+
+\hspace*{1.2em}\texttt{lineWithDirection(\allowbreak{}A,\allowbreak{}v)\allowbreak{}}: garis melalui A searah vektor v
+
+\hspace*{1.2em}\texttt{getLineDirection(\allowbreak{}g)\allowbreak{}}: vektor arah (gradien) garis g
+
+\hspace*{1.2em}\texttt{getNormal(\allowbreak{}g)\allowbreak{}}: vektor normal (tegak lurus) garis g
+
+\hspace*{1.2em}\texttt{getPointOnLine(\allowbreak{}g)\allowbreak{}}: titik pada garis g
+
+\hspace*{1.2em}\texttt{perpendicular(\allowbreak{}A,\allowbreak{} g)\allowbreak{}}: garis melalui A tegak lurus garis g
+
+\hspace*{1.2em}parallel (A, g): garis melalui A sejajar garis g
+
+\hspace*{1.2em}\texttt{lineIntersection(\allowbreak{}g,\allowbreak{} h)\allowbreak{}}: titik potong garis g dan h
+
+\hspace*{1.2em}\texttt{projectToLine(\allowbreak{}A,\allowbreak{} g)\allowbreak{}}: proyeksi titik A pada garis g
+
+\hspace*{1.2em}\texttt{distance(\allowbreak{}A,\allowbreak{} B)\allowbreak{}}: jarak titik A dan B
+
+\hspace*{1.2em}\texttt{distanceSquared(\allowbreak{}A,\allowbreak{} B)\allowbreak{}}: kuadrat jarak A dan B
+
+\hspace*{1.2em}\texttt{quadrance(\allowbreak{}A,\allowbreak{} B)\allowbreak{}}: kuadrat jarak A dan B
+
+\hspace*{1.2em}\texttt{areaTriangle(\allowbreak{}A,\allowbreak{} B,\allowbreak{} C)\allowbreak{}}: luas segitiga ABC
+
+\hspace*{1.2em}\texttt{computeAngle(\allowbreak{}A,\allowbreak{} B,\allowbreak{} C)\allowbreak{}}: besar sudut \texttt{\textless{}ABC}
+
+\hspace*{1.2em}\texttt{angleBisector(\allowbreak{}A,\allowbreak{} B,\allowbreak{} C)\allowbreak{}}: garis bagi sudut \texttt{\textless{}ABC}
+
+\hspace*{1.2em}\texttt{circleWithCenter} (A, r): lingkaran dengan pusat A dan jari-jari r
+
+\hspace*{1.2em}\texttt{getCircleCenter(\allowbreak{}c)\allowbreak{}}: pusat lingkaran c
+
+\hspace*{1.2em}\texttt{getCircleRadius(\allowbreak{}c)\allowbreak{}}: jari-jari lingkaran c
+
+\hspace*{1.2em}\texttt{circleThrough(\allowbreak{}A,\allowbreak{}B,\allowbreak{}C)\allowbreak{}}: lingkaran melalui A, B, C
+
+\hspace*{1.2em}\texttt{middlePerpendicular(\allowbreak{}A,\allowbreak{} B)\allowbreak{}}: titik tengah AB
+
+\hspace*{1.2em}\texttt{lineCircleIntersections(\allowbreak{}g,\allowbreak{} c)\allowbreak{}}: titik potong garis g dan lingkaran c
+
+\hspace*{1.2em}\texttt{circleCircleIntersections} (c1, c2): titik potong lingkaran c1 dan c2
+
+\hspace*{1.2em}\texttt{planeThrough(\allowbreak{}A,\allowbreak{} B,\allowbreak{} C)\allowbreak{}}: bidang melalui titik A, B, C
+
+Fungsi-fungsi Khusus Untuk Geometri Simbolik:
+
+\hspace*{1.2em}\texttt{getLineEquation} (g,x,y): persamaan garis g dinyatakan dalam x dan y
+
+\hspace*{1.2em}\texttt{getHesseForm} (g,x,y,A): bentuk Hesse garis g dinyatakan dalam x dan y dengan titik A pada
+
+\hspace*{1.2em}sisi positif (kanan/atas) garis
+
+\hspace*{1.2em}\texttt{quad(\allowbreak{}A,\allowbreak{}B)\allowbreak{}}: kuadrat jarak AB
+
+\hspace*{1.2em}\texttt{spread(\allowbreak{}a,\allowbreak{}b,\allowbreak{}c)\allowbreak{}}: Spread segitiga dengan panjang sisi-sisi a,b,c, yakni \texttt{sin(\allowbreak{}alpha)\allowbreak{}\textasciicircum{}2} dengan
+
+\hspace*{1.2em}alpha sudut yang menghadap sisi a.
+
+\hspace*{1.2em}\texttt{crosslaw(\allowbreak{}a,\allowbreak{}b,\allowbreak{}c,\allowbreak{}sa)\allowbreak{}}: persamaan 3 quads dan 1 spread pada segitiga dengan panjang sisi a, b, c.
+
+\hspace*{1.2em}\texttt{triplespread(\allowbreak{}sa,\allowbreak{}sb,\allowbreak{}sc)\allowbreak{}}: persamaan 3 spread sa,sb,sc yang membentuk suatu segitiga
+
+\hspace*{1.2em}\texttt{doublespread(\allowbreak{}sa)\allowbreak{}}: Spread sudut rangkap Spread \texttt{2*\allowbreak{}phi}, dengan \texttt{sa=\allowbreak{}sin(\allowbreak{}phi)\allowbreak{}\textasciicircum{}2} spread a.
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh 1: Luas, Lingkaran Luar, Lingkaran Dalam Segitiga}
+\subsection*{Contoh 1: Luas, Lingkaran Luar, Lingkaran Dalam Segitiga}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Pada geometri analitik bidang, objek-objek geometri dinyatakan dengan koordinat. Sebuah titik P = (x,y) dinyatakan sebagai vektor \texttt{[\allowbreak{}x,\allowbreak{}y]\allowbreak{}}. Konsep-konsep dasar yang dipakai pada Contoh 1 adalah sebagai berikut.
+
+\begin{itemize}
+\item Garis dengan persamaan ax + by = c disimpan sebagai vektor \texttt{[\allowbreak{}a,\allowbreak{}b,\allowbreak{}c]\allowbreak{}} oleh geometry.e. Dua garis tegak lurus jika hasil kali gradiennya -1, dan garis yang tegak lurus garis g melalui titik A disebut garis tegak lurus dari A ke g. Titik potongnya dengan g adalah proyeksi A pada g.
+\item Jarak dua titik A = (x1,y1) dan B = (x2,y2) adalah \texttt{d(\allowbreak{}A,\allowbreak{}B)\allowbreak{} =\allowbreak{} akar(\allowbreak{}(\allowbreak{}x2-\allowbreak{}x1)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y2-\allowbreak{}y1)\allowbreak{}\textasciicircum{}2)\allowbreak{}}.
+\item Luas segitiga ABC dengan rumus determinan: L = (1/2) \texttt{\textbar{}x1(\allowbreak{}y2-\allowbreak{}y3)\allowbreak{} +\allowbreak{} x2(\allowbreak{}y3-\allowbreak{}y1)\allowbreak{} +\allowbreak{} x3(\allowbreak{}y1-\allowbreak{}y2)\allowbreak{}\textbar{}}.
+\item Lingkaran luar segitiga melalui ketiga titik sudutnya. Pusatnya adalah titik potong ketiga garis sumbu sisi, dan jari-jarinya R = abc/(4L).
+\item Lingkaran dalam segitiga menyinggung ketiga sisi. Pusatnya adalah titik potong ketiga garis bagi sudut, dan jari-jarinya r = L/s dengan s = (a+b+c)/2 adalah setengah keliling.
+\end{itemize}
+
+\emtmath{L=\frac{1}{2}\left|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)\right|,\qquad R=\frac{abc}{4L},\qquad r=\frac{L}{s}}
+
+Untuk menggambar objek-objek geometri, langkah pertama adalah menentukan rentang sumbu-sumbu koordinat. Semua objek geometri akan digambar pada satu bidang koordinat, sampai didefinisikan bidang koordinat yang baru. Pastikan geometry.e sudah dimuat sebelum memakai fungsi-fungsi geometri. Perintah load geometry aman dijalankan ulang kapan saja. Jika belum dimuat, EMT menampilkan galat “Function ... not found”.
+
+\begin{emtcode}
+load geometry;
+setPlotRange(-0.5,2.5,-0.5,2.5); // mendefinisikan bidang koordinat baru 
+\end{emtcode}
+
+Sekarang tentukan tiga titik dan gambarlah titik-titik tersebut.
+
+\begin{emtcode}
+A=[1,0]; plotPoint(A,"A"); // definisi dan gambar tiga titik
+B=[0,1]; plotPoint(B,"B");
+C=[2,2]; plotPoint(C,"C");
+\end{emtcode}
+
+Kemudian gambar tiga ruas garis.
+
+\begin{emtcode}
+plotSegment(A,B,"c"); // c=AB
+plotSegment(B,C,"a"); // a=BC
+plotSegment(A,C,"b"); // b=AC
+\end{emtcode}
+
+Fungsi-fungsi geometri mencakup fungsi untuk membuat garis dan lingkaran. Format garis adalah \texttt{[\allowbreak{}a,\allowbreak{}b,\allowbreak{}c]\allowbreak{}}, yang menyatakan garis dengan persamaan \texttt{ax+\allowbreak{}by=\allowbreak{}c}.
+
+\begin{emtcode}
+lineThrough(B,C) // garis yang melalui B dan C
+\end{emtcode}
+
+\begin{emtout}
+[-1,  2,  2]
+\end{emtout}
+
+Hitung garis yang tegak lurus BC dan melalui A.
+
+\begin{emtcode}
+h=perpendicular(A,lineThrough(B,C)); // garis h tegak lurus BC melalui A
+\end{emtcode}
+
+Kemudian cari titik potongnya dengan BC.
+
+\begin{emtcode}
+D=lineIntersection(h,lineThrough(B,C)); // D adalah titik potong h dan BC
+\end{emtcode}
+
+Gambar titik potong tersebut.
+
+\begin{emtcode}
+plotPoint(D,value=1); // koordinat D ditampilkan
+aspect(1); plotSegment(A,D): // tampilkan semua gambar hasil plot...()
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-001.png}
+
+Hitung luas ABC:
+
+\emtmath{L_{\triangle ABC}= \frac{1}{2}AD.BC.}
+
+\begin{emtcode}
+norm(A-D)*norm(B-C)/2 // AD=norm(A-D), BC=norm(B-C)
+\end{emtcode}
+
+\begin{emtout}
+1.5
+\end{emtout}
+
+Bandingkan dengan rumus determinan.
+
+\begin{emtcode}
+areaTriangle(A,B,C) // hitung luas segitiga langsung dengan fungsi
+\end{emtcode}
+
+\begin{emtout}
+1.5
+\end{emtout}
+
+Cara lain menghitung luas segitiga ABC:
+
+\begin{emtcode}
+distance(A,D)*distance(B,C)/2
+\end{emtcode}
+
+\begin{emtout}
+1.5
+\end{emtout}
+
+Besar sudut di titik C.
+
+\begin{emtcode}
+degprint(computeAngle(B,C,A))
+\end{emtcode}
+
+\begin{emtout}
+36°52'11.63''
+\end{emtout}
+
+Sekarang gambar lingkaran luar segitiga.
+
+\begin{emtcode}
+c=circleThrough(A,B,C); // lingkaran luar segitiga ABC
+R=getCircleRadius(c); // jari2 lingkaran luar 
+O=getCircleCenter(c); // titik pusat lingkaran c 
+plotPoint(O,"O"); // gambar titik "O"
+plotCircle(c,"Lingkaran luar segitiga ABC"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-002.png}
+
+Tampilkan koordinat titik pusat dan jari-jari lingkaran luar.
+
+\begin{emtcode}
+O, R
+\end{emtcode}
+
+\begin{emtout}
+[1.16667,  1.16667]
+1.17851130198
+\end{emtout}
+
+Sekarang akan digambar lingkaran dalam segitiga ABC. Titik pusat lingkaran dalam adalah titik potong garis-garis bagi sudut.
+
+\begin{emtcode}
+l=angleBisector(A,C,B); // garis bagi <ACB
+g=angleBisector(C,A,B); // garis bagi <CAB
+P=lineIntersection(l,g) // titik potong kedua garis bagi sudut
+\end{emtcode}
+
+\begin{emtout}
+[0.86038,  0.86038]
+\end{emtout}
+
+Tambahkan semuanya ke dalam gambar.
+
+\begin{emtcode}
+color(5); plotLine(l); plotLine(g); color(1); // gambar kedua garis bagi sudut
+plotPoint(P,"P"); // gambar titik potongnya
+r=norm(P-projectToLine(P,lineThrough(A,B))) // jari-jari lingkaran dalam
+\end{emtcode}
+
+\begin{emtout}
+0.509653732104
+\end{emtout}
+
+\begin{emtcode}
+plotCircle(circleWithCenter(P,r),"Lingkaran dalam segitiga ABC"): // gambar lingkaran dalam
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-003.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan}
+\subsection*{Latihan}
+
+\begin{enumerate}
+\item[1.] Tentukan ketiga titik singgung lingkaran dalam dengan sisi-sisi segitiga ABC.
+\item[2.] Gambar segitiga dengan titik-titik sudut ketiga titik singgung tersebut. Merupakan segitiga apakah itu?
+\item[3.] Hitung luas segitiga tersebut.
+\item[4.] Tunjukkan bahwa garis bagi sudut yang ke tiga juga melalui titik pusat lingkaran dalam.
+\item[5.] Gambar jari-jari lingkaran dalam.
+\item[6.] Hitung luas lingkaran luar dan luas lingkaran dalam segitiga ABC. Adakah hubungan antara luas kedua lingkaran tersebut dengan luas segitiga ABC?
+\end{enumerate}
+
+\phantomsection\addcontentsline{toc}{subsection}{Jawaban Latihan Contoh 1}
+\subsection*{Jawaban Latihan Contoh 1}
+
+Segitiga yang dipakai tetap \texttt{A(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}0,\allowbreak{}1)\allowbreak{}}, \texttt{C(\allowbreak{}2,\allowbreak{}2)\allowbreak{}}. Pertama gambar ulang segitiga, lingkaran luar, dan lingkaran dalamnya sebagai dasar untuk semua jawaban latihan. P adalah pusat lingkaran dalam, r jari-jarinya, O pusat lingkaran luar, dan R jari-jarinya.
+
+\begin{emtcode}
+setPlotRange(-0.5,2.5,-0.5,2.5); aspect(1); ...
+A=[1,0]; B=[0,1]; C=[2,2]; ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""); ...
+cLuar=circleThrough(A,B,C); R=getCircleRadius(cLuar); O=getCircleCenter(cLuar); ...
+P=lineIntersection(angleBisector(A,C,B),angleBisector(C,A,B)); ...
+r=norm(P-projectToLine(P,lineThrough(A,B))); ...
+plotCircle(cLuar,""); plotCircle(circleWithCenter(P,r),""); plotPoint(O,"O"); plotPoint(P,"P");
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 1: Titik singgung lingkaran dalam dengan sisi-sisi segitiga ABC}
+\subsection*{Latihan 1: Titik singgung lingkaran dalam dengan sisi-sisi segitiga ABC}
+
+Titik singgung adalah kaki garis tegak lurus dari pusat lingkaran dalam P ke setiap sisi, sehingga dapat dihitung dengan \texttt{projectToLine}.
+
+\begin{emtcode}
+T1=projectToLine(P,lineThrough(A,B)) // titik singgung pada sisi AB
+\end{emtcode}
+
+\begin{emtout}
+[0.5,  0.5]
+\end{emtout}
+
+\begin{emtcode}
+T2=projectToLine(P,lineThrough(B,C)) // titik singgung pada sisi BC
+\end{emtcode}
+
+\begin{emtout}
+[0.632456,  1.31623]
+\end{emtout}
+
+\begin{emtcode}
+T3=projectToLine(P,lineThrough(C,A)) // titik singgung pada sisi CA
+\end{emtcode}
+
+\begin{emtout}
+[1.31623,  0.632456]
+\end{emtout}
+
+Penjelasan hasil: titik-titik singgungnya adalah T1 = (0.5, 0.5), T2 = (0.6325, 1.3162), dan T3 = (1.3162, 0.6325). Ketiganya berjarak r = 0.5097 dari P.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 2: Segitiga dengan titik-titik sudut titik singgung}
+\subsection*{Latihan 2: Segitiga dengan titik-titik sudut titik singgung}
+
+\begin{emtcode}
+plotPoint(T1,"T1"); plotPoint(T2,"T2"); plotPoint(T3,"T3"); ...
+color(3); plotSegment(T1,T2,""); plotSegment(T2,T3,""); plotSegment(T3,T1,""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-004.png}
+
+\begin{emtcode}
+distance(T1,T2), distance(T2,T3), distance(T3,T1) // panjang sisi-sisinya
+\end{emtcode}
+
+\begin{emtout}
+0.826905214631
+0.966999966873
+0.826905214631
+\end{emtout}
+
+Penjelasan hasil: sisi-sisinya 0.8269, 0.9670, dan 0.8269, sehingga dua sisinya sama panjang. Segitiga ini disebut segitiga kontak (segitiga singgung), dan di sini berbentuk segitiga sama kaki dengan T1 sebagai titik puncak. Hal ini wajar karena segitiga ABC sendiri sama kaki (CA = CB \texttt{=\allowbreak{} akar(\allowbreak{}5)\allowbreak{}}), sehingga garis bagi sudut C adalah sumbu simetri seluruh gambar.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 3: Luas segitiga kontak}
+\subsection*{Latihan 3: Luas segitiga kontak}
+
+\begin{emtcode}
+abs(areaTriangle(T1,T2,T3)) // luas segitiga T1T2T3
+\end{emtcode}
+
+\begin{emtout}
+0.324341649025
+\end{emtout}
+
+Penjelasan hasil: luasnya 0.3243 satuan luas. Nilai mutlak diperlukan karena \texttt{areaTriangle} memberi nilai bertanda yang bergantung pada arah urutan titik.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 4: Garis bagi sudut ketiga melalui pusat lingkaran dalam}
+\subsection*{Latihan 4: Garis bagi sudut ketiga melalui pusat lingkaran dalam}
+
+Pusat P diperoleh dari garis bagi sudut C dan sudut A. Kita periksa bahwa garis bagi sudut B juga melalui P: substitusi P ke persamaan garis ax + by = c harus menghasilkan nol.
+
+\begin{emtcode}
+m=angleBisector(A,B,C); color(4); plotLine(m,""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-005.png}
+
+\begin{emtcode}
+m[1]*P[1]+m[2]*P[2]-m[3] // bernilai 0 jika P pada garis m
+\end{emtcode}
+
+\begin{emtout}
+0
+\end{emtout}
+
+Penjelasan hasil: hasilnya 0 (atau mendekati 0 dalam galat pembulatan, misalnya 1e-16), sehingga ketiga garis bagi sudut bertemu di satu titik, yaitu P. Ini sesuai teorema bahwa ketiga garis bagi sudut segitiga konkuren di pusat lingkaran dalam.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 5: Jari-jari lingkaran dalam}
+\subsection*{Latihan 5: Jari-jari lingkaran dalam}
+
+\begin{emtcode}
+color(5); plotSegment(P,T1,""); plotSegment(P,T2,""); plotSegment(P,T3,""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-006.png}
+
+Penjelasan hasil: ketiga ruas garis hijau dari P ke T1, T2, T3 adalah jari-jari lingkaran dalam, masing-masing tegak lurus sisi segitiga dan sama panjang 0.5097.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 6: Luas lingkaran luar dan luas lingkaran dalam}
+\subsection*{Latihan 6: Luas lingkaran luar dan luas lingkaran dalam}
+
+\begin{emtcode}
+L=abs(areaTriangle(A,B,C)); aa=distance(B,C); bb=distance(C,A); cc0=distance(A,B); s=(aa+bb+cc0)/2;
+pi*R^2, pi*r^2 // luas lingkaran luar dan lingkaran dalam
+\end{emtcode}
+
+\begin{emtout}
+4.36332312999
+0.81601903655
+\end{emtout}
+
+\begin{emtcode}
+r*s, L, aa*bb*cc0/(4*R) // L = r.s = abc/(4R)
+\end{emtcode}
+
+\begin{emtout}
+1.5
+1.5
+1.5
+\end{emtout}
+
+\begin{emtcode}
+R/r, norm(O-P)^2, R*(R-2*r) // R >= 2r dan OI^2 = R(R-2r) (rumus Euler)
+\end{emtcode}
+
+\begin{emtout}
+2.31237647787
+0.187623522129
+0.187623522129
+\end{emtout}
+
+Penjelasan hasil: luas lingkaran luar pi \texttt{R\textasciicircum{}2 =\allowbreak{} 4.3633} dan luas lingkaran dalam pi \texttt{r\textasciicircum{}2 =\allowbreak{} 0.8160}, dengan perbandingan \texttt{(\allowbreak{}R/\allowbreak{}r)\allowbreak{}\textasciicircum{}2 =\allowbreak{} 5.3471}. Hubungan dengan luas segitiga L = 1.5: L = r s = 1.5 dan L = abc/(4R) = 1.5. Selain itu R/r = 2.3124 yang lebih dari 2 (ketaksamaan Euler \texttt{R \textgreater{}=\allowbreak{}} 2r), dan jarak OI memenuhi \texttt{OI\textasciicircum{}2 =\allowbreak{} R(\allowbreak{}R -\allowbreak{} 2r)\allowbreak{} =\allowbreak{} 0.1876}.
+
+\emtmath{L=rs=\frac{abc}{4R},\qquad R\ge 2r,\qquad OI^2=R(R-2r)}
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 2: Geometri Simbolik}
+\section*{Contoh 2: Geometri Simbolik}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Dengan Maxima, perhitungan geometri dapat dilakukan secara simbolik sehingga hasilnya eksak (dalam bentuk pecahan dan akar) dan bahkan berlaku untuk koordinat umum seperti (x1,y1). Variabel simbolik didefinisikan dengan operator \texttt{\&=\allowbreak{}} dan hasilnya dapat ditampilkan dalam bentuk LaTeX dengan awalan \texttt{\$}. Fungsi \texttt{getLineEquation} dan \texttt{getCircleEquation} mengubah representasi \texttt{[\allowbreak{}a,\allowbreak{}b,\allowbreak{}c]\allowbreak{}} menjadi persamaan dalam x dan y. Hasil numerik dapat diperoleh kembali dengan mengevaluasi variabel simbolik, misalnya \texttt{P(\allowbreak{})\allowbreak{}}.
+
+Dua garis dengan gradien m1 dan m2 saling tegak lurus jika dan hanya jika m1 m2 = -1. Garis sumbu ruas garis AB adalah tempat kedudukan titik-titik yang berjarak sama ke A dan ke B, sehingga garis ini melalui titik tengah AB dan tegak lurus AB.
+
+\emtmath{m_1\cdot m_2=-1 \iff g\perp h}
+
+Kita dapat menghitung geometri secara eksak dan simbolik dengan Maxima.
+
+File geometry.e menyediakan fungsi-fungsi yang sama (dan lebih banyak) di Maxima. Namun, sekarang kita dapat melakukan perhitungan simbolik.
+
+\begin{emtcode}
+load geometry;
+A &= [1,0]; B &= [0,1]; C &= [2,2]; // menentukan tiga titik A, B, C
+\end{emtcode}
+
+Fungsi-fungsi untuk garis dan lingkaran bekerja sama seperti fungsi-fungsi Euler, tetapi menghasilkan perhitungan simbolik.
+
+\begin{emtcode}
+c &= lineThrough(B,C) // c=BC
+\end{emtcode}
+
+\begin{emtout}
+                             [- 1, 2, 2]
+\end{emtout}
+
+Kita dapat dengan mudah memperoleh persamaan suatu garis.
+
+\begin{emtcode}
+$getLineEquation(c,x,y), $solve(%,y) | expand // persamaan garis c
+\end{emtcode}
+
+\emtmath{2\,y-x=2}
+
+\emtmath{\left[ y=\frac{x}{2}+1 \right]}
+
+\begin{emtcode}
+$getLineEquation(lineThrough([x1,y1],[x2,y2]),x,y), $solve(%,y) // persamaan garis melalui(x1, y1) dan (x2, y2)
+\end{emtcode}
+
+\emtmath{x\,\left({\it y_1}-{\it y_2}\right)+\left({\it x_2}-{\it x_1}  \right)\,y={\it x_1}\,\left({\it y_1}-{\it y_2}\right)+\left(  {\it x_2}-{\it x_1}\right)\,{\it y_1}}
+
+\emtmath{\left[ y=\frac{-\left({\it x_1}-x\right)\,{\it y_2}-\left(x-  {\it x_2}\right)\,{\it y_1}}{{\it x_2}-{\it x_1}} \right]}
+
+\begin{emtcode}
+$getLineEquation(lineThrough(A,[x1,y1]),x,y) // persamaan garis melalui A dan (x1, y1)
+\end{emtcode}
+
+\emtmath{\left({\it x_1}-1\right)\,y-x\,{\it y_1}=-{\it y_1}}
+
+\begin{emtcode}
+h &= perpendicular(A,lineThrough(B,C)) // h melalui A tegak lurus BC
+\end{emtcode}
+
+\begin{emtout}
+                              [2, 1, 2]
+\end{emtout}
+
+\begin{emtcode}
+Q &= lineIntersection(c,h) // Q titik potong garis c=BC dan h
+\end{emtcode}
+
+\begin{emtout}
+                                 2  6
+                                [-, -]
+                                 5  5
+\end{emtout}
+
+\begin{emtcode}
+$projectToLine(A,lineThrough(B,C)) // proyeksi A pada BC
+\end{emtcode}
+
+\emtmath{\left[ \frac{2}{5} , \frac{6}{5} \right]}
+
+\begin{emtcode}
+$distance(A,Q) // jarak AQ
+\end{emtcode}
+
+\emtmath{\frac{3}{\sqrt{5}}}
+
+\begin{emtcode}
+cc &= circleThrough(A,B,C); $cc // (titik pusat dan jari-jari) lingkaran melalui A, B, C
+\end{emtcode}
+
+\emtmath{\left[ \frac{7}{6} , \frac{7}{6} , \frac{5}{3\,\sqrt{2}} \right]}
+
+\begin{emtcode}
+r&=getCircleRadius(cc); $r , $float(r) // tampilkan nilai jari-jari
+\end{emtcode}
+
+\emtmath{\frac{5}{3\,\sqrt{2}}}
+
+\emtmath{1.178511301977579}
+
+\begin{emtcode}
+$computeAngle(A,C,B) // nilai <ACB
+\end{emtcode}
+
+\emtmath{\arccos \left(\frac{4}{5}\right)}
+
+\begin{emtcode}
+$solve(getLineEquation(angleBisector(A,C,B),x,y),y)[1] // persamaan garis bagi <ACB
+\end{emtcode}
+
+\emtmath{y=x}
+
+\begin{emtcode}
+P &= lineIntersection(angleBisector(A,C,B),angleBisector(C,B,A)); $P // titik potong 2 garis bagi sudut
+\end{emtcode}
+
+\emtmath{\left[ \frac{\sqrt{2}\,\sqrt{5}+2}{6} , \frac{\sqrt{2}\,\sqrt{5}+2  }{6} \right]}
+
+\begin{emtcode}
+P() // hasilnya sama dengan perhitungan sebelumnya
+\end{emtcode}
+
+\begin{emtout}
+[0.86038,  0.86038]
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Titik Potong Garis dan Lingkaran}
+\subsection*{Titik Potong Garis dan Lingkaran}
+
+Tentu saja, kita juga dapat memotongkan garis dengan lingkaran, dan lingkaran dengan lingkaran.
+
+\begin{emtcode}
+A &:= [1,0]; c=circleWithCenter(A,4);
+B &:= [1,2]; C &:= [2,1]; l=lineThrough(B,C);
+setPlotRange(5); plotCircle(c); plotLine(l);
+\end{emtcode}
+
+Titik potong suatu garis dengan lingkaran menghasilkan dua titik dan banyaknya titik potong.
+
+\begin{emtcode}
+{P1,P2,f}=lineCircleIntersections(l,c);
+P1, P2, f
+\end{emtcode}
+
+\begin{emtout}
+[4.64575,  -1.64575]
+[-0.645751,  3.64575]
+2
+\end{emtout}
+
+\begin{emtcode}
+plotPoint(P1); plotPoint(P2):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-020.png}
+
+Hal yang sama dilakukan di Maxima.
+
+\begin{emtcode}
+c &= circleWithCenter(A,4) // lingkaran dengan pusat A jari-jari 4
+\end{emtcode}
+
+\begin{emtout}
+                              [1, 0, 4]
+\end{emtout}
+
+\begin{emtcode}
+l &= lineThrough(B,C) // garis l melalui B dan C
+\end{emtcode}
+
+\begin{emtout}
+                              [1, 1, 3]
+\end{emtout}
+
+\begin{emtcode}
+$lineCircleIntersections(l,c) | radcan, // titik potong lingkaran c dan garis l
+\end{emtcode}
+
+\emtmath{\left[ \left[ \sqrt{7}+2 , 1-\sqrt{7} \right]  , \left[ 2-\sqrt{7}   , \sqrt{7}+1 \right]  \right]}
+
+Akan ditunjukkan bahwa sudut-sudut yang menghadap busur yang sama adalah sama besar.
+
+\begin{emtcode}
+C=A+normalize([-2,-3])*4; plotPoint(C); plotSegment(P1,C); plotSegment(P2,C);
+degprint(computeAngle(P1,C,P2))
+\end{emtcode}
+
+\begin{emtout}
+69°17'42.68''
+\end{emtout}
+
+\begin{emtcode}
+C=A+normalize([-4,-3])*4; plotPoint(C); plotSegment(P1,C); plotSegment(P2,C);
+degprint(computeAngle(P1,C,P2))
+\end{emtcode}
+
+\begin{emtout}
+69°17'42.68''
+\end{emtout}
+
+\begin{emtcode}
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-022.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Garis Sumbu}
+\subsection*{Garis Sumbu}
+
+Berikut adalah langkah-langkah menggambar garis sumbu ruas garis AB:
+
+\begin{enumerate}
+\item[1.] Gambar lingkaran dengan pusat A melalui B.
+\item[2.] Gambar lingkaran dengan pusat B melalui A.
+\item[3.] Tarik garis melalui kedua titik potong kedua lingkaran tersebut. Garis ini merupakan garis sumbu (melalui titik tengah dan tegak lurus) AB.
+\end{enumerate}
+
+\begin{emtcode}
+A=[2,2]; B=[-1,-2];
+c1=circleWithCenter(A,distance(A,B));
+c2=circleWithCenter(B,distance(A,B));
+{P1,P2,f}=circleCircleIntersections(c1,c2);
+l=lineThrough(P1,P2);
+setPlotRange(5); plotCircle(c1); plotCircle(c2);
+plotPoint(A); plotPoint(B); plotSegment(A,B); plotLine(l):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-023.png}
+
+Selanjutnya, kita lakukan hal yang sama di Maxima dengan koordinat umum.
+
+\begin{emtcode}
+A &= [a1,a2]; B &= [b1,b2];
+c1 &= circleWithCenter(A,distance(A,B));
+c2 &= circleWithCenter(B,distance(A,B));
+P &= circleCircleIntersections(c1,c2); P1 &= P[1]; P2 &= P[2];
+\end{emtcode}
+
+Persamaan titik-titik potongnya cukup rumit. Namun kita dapat menyederhanakannya jika diselesaikan untuk y.
+
+\begin{emtcode}
+g &= getLineEquation(lineThrough(P1,P2),x,y);
+$solve(g,y)
+\end{emtcode}
+
+\emtmath{\left[ y=\frac{-\left(2\,{\it b_1}-2\,{\it a_1}\right)\,x+{\it b_2}  ^2+{\it b_1}^2-{\it a_2}^2-{\it a_1}^2}{2\,{\it b_2}-2\,{\it a_2}}   \right]}
+
+Hasil ini memang sama dengan garis sumbu yang dihitung dengan cara yang sama sekali berbeda.
+
+\begin{emtcode}
+$solve(getLineEquation(middlePerpendicular(A,B),x,y),y)
+\end{emtcode}
+
+\emtmath{\left[ y=\frac{-\left(2\,{\it b_1}-2\,{\it a_1}\right)\,x+{\it b_2}  ^2+{\it b_1}^2-{\it a_2}^2-{\it a_1}^2}{2\,{\it b_2}-2\,{\it a_2}}   \right]}
+
+\begin{emtcode}
+h &=getLineEquation(lineThrough(A,B),x,y);
+$solve(h,y)
+\end{emtcode}
+
+\emtmath{\left[ y=\frac{\left({\it b_2}-{\it a_2}\right)\,x-{\it a_1}\,  {\it b_2}+{\it a_2}\,{\it b_1}}{{\it b_1}-{\it a_1}} \right]}
+
+Perhatikan hasil kali gradien garis g dan h adalah:
+
+\emtmath{\frac{-(b_1-a_1)}{(b_2-a_2)}\times \frac{(b_2-a_2)}{(b_1-a_1)} = -1.}
+
+Artinya kedua garis tegak lurus.
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 2, perhitungan yang sama dengan Contoh 1 dilakukan secara simbolik. Hasilnya eksak: garis BC adalah -x + 2y = 2 atau y = x/2 + 1, kaki garis tinggi dari A adalah (2/5, 6/5) dengan jarak AQ \texttt{=\allowbreak{} 3/\allowbreak{}akar(\allowbreak{}5)\allowbreak{}}, pusat lingkaran luar (7/6, 7/6) dengan jari-jari 5/(3 \texttt{akar(\allowbreak{}2)\allowbreak{}}) kira-kira 1.1785, dan pusat lingkaran dalam sama dengan hasil numerik (0.8604, 0.8604). Garis sumbu AB yang dibentuk dari dua lingkaran berpotongan terbukti sama dengan garis sumbu hasil fungsi \texttt{middlePerpendicular}, dan hasil kali gradiennya dengan garis AB adalah -1 sehingga tegak lurus.
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 3: Rumus Heron}
+\section*{Contoh 3: Rumus Heron}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Rumus Heron menyatakan luas segitiga dari panjang sisi-sisinya saja. Jika s adalah setengah keliling, maka
+
+\emtmath{L=\sqrt{s(s-a)(s-b)(s-c)},\quad s=\frac{a+b+c}{2}}
+
+Rumus ini diturunkan dengan menempatkan C di \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, B di (a,0), dan A di (x,y). Luas segitiga adalah (1/2) a y dengan y diperoleh dari sistem \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} b\textasciicircum{}2} dan \texttt{(\allowbreak{}x-\allowbreak{}a)\allowbreak{}\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 =\allowbreak{} c\textasciicircum{}2}. Beberapa fakta lain yang dibuktikan pada contoh ini: tempat kedudukan titik C dengan b + c = d konstan adalah sebuah ellips dengan fokus A dan B; di antara semua segitiga dengan keliling tetap, luas maksimum dicapai oleh segitiga sama sisi; dan jari-jari lingkaran luar memenuhi aturan sinus \texttt{a/\allowbreak{}sin(\allowbreak{}alpha)\allowbreak{} =\allowbreak{}} 2R.
+
+\emtmath{\frac{a}{\sin\alpha}=\frac{b}{\sin\beta}=\frac{c}{\sin\gamma}=2R}
+
+Rumus Heron menyatakan bahwa luas segitiga dengan panjang sisi-sisi a, b dan c adalah:
+
+\emtmath{L = \sqrt{s(s-a)(s-b)(s-c)}\quad \text{ dengan } s=(a+b+c)/2,}
+
+atau bisa ditulis dalam bentuk lain:
+
+\emtmath{L = \frac{1}{4}\sqrt{(a+b+c)(b+c-a)(a+c-b)(a+b-c)}}
+
+Untuk membuktikan hal ini kita misalkan \texttt{C(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}a,\allowbreak{}0)\allowbreak{}} dan \texttt{A(\allowbreak{}x,\allowbreak{}y)\allowbreak{}}, \texttt{b=\allowbreak{}AC}, \texttt{c=\allowbreak{}AB}. Luas segitiga ABC adalah
+
+\emtmath{L_{\triangle ABC}=\frac{1}{2}a\times y.}
+
+Nilai y didapat dengan menyelesaikan sistem persamaan:
+
+\emtmath{x^2+y^2=b^2, \quad (x-a)^2+y^2=c^2.}
+
+\begin{emtcode}
+load geometry;
+\end{emtcode}
+
+Hapus nilai simbolik sisa dari Contoh 2 (misalnya c = garis BC) agar tidak mengganggu perhitungan di bawah, yang memakai a, b, c, x, y sebagai variabel bebas.
+
+\begin{emtcode}
+&remvalue(a,b,c,x,y,sol,ysol);
+setPlotRange(-1,10,-1,8); plotPoint([0,0], "C(0,0)"); plotPoint([5.5,0], "B(a,0)");  ...
+plotPoint([7.5,6], "A(x,y)");
+plotSegment([0,0],[5.5,0], "a",25); plotSegment([5.5,0],[7.5,6],"c",15);  ...
+plotSegment([0,0],[7.5,6],"b",25); 
+plotSegment([7.5,6],[7.5,0],"t=y",25):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-027.png}
+
+\begin{emtcode}
+&assume(a>0); sol &= solve([x^2+y^2=b^2,(x-a)^2+y^2=c^2],[x,y])
+\end{emtcode}
+
+\begin{emtout}
+                 2    2    2
+              - c  + b  + a
+        [[x = --------------, y = 
+                   2 a
+          4      2  2      2  2    4      2  2    4
+  sqrt(- c  + 2 b  c  + 2 a  c  - b  + 2 a  b  - a )
+- --------------------------------------------------], 
+                         2 a
+        2    2    2
+     - c  + b  + a
+[x = --------------, y = 
+          2 a
+        4      2  2      2  2    4      2  2    4
+sqrt(- c  + 2 b  c  + 2 a  c  - b  + 2 a  b  - a )
+--------------------------------------------------]]
+                       2 a
+\end{emtout}
+
+Ambil solusi untuk y.
+
+\begin{emtcode}
+ysol &= y with sol[2][2]; $'y=sqrt(factor(ysol^2))
+\end{emtcode}
+
+\emtmath{y=\frac{\sqrt{\left(-c+b+a\right)\,\left(c-b+a\right)\,\left(c+b-a  \right)\,\left(c+b+a\right)}}{2\,a}}
+
+Kita memperoleh rumus Heron. Fungsi ini diberi nama Heron (bukan H) agar tidak bentrok dengan titik tinggi H pada Contoh 4.
+
+\begin{emtcode}
+function Heron(a,b,c) &= sqrt(factor((ysol*a/2)^2)); $'Heron(a,b,c)=Heron(a,b,c)
+\end{emtcode}
+
+\emtmath{{\it Heron}\left(a , b , c\right)=\frac{\sqrt{\left(-c+b+a\right)\,  \left(c-b+a\right)\,\left(c+b-a\right)\,\left(c+b+a\right)}}{4}}
+
+\begin{emtcode}
+$'Luas=Heron(2,5,6) // luas segitiga dengan panjang sisi-sisi 2, 5, 6
+\end{emtcode}
+
+\emtmath{{\it Luas}=\frac{3\,\sqrt{39}}{4}}
+
+Tentu saja, setiap segitiga siku-siku adalah kasus yang sudah terkenal.
+
+\begin{emtcode}
+Heron(3,4,5) //luas segitiga siku-siku dengan panjang sisi 3, 4, 5
+\end{emtcode}
+
+\begin{emtout}
+6
+\end{emtout}
+
+Jelas juga bahwa ini adalah segitiga dengan luas maksimum untuk dua sisi 3 dan 4.
+
+\begin{emtcode}
+aspect (1.5); plot2d(&Heron(3,4,x),1,7): // Kurva luas segitiga dengan panjang sisi 3, 4, x (1<= x <=7)
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-031.png}
+
+Kasus umumnya juga dapat dikerjakan.
+
+\begin{emtcode}
+$solve(diff(Heron(a,b,c)^2,c)=0,c)
+\end{emtcode}
+
+\emtmath{\left[ c=-\sqrt{b^2+a^2} , c=\sqrt{b^2+a^2} , c=0 \right]}
+
+Sekarang kita cari himpunan semua titik yang memenuhi \texttt{b+\allowbreak{}c=\allowbreak{}d} untuk suatu konstanta d. Sudah diketahui bahwa himpunan ini berupa ellips.
+
+\begin{emtcode}
+s1 &= subst(d-c,b,sol[2]); $s1
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{\left(d-c\right)^2-c^2+a^2}{2\,a} , y=\frac{\sqrt{-  \left(d-c\right)^4+2\,c^2\,\left(d-c\right)^2+2\,a^2\,\left(d-c  \right)^2-c^4+2\,a^2\,c^2-a^4}}{2\,a} \right]}
+
+Dan jadikan fungsi dari hasil ini.
+
+\begin{emtcode}
+function fx(a,c,d) &= rhs(s1[1]); $fx(a,c,d), function fy(a,c,d) &= rhs(s1[2]); $fy(a,c,d)
+\end{emtcode}
+
+\emtmath{\frac{\left(d-c\right)^2-c^2+a^2}{2\,a}}
+
+\emtmath{\frac{\sqrt{-\left(d-c\right)^4+2\,c^2\,\left(d-c\right)^2+2\,a^2\,  \left(d-c\right)^2-c^4+2\,a^2\,c^2-a^4}}{2\,a}}
+
+Sekarang kita dapat menggambar himpunan tersebut. Sisi b berubah dari 1 sampai 4. Sudah diketahui bahwa kita memperoleh sebuah ellips.
+
+\begin{emtcode}
+aspect(1); plot2d(&fx(3,x,5),&fy(3,x,5),xmin=1,xmax=4,square=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-036.png}
+
+Kita dapat memeriksa persamaan umum ellips ini, yaitu
+
+\emtmath{\frac{(x-x_m)^2}{u^2}+\frac{(y-y_m)}{v^2}=1,}
+
+dengan (xm,ym) adalah titik pusat, dan u dan v adalah setengah sumbu-sumbunya.
+
+\begin{emtcode}
+$ratsimp((fx(a,c,d)-a/2)^2/u^2+fy(a,c,d)^2/v^2 with [u=d/2,v=sqrt(d^2-a^2)/2])
+\end{emtcode}
+
+\emtmath{1}
+
+Kita melihat bahwa tinggi, dan dengan demikian luas segitiga, maksimum untuk \texttt{x=\allowbreak{}0}. Jadi luas segitiga dengan \texttt{a+\allowbreak{}b+\allowbreak{}c=\allowbreak{}d} maksimum jika segitiga tersebut sama sisi. Kita ingin menurunkannya secara analitik.
+
+\begin{emtcode}
+eqns &= [diff(Heron(a,b,d-(a+b))^2,a)=0,diff(Heron(a,b,d-(a+b))^2,b)=0]; $eqns
+\end{emtcode}
+
+\emtmath{\left[ \frac{d\,\left(d-2\,a\right)\,\left(d-2\,b\right)}{8}-\frac{  \left(-d+2\,b+2\,a\right)\,d\,\left(d-2\,b\right)}{8}=0 , \frac{d\,  \left(d-2\,a\right)\,\left(d-2\,b\right)}{8}-\frac{\left(-d+2\,b+2\,  a\right)\,d\,\left(d-2\,a\right)}{8}=0 \right]}
+
+Kita memperoleh beberapa minimum, yang berkaitan dengan segitiga yang salah satu sisinya 0, dan solusi \texttt{a=\allowbreak{}b=\allowbreak{}c=\allowbreak{}d/\allowbreak{}3}.
+
+\begin{emtcode}
+$solve(eqns,[a,b])
+\end{emtcode}
+
+\emtmath{\left[ \left[ a=\frac{d}{3} , b=\frac{d}{3} \right]  , \left[ a=0   , b=\frac{d}{2} \right]  , \left[ a=\frac{d}{2} , b=0 \right]  ,   \left[ a=\frac{d}{2} , b=\frac{d}{2} \right]  \right]}
+
+Ada juga metode Lagrange, yaitu memaksimumkan \texttt{Heron(\allowbreak{}a,\allowbreak{}b,\allowbreak{}c)\allowbreak{}\textasciicircum{}2} terhadap kendala \texttt{a+\allowbreak{}b+\allowbreak{}c=\allowbreak{}d}.
+
+\begin{emtcode}
+&solve([diff(Heron(a,b,c)^2,a)=la,diff(Heron(a,b,c)^2,b)=la, ...
+  diff(Heron(a,b,c)^2,c)=la,a+b+c=d],[a,b,c,la])
+\end{emtcode}
+
+\begin{emtout}
+                     d      d
+        [[a = 0, b = -, c = -, la = 0], 
+                     2      2
+     d             d                d      d
+[a = -, b = 0, c = -, la = 0], [a = -, b = -, c = 0, la = 0], 
+     2             2                2      2
+                            3
+     d      d      d       d
+[a = -, b = -, c = -, la = ---]]
+     3      3      3       108
+\end{emtout}
+
+Kita dapat membuat gambar dari situasi ini.
+
+\begin{emtcode}
+
+\end{emtcode}
+
+Pertama tentukan titik-titik di Maxima.
+
+\begin{emtcode}
+A &= at([x,y],sol[2]); $A
+\end{emtcode}
+
+\emtmath{\left[ \frac{-c^2+b^2+a^2}{2\,a} , \frac{\sqrt{-c^4+2\,b^2\,c^2+2\,  a^2\,c^2-b^4+2\,a^2\,b^2-a^4}}{2\,a} \right]}
+
+\begin{emtcode}
+B &= [0,0]; $B, C &= [a,0]; $C
+\end{emtcode}
+
+\emtmath{\left[ 0 , 0 \right]}
+
+\emtmath{\left[ a , 0 \right]}
+
+Kemudian tentukan rentang gambar dan gambarlah titik-titiknya.
+
+\begin{emtcode}
+setPlotRange(0,5,-2,3); ...
+a=4; b=3; c=2; ...
+plotPoint(mxmeval("B"),"B"); plotPoint(mxmeval("C"),"C"); ...
+plotPoint(mxmeval("A"),"A"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-043.png}
+
+Gambar ruas-ruas garisnya.
+
+\begin{emtcode}
+plotSegment(mxmeval("A"),mxmeval("C")); ...
+plotSegment(mxmeval("B"),mxmeval("C")); ...
+plotSegment(mxmeval("B"),mxmeval("A")):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-044.png}
+
+Hitung garis sumbu di Maxima.
+
+\begin{emtcode}
+h &= middlePerpendicular(A,B); g &= middlePerpendicular(B,C);
+\end{emtcode}
+
+Dan pusat lingkaran luar.
+
+\begin{emtcode}
+U &= lineIntersection(h,g);
+\end{emtcode}
+
+Kita memperoleh rumus jari-jari lingkaran luar.
+
+\begin{emtcode}
+&assume(a>0,b>0,c>0); $distance(U,B) | radcan
+\end{emtcode}
+
+\emtmath{\frac{i\,a\,b\,c}{\sqrt{c-b-a}\,\sqrt{c-b+a}\,\sqrt{c+b-a}\,\sqrt{c  +b+a}}}
+
+Tambahkan ini ke gambar.
+
+\begin{emtcode}
+plotPoint(U()); ...
+plotCircle(circleWithCenter(mxmeval("U"),mxmeval("distance(U,C)"))):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-046.png}
+
+Dengan geometri, kita turunkan rumus sederhana
+
+\emtmath{\frac{a}{\sin(\alpha)}=2r}
+
+untuk jari-jari lingkaran luar. Kita dapat memeriksa kebenarannya dengan Maxima. Maxima hanya akan memfaktorkannya jika dikuadratkan.
+
+\begin{emtcode}
+$c^2/sin(computeAngle(A,B,C))^2  | factor
+\end{emtcode}
+
+\emtmath{-\frac{4\,a^2\,b^2\,c^2}{\left(c-b-a\right)\,\left(c-b+a\right)\,  \left(c+b-a\right)\,\left(c+b+a\right)}}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 3 diperoleh rumus Heron \texttt{L =\allowbreak{} akar(\allowbreak{}(\allowbreak{}a+\allowbreak{}b+\allowbreak{}c)\allowbreak{}(\allowbreak{}-\allowbreak{}a+\allowbreak{}b+\allowbreak{}c)\allowbreak{}(\allowbreak{}a-\allowbreak{}b+\allowbreak{}c)\allowbreak{}(\allowbreak{}a+\allowbreak{}b-\allowbreak{}c)\allowbreak{})\allowbreak{}/\allowbreak{}4}, misalnya luas segitiga sisi 2, 5, 6 adalah \texttt{3 akar(\allowbreak{}39)\allowbreak{}/\allowbreak{}4} dan segitiga siku-siku 3, 4, 5 berluas 6. Pada keliling tetap, luas maksimum dicapai jika a = b = c = d/3 (segitiga sama sisi). Tempat kedudukan titik A untuk b + c = d konstan berupa ellips, dan jari-jari lingkaran luar memenuhi \texttt{a/\allowbreak{}sin(\allowbreak{}alpha)\allowbreak{} =\allowbreak{}} 2R.
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 4: Garis Euler dan Parabola}
+\section*{Contoh 4: Garis Euler dan Parabola}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Pada setiap segitiga yang bukan sama sisi, titik berat G, pusat lingkaran luar O, dan titik tinggi (ortosentrum) H terletak pada satu garis, yaitu garis Euler. Titik berat membagi ruas OH dengan perbandingan OG : GH = 1 : 2, sehingga MH = 2 MO dengan M = G. Titik berat dihitung dengan rata-rata koordinat titik sudut:
+
+\emtmath{G=\frac{A+B+C}{3},\qquad \overrightarrow{OH}=3\,\overrightarrow{OG}}
+
+Parabola didefinisikan sebagai tempat kedudukan titik-titik yang berjarak sama ke sebuah titik tetap (fokus) dan ke sebuah garis tetap (garis arah atau direktriks). Bentuk Hesse suatu garis memberikan jarak berarah titik ke garis tersebut, sehingga persamaan parabola dapat dituliskan sebagai selisih jarak ke garis dan jarak ke fokus sama dengan nol.
+
+Garis Euler adalah garis yang ditentukan dari sembarang segitiga yang bukan segitiga sama sisi. Garis ini merupakan garis pusat segitiga, yang melalui beberapa titik penting segitiga, termasuk titik tinggi (ortosentrum), titik pusat lingkaran luar, titik berat, titik Exeter, dan titik pusat lingkaran sembilan titik segitiga.
+
+Sebagai demonstrasi, kita hitung dan gambar garis Euler pada suatu segitiga.
+
+Pertama, kita definisikan titik-titik sudut segitiga di Euler. Kita memakai definisi yang tampak pada ekspresi simbolik.
+
+\begin{emtcode}
+load geometry;
+A::=[-1,-1]; B::=[2,0]; C::=[1,2];
+\end{emtcode}
+
+Untuk menggambar objek geometri, kita siapkan area gambar dan menambahkan titik-titik ke dalamnya. Semua gambar objek geometri ditambahkan ke gambar yang sedang aktif.
+
+\begin{emtcode}
+setPlotRange(3); plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C");
+\end{emtcode}
+
+Kita juga dapat menambahkan sisi-sisi segitiga.
+
+\begin{emtcode}
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-048.png}
+
+Berikut luas segitiga dengan rumus determinan. Tentu saja, kita harus mengambil nilai mutlak dari hasil ini.
+
+\begin{emtcode}
+$areaTriangle(A,B,C)
+\end{emtcode}
+
+\emtmath{-\frac{7}{2}}
+
+Kita dapat menghitung koefisien sisi c.
+
+\begin{emtcode}
+c &= lineThrough(A,B)
+\end{emtcode}
+
+\begin{emtout}
+                            [- 1, 3, - 2]
+\end{emtout}
+
+Dan juga memperoleh rumus untuk garis ini.
+
+\begin{emtcode}
+$getLineEquation(c,x,y)
+\end{emtcode}
+
+\emtmath{3\,y-x=-2}
+
+Untuk bentuk Hesse, kita perlu menentukan sebuah titik sehingga titik tersebut berada di sisi positif bentuk Hesse. Memasukkan titik tersebut menghasilkan jarak positif ke garis.
+
+\begin{emtcode}
+$getHesseForm(c,x,y,C), $at(%,[x=C[1],y=C[2]])
+\end{emtcode}
+
+\emtmath{\frac{3\,y-x+2}{\sqrt{10}}}
+
+\emtmath{\frac{7}{\sqrt{10}}}
+
+Sekarang kita hitung lingkaran luar segitiga ABC.
+
+\begin{emtcode}
+LL &= circleThrough(A,B,C); $getCircleEquation(LL,x,y)
+\end{emtcode}
+
+\emtmath{\left(y-\frac{5}{14}\right)^2+\left(x-\frac{3}{14}\right)^2=\frac{  325}{98}}
+
+\begin{emtcode}
+O &= getCircleCenter(LL); $O
+\end{emtcode}
+
+\emtmath{\left[ \frac{3}{14} , \frac{5}{14} \right]}
+
+Gambar lingkaran dan pusatnya. Cu dan U bersifat simbolik. Kita evaluasi ekspresi-ekspresi ini untuk Euler.
+
+\begin{emtcode}
+plotCircle(LL()); plotPoint(O(),"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-055.png}
+
+Kita dapat menghitung titik potong garis-garis tinggi pada ABC (ortosentrum) secara numerik dengan perintah berikut.
+
+\begin{emtcode}
+H &= lineIntersection(perpendicular(A,lineThrough(C,B)),...
+ perpendicular(B,lineThrough(A,C))); $H
+\end{emtcode}
+
+\emtmath{\left[ \frac{11}{7} , \frac{2}{7} \right]}
+
+Sekarang kita dapat menghitung garis Euler segitiga.
+
+\begin{emtcode}
+el &= lineThrough(H,O); $getLineEquation(el,x,y)
+\end{emtcode}
+
+\emtmath{-\frac{19\,y}{14}-\frac{x}{14}=-\frac{1}{2}}
+
+Tambahkan ke gambar.
+
+\begin{emtcode}
+plotPoint(H(),"H"); plotLine(el(),"Garis Euler"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-058.png}
+
+Titik berat seharusnya berada pada garis ini.
+
+\begin{emtcode}
+M &= (A+B+C)/3; $getLineEquation(el,x,y) with [x=M[1],y=M[2]]
+\end{emtcode}
+
+\emtmath{-\frac{1}{2}=-\frac{1}{2}}
+
+\begin{emtcode}
+plotPoint(M(),"M"): // titik berat
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-060.png}
+
+Teori menyatakan \texttt{MH=\allowbreak{}2*\allowbreak{}MO}. Kita perlu menyederhanakan dengan radcan untuk memperolehnya.
+
+\begin{emtcode}
+$distance(M,H)/distance(M,O)|radcan
+\end{emtcode}
+
+\emtmath{2}
+
+Fungsi-fungsi ini juga mencakup fungsi untuk sudut.
+
+\begin{emtcode}
+$computeAngle(A,C,B), degprint(%())
+\end{emtcode}
+
+\emtmath{\arccos \left(\frac{4}{\sqrt{5}\,\sqrt{13}}\right)}
+
+\begin{emtout}
+60°15'18.43''
+\end{emtout}
+
+Persamaan untuk titik pusat lingkaran dalam tidak terlalu sederhana.
+
+\begin{emtcode}
+Q &= lineIntersection(angleBisector(A,C,B),angleBisector(C,B,A))|radcan; $Q
+\end{emtcode}
+
+\emtmath{\left[ \frac{\left(2^{\frac{3}{2}}+1\right)\,\sqrt{5}\,\sqrt{13}-15  \,\sqrt{2}+3}{14} , \frac{\left(\sqrt{2}-3\right)\,\sqrt{5}\,\sqrt{  13}+5\,2^{\frac{3}{2}}+5}{14} \right]}
+
+Mari kita hitung juga ekspresi untuk jari-jari lingkaran dalam.
+
+\begin{emtcode}
+r &= distance(Q,projectToLine(Q,lineThrough(A,B)))|ratsimp; $r
+\end{emtcode}
+
+\emtmath{\frac{\sqrt{\left(-41\,\sqrt{2}-31\right)\,\sqrt{5}\,\sqrt{13}+115  \,\sqrt{2}+614}}{7\,\sqrt{2}}}
+
+\begin{emtcode}
+LD &=  circleWithCenter(Q,r); // Lingkaran dalam
+\end{emtcode}
+
+Tambahkan ini ke gambar.
+
+\begin{emtcode}
+color(5); plotCircle(LD()):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-065.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Parabola}
+\subsection*{Parabola}
+
+Selanjutnya akan dicari persamaan tempat kedudukan titik-titik yang berjarak sama ke titik C dan ke garis AB.
+
+\begin{emtcode}
+p &= getHesseForm(lineThrough(A,B),x,y,C)-distance([x,y],C); $p='0
+\end{emtcode}
+
+\emtmath{\frac{3\,y-x+2}{\sqrt{10}}-\sqrt{\left(2-y\right)^2+\left(1-x  \right)^2}=0}
+
+Persamaan tersebut dapat digambar menjadi satu dengan gambar sebelumnya.
+
+\begin{emtcode}
+plot2d(p,level=0,add=1,contourcolor=6):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-067.png}
+
+Ini seharusnya berupa suatu fungsi, tetapi penyelesai bawaan Maxima hanya dapat menemukan solusinya jika persamaan dikuadratkan. Akibatnya, kita memperoleh solusi palsu.
+
+\begin{emtcode}
+akar &= solve(getHesseForm(lineThrough(A,B),x,y,C)^2-distance([x,y],C)^2,y)
+\end{emtcode}
+
+\begin{emtout}
+        [y = - 3 x - sqrt(70) sqrt(9 - 2 x) + 26, 
+                              y = - 3 x + sqrt(70) sqrt(9 - 2 x) + 26]
+\end{emtout}
+
+Solusi pertama adalah
+
+maxima: akar[1]
+
+Menambahkan solusi pertama ke gambar menunjukkan bahwa itulah lintasan yang kita cari. Teori menyatakan bahwa kurva itu adalah parabola yang diputar.
+
+\begin{emtcode}
+plot2d(&rhs(akar[1]),add=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-068.png}
+
+\begin{emtcode}
+function kurva(x) &= rhs(akar[1]); $'kurva(x)= kurva(x)// fungsi yang mendefinisikan kurva di atas
+\end{emtcode}
+
+\emtmath{{\it kurva}\left(x\right)=-3\,x-\sqrt{70}\,\sqrt{9-2\,x}+26}
+
+\begin{emtcode}
+T &=[-1, kurva(-1)]; // ambil sebarang titik pada kurva tersebut
+dTC &= distance(T,C); $fullratsimp(dTC), $float(%) // jarak T ke C
+\end{emtcode}
+
+\emtmath{\sqrt{1503-54\,\sqrt{11}\,\sqrt{70}}}
+
+\emtmath{2.135605779339061}
+
+\begin{emtcode}
+U &= projectToLine(T,lineThrough(A,B)); $U // proyeksi T pada garis AB 
+\end{emtcode}
+
+\emtmath{\left[ \frac{80-3\,\sqrt{11}\,\sqrt{70}}{10} , \frac{20-\sqrt{11}\,  \sqrt{70}}{10} \right]}
+
+\begin{emtcode}
+dU2AB &= distance(T,U); $fullratsimp(dU2AB), $float(%) // jarak T ke AB
+\end{emtcode}
+
+\emtmath{\sqrt{1503-54\,\sqrt{11}\,\sqrt{70}}}
+
+\emtmath{2.135605779339061}
+
+Ternyata jarak T ke C sama dengan jarak T ke AB. Coba Anda pilih titik T yang lain dan ulangi perhitungan-perhitungan di atas untuk menunjukkan bahwa hasilnya juga sama.
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 4, untuk segitiga \texttt{A(\allowbreak{}-\allowbreak{}1,\allowbreak{}-\allowbreak{}1)\allowbreak{}}, \texttt{B(\allowbreak{}2,\allowbreak{}0)\allowbreak{}}, \texttt{C(\allowbreak{}1,\allowbreak{}2)\allowbreak{}} diperoleh titik tinggi H = (11/7, 2/7), pusat lingkaran luar O = (3/14, 5/14), dan titik berat M = (2/3, 1/3). Ketiganya segaris pada garis Euler dengan MH = 2 MO. Titik-titik yang berjarak sama ke titik C dan garis AB membentuk sebuah parabola (yang diputar), dan titik T pada kurva tersebut memiliki jarak 2.1356 ke C dan ke garis AB.
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 5: Trigonometri Rasional}
+\section*{Contoh 5: Trigonometri Rasional}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Trigonometri rasional (N.J. Wildberger) mengganti jarak dengan quadrance dan sudut dengan spread, sehingga perhitungan dapat dilakukan secara rasional tanpa fungsi trigonometri.
+
+\begin{itemize}
+\item Quadrance dua titik adalah kuadrat jaraknya: \texttt{Q(\allowbreak{}A,\allowbreak{}B)\allowbreak{} =\allowbreak{} (\allowbreak{}x2-\allowbreak{}x1)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y2-\allowbreak{}y1)\allowbreak{}\textasciicircum{}2}.
+\item Spread dua garis adalah kuadrat sinus sudut di antara keduanya: \texttt{s =\allowbreak{} sin\textasciicircum{}2(\allowbreak{}theta)\allowbreak{}}. Nilainya 0 untuk garis sejajar dan 1 untuk garis tegak lurus.
+\item Hukum silang (cross law): (\texttt{a +\allowbreak{} b -\allowbreak{} c)\allowbreak{}\textasciicircum{}2 =\allowbreak{} 4ab(\allowbreak{}1 -\allowbreak{} sc)\allowbreak{}} menggantikan hukum kosinus.
+\item Aturan triple spread: (sa + sb \texttt{+\allowbreak{} sc)\allowbreak{}\textasciicircum{}2 =\allowbreak{} 2(\allowbreak{}sa\textasciicircum{}2 +\allowbreak{} sb\textasciicircum{}2 +\allowbreak{} sc\textasciicircum{}2)\allowbreak{} +\allowbreak{} 4} sa sb sc.
+\item Hukum spread: a/sa = b/sb = c/sc menggantikan aturan sinus.
+\end{itemize}
+
+\emtmath{(a+b-c)^2=4ab\,(1-s_c),\qquad (s_a+s_b+s_c)^2=2(s_a^2+s_b^2+s_c^2)+4s_as_bs_c}
+
+Ini terinspirasi dari sebuah ceramah N.J. Wildberger. Dalam bukunya “Divine Proportions”, Wildberger mengusulkan untuk mengganti pengertian klasik jarak dan sudut dengan quadrance dan spread. Dengan keduanya, memang mungkin menghindari fungsi trigonometri pada banyak contoh, dan tetap “rasional”.
+
+Berikut ini diperkenalkan konsep-konsepnya dan diselesaikan beberapa masalah. Di sini dipakai perhitungan simbolik Maxima, yang menyembunyikan keunggulan utama trigonometri rasional, yaitu perhitungannya dapat dilakukan hanya dengan kertas dan pensil. Anda dipersilakan memeriksa hasilnya tanpa komputer.
+
+Intinya, perhitungan rasional simbolik sering menghasilkan hasil yang sederhana. Sebaliknya, trigonometri klasik menghasilkan hasil trigonometri yang rumit, yang hanya dapat dievaluasi sebagai hampiran numerik.
+
+\begin{emtcode}
+load geometry;
+\end{emtcode}
+
+Hapus nilai simbolik sisa dari contoh sebelumnya (misalnya cc = lingkaran luar dan r = jari-jari) agar rumus hukum silang di bawah tetap berbentuk umum.
+
+\begin{emtcode}
+&remvalue(a,b,c,r,x,y,aa,bb,cc,saa,sa,sb,sc,ha);
+\end{emtcode}
+
+Untuk pengenalan pertama, kita memakai segitiga siku-siku dengan perbandingan Mesir yang terkenal, yaitu 3, 4, dan 5. Perintah-perintah berikut adalah perintah Euler untuk menggambar geometri bidang yang terdapat dalam file Euler “geometry.e”.
+
+\begin{emtcode}
+C&:=[0,0]; A&:=[4,0]; B&:=[0,3]; ...
+setPlotRange(-1,5,-1,5); ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(B,A,"c"); plotSegment(A,C,"b"); plotSegment(C,B,"a"); ...
+insimg(30);
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-075.png}
+
+Tentu saja,
+
+\emtmath{\sin(w_a)=\frac{a}{c},}
+
+dengan wa adalah sudut di A. Cara biasa untuk menghitung sudut ini adalah mengambil invers fungsi sinus. Hasilnya adalah sudut yang sulit “dicerna”, yang hanya dapat dicetak secara hampiran.
+
+\begin{emtcode}
+wa := arcsin(3/5); degprint(wa)
+\end{emtcode}
+
+\begin{emtout}
+36°52'11.63''
+\end{emtout}
+
+Trigonometri rasional berusaha menghindari hal ini.
+
+Pengertian pertama pada trigonometri rasional adalah quadrance, yang menggantikan jarak. Sebenarnya, quadrance hanyalah kuadrat jarak. Berikut ini a, b, dan c menyatakan quadrance sisi-sisi segitiga.
+
+Teorema Pythagoras menjadi sederhana: \texttt{a+\allowbreak{}b=\allowbreak{}c}.
+
+\begin{emtcode}
+a &= 3^2; b &= 4^2; c &= 5^2; &a+b=c
+\end{emtcode}
+
+\begin{emtout}
+                               25 = 25
+\end{emtout}
+
+Pengertian kedua pada trigonometri rasional adalah spread. Spread mengukur besarnya bukaan antara dua garis. Nilainya 0 jika kedua garis sejajar dan 1 jika kedua garis tegak lurus. Spread adalah kuadrat sinus sudut antara kedua garis.
+
+Spread garis AB dan AC pada gambar di atas didefinisikan sebagai
+
+\emtmath{s_a = \sin(\alpha)^2 = \frac{a}{c},}
+
+dengan a dan c adalah quadrance dari sembarang segitiga siku-siku yang salah satu titik sudutnya di A.
+
+\begin{emtcode}
+sa &= a/c; $sa
+\end{emtcode}
+
+\emtmath{\frac{9}{25}}
+
+Tentu saja ini lebih mudah dihitung daripada sudutnya. Namun sifat bahwa sudut dapat dijumlahkan dengan mudah menjadi hilang.
+
+Tentu saja, kita dapat mengubah nilai hampiran sudut wa menjadi spread, dan mencetaknya sebagai pecahan.
+
+\begin{emtcode}
+fracprint(sin(wa)^2)
+\end{emtcode}
+
+\begin{emtout}
+9/25
+\end{emtout}
+
+Hukum kosinus pada trigonometri klasik diterjemahkan menjadi “hukum silang” (cross law) berikut.
+
+\emtmath{(c+b-a)^2 = 4 b c \, (1-s_a)}
+
+Di sini a, b, dan c adalah quadrance sisi-sisi segitiga, dan sa adalah spread pada titik sudut A. Sisi a, seperti biasa, berhadapan dengan titik sudut A.
+
+Hukum-hukum ini telah diimplementasikan dalam file geometry.e yang kita muat ke dalam Euler.
+
+\begin{emtcode}
+$crosslaw(aa,bb,cc,saa)
+\end{emtcode}
+
+\emtmath{\left({\it cc}+{\it bb}-{\it aa}\right)^2=4\,{\it bb}\,{\it cc}\,  \left(1-{\it saa}\right)}
+
+Pada kasus kita diperoleh
+
+\begin{emtcode}
+$crosslaw(a,b,c,sa)
+\end{emtcode}
+
+\emtmath{1024=1024}
+
+Mari kita pakai hukum silang ini untuk mencari spread di A. Untuk itu kita buat hukum silang untuk quadrance a, b, dan c, lalu menyelesaikannya untuk spread sa yang belum diketahui.
+
+Anda dapat melakukannya dengan mudah secara manual, tetapi di sini dipakai Maxima. Tentu saja kita memperoleh hasil yang sudah kita miliki.
+
+\begin{emtcode}
+$crosslaw(a,b,c,x), $solve(%,x)
+\end{emtcode}
+
+\emtmath{1024=1600\,\left(1-x\right)}
+
+\emtmath{\left[ x=\frac{9}{25} \right]}
+
+Kita sudah mengetahui hal ini. Definisi spread merupakan kasus khusus hukum silang.
+
+Kita juga dapat menyelesaikannya untuk a,b,c umum. Hasilnya adalah rumus yang menghitung spread suatu sudut segitiga jika diketahui quadrance ketiga sisinya.
+
+\begin{emtcode}
+$solve(crosslaw(aa,bb,cc,x),x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{-{\it cc}^2-\left(-2\,{\it bb}-2\,{\it aa}\right)\,  {\it cc}-{\it bb}^2+2\,{\it aa}\,{\it bb}-{\it aa}^2}{4\,{\it bb}\,  {\it cc}} \right]}
+
+Kita dapat membuat fungsi dari hasil ini. Fungsi seperti itu sudah didefinisikan dalam file geometry.e milik Euler.
+
+\begin{emtcode}
+$spread(a,b,c)
+\end{emtcode}
+
+\emtmath{\frac{9}{25}}
+
+Sebagai contoh, kita dapat memakainya untuk menghitung sudut segitiga dengan sisi-sisi
+
+\emtmath{a, \quad a, \quad \frac{4a}{7}}
+
+Hasilnya rasional, yang tidak mudah diperoleh jika memakai trigonometri klasik.
+
+\begin{emtcode}
+$spread(a,a,4*a/7)
+\end{emtcode}
+
+\emtmath{\frac{6}{7}}
+
+Ini adalah besar sudutnya dalam derajat.
+
+\begin{emtcode}
+degprint(arcsin(sqrt(6/7)))
+\end{emtcode}
+
+\begin{emtout}
+67°47'32.44''
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Contoh Lain yang Lebih Rumit}
+\subsection*{Contoh Lain yang Lebih Rumit}
+
+Sekarang, mari kita coba contoh yang lebih rumit.
+
+Kita tentukan tiga titik sudut segitiga sebagai berikut.
+
+\begin{emtcode}
+A&:=[1,2]; B&:=[4,3]; C&:=[0,4]; ...
+setPlotRange(-1,5,1,7); ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(B,A,"c"); plotSegment(A,C,"b"); plotSegment(C,B,"a"); ...
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-084.png}
+
+Dengan Pythagoras, mudah menghitung jarak antara dua titik. Pertama dipakai fungsi distance dari file Euler untuk geometri. Fungsi distance memakai geometri klasik.
+
+\begin{emtcode}
+$distance(A,B)
+\end{emtcode}
+
+\emtmath{\sqrt{10}}
+
+Euler juga memuat fungsi untuk quadrance antara dua titik.
+
+Pada contoh berikut, karena c+b tidak sama dengan a, segitiga tersebut bukan segitiga siku-siku.
+
+\begin{emtcode}
+c &= quad(A,B); $c, b &= quad(A,C); $b, a &= quad(B,C); $a,
+\end{emtcode}
+
+\emtmath{10}
+
+\emtmath{5}
+
+\emtmath{17}
+
+Pertama, mari hitung sudut secara tradisional. Fungsi \texttt{computeAngle} memakai cara biasa berdasarkan hasil kali titik dua vektor. Hasilnya berupa hampiran bilangan desimal.
+
+\emtmath{A=<1,2>\quad B=<4,3>,\quad C=<0,4>}
+
+\emtmath{\mathbf{a}=C-B=<-4,1>,\quad \mathbf{c}=A-B=<-3,-1>,\quad \beta=\angle ABC}
+
+\emtmath{\mathbf{a}.\mathbf{c}=|\mathbf{a}|.|\mathbf{c}|\cos \beta}
+
+\emtmath{\cos \angle ABC =\cos\beta=\frac{\mathbf{a}.\mathbf{c}}{|\mathbf{a}|.|\mathbf{c}|}=\frac{12-1}{\sqrt{17}\sqrt{10}}=\frac{11}{\sqrt{17}\sqrt{10}}}
+
+\begin{emtcode}
+wb &= computeAngle(A,B,C); $wb, $(wb/pi*180)()
+\end{emtcode}
+
+\emtmath{\arccos \left(\frac{11}{\sqrt{10}\,\sqrt{17}}\right)}
+
+\begin{emtout}
+32.4711922908
+\end{emtout}
+
+Dengan kertas dan pensil, kita dapat melakukan hal yang sama dengan hukum silang. Kita masukkan quadrance a, b, dan c ke dalam hukum silang dan menyelesaikannya untuk x.
+
+\begin{emtcode}
+$crosslaw(a,b,c,x), $solve(%,x), //(b+c-a)^=4b.c(1-x)
+\end{emtcode}
+
+\emtmath{4=200\,\left(1-x\right)}
+
+\emtmath{\left[ x=\frac{49}{50} \right]}
+
+Itulah yang dilakukan fungsi spread yang didefinisikan dalam “geometry.e”.
+
+\begin{emtcode}
+sb &= spread(b,a,c); $sb
+\end{emtcode}
+
+\emtmath{\frac{49}{170}}
+
+Maxima memperoleh hasil yang sama memakai trigonometri biasa, jika kita memaksanya. Maxima menyederhanakan suku \texttt{sin(\allowbreak{}arccos(\allowbreak{}...)\allowbreak{})\allowbreak{}} menjadi hasil pecahan. Kebanyakan mahasiswa tidak dapat melakukannya.
+
+\begin{emtcode}
+$sin(computeAngle(A,B,C))^2
+\end{emtcode}
+
+\emtmath{\frac{49}{170}}
+
+Setelah kita memiliki spread di B, kita dapat menghitung tinggi ha pada sisi a. Ingat bahwa
+
+\emtmath{s_b=\frac{h_a}{c}}
+
+menurut definisi.
+
+\begin{emtcode}
+ha &= c*sb; $ha
+\end{emtcode}
+
+\emtmath{\frac{49}{17}}
+
+Gambar berikut dibuat dengan program geometri C.a.R., yang dapat menggambar quadrance dan spread.
+
+image: (20) \texttt{Rational\_\allowbreak{}Geometry\_\allowbreak{}CaR.png}
+
+Menurut definisi, panjang ha adalah akar kuadrat dari quadrance-nya.
+
+\begin{emtcode}
+$sqrt(ha)
+\end{emtcode}
+
+\emtmath{\frac{7}{\sqrt{17}}}
+
+Sekarang kita dapat menghitung luas segitiga. Jangan lupa bahwa kita bekerja dengan quadrance!
+
+\begin{emtcode}
+$sqrt(ha)*sqrt(a)/2
+\end{emtcode}
+
+\emtmath{\frac{7}{2}}
+
+Rumus determinan yang biasa menghasilkan hasil yang sama.
+
+\begin{emtcode}
+$areaTriangle(B,A,C)
+\end{emtcode}
+
+\emtmath{\frac{7}{2}}
+
+\phantomsection\addcontentsline{toc}{subsection}{Rumus Heron}
+\subsection*{Rumus Heron}
+
+Sekarang, mari kita selesaikan masalah ini secara umum!
+
+\begin{emtcode}
+&remvalue(a,b,c,sb,ha);
+\end{emtcode}
+
+Pertama kita hitung spread di B untuk segitiga dengan sisi a, b, dan c. Kemudian kita hitung kuadrat luas (\textquotedbl{}quadrea\textquotedbl{}?), memfaktorkannya dengan Maxima, dan kita memperoleh rumus Heron yang terkenal.
+
+Harus diakui, ini sulit dilakukan dengan kertas dan pensil.
+
+\begin{emtcode}
+$spread(b^2,c^2,a^2), $factor(%*c^2*a^2/4)
+\end{emtcode}
+
+\emtmath{\frac{-c^4-\left(-2\,b^2-2\,a^2\right)\,c^2-b^4+2\,a^2\,b^2-a^4}{4  \,a^2\,c^2}}
+
+\emtmath{\frac{\left(-c+b+a\right)\,\left(c-b+a\right)\,\left(c+b-a\right)\,  \left(c+b+a\right)}{16}}
+
+\phantomsection\addcontentsline{toc}{subsection}{Aturan Triple Spread}
+\subsection*{Aturan Triple Spread}
+
+Kelemahan spread adalah spread tidak lagi dijumlahkan sederhana seperti sudut.
+
+Namun, ketiga spread suatu segitiga memenuhi aturan “triple spread” berikut.
+
+\begin{emtcode}
+&remvalue(sa,sb,sc); $triplespread(sa,sb,sc)
+\end{emtcode}
+
+\emtmath{\left({\it sc}+{\it sb}+{\it sa}\right)^2=2\,\left({\it sc}^2+  {\it sb}^2+{\it sa}^2\right)+4\,{\it sa}\,{\it sb}\,{\it sc}}
+
+Aturan ini berlaku untuk sembarang tiga sudut yang berjumlah 180°.
+
+\emtmath{\alpha+\beta+\gamma=\pi}
+
+Karena spread dari
+
+\emtmath{\alpha, \pi-\alpha}
+
+sama besar, aturan triple spread juga berlaku jika
+
+\emtmath{\alpha+\beta=\gamma}
+
+Karena spread sudut negatif sama dengan spread sudut positif, aturan triple spread juga berlaku jika
+
+\emtmath{\alpha+\beta+\gamma=0}
+
+Sebagai contoh, kita dapat menghitung spread sudut 60°. Nilainya 3/4. Persamaannya memiliki solusi kedua, yaitu semua spread bernilai 0.
+
+\begin{emtcode}
+$solve(triplespread(x,x,x),x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{3}{4} , x=0 \right]}
+
+Spread sudut 90° jelas bernilai 1. Jika dua sudut berjumlah 90°, spread keduanya memenuhi persamaan triple spread dengan a, b, 1. Dengan perhitungan berikut kita memperoleh \texttt{a+\allowbreak{}b=\allowbreak{}1}.
+
+\begin{emtcode}
+$triplespread(x,y,1), $solve(%,x)
+\end{emtcode}
+
+\emtmath{\left(y+x+1\right)^2=2\,\left(y^2+x^2+1\right)+4\,x\,y}
+
+\emtmath{\left[ x=1-y \right]}
+
+Karena spread 180°-t sama dengan spread t, rumus triple spread juga berlaku jika satu sudut adalah jumlah atau selisih dua sudut lainnya.
+
+Jadi kita dapat mencari spread sudut rangkap. Perhatikan bahwa lagi-lagi ada dua solusi. Kita jadikan ini sebuah fungsi.
+
+\begin{emtcode}
+$solve(triplespread(a,a,x),x), function doublespread(a) &= factor(rhs(%[1]))
+\end{emtcode}
+
+\emtmath{\left[ x=4\,a-4\,a^2 , x=0 \right]}
+
+\begin{emtout}
+                            - 4 (a - 1) a
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Garis Bagi Sudut}
+\subsection*{Garis Bagi Sudut}
+
+Ini adalah situasi yang sudah kita kenal.
+
+\begin{emtcode}
+C&:=[0,0]; A&:=[4,0]; B&:=[0,3]; ...
+setPlotRange(-1,5,-1,5); ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(B,A,"c"); plotSegment(A,C,"b"); plotSegment(C,B,"a"); ...
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-105.png}
+
+Mari kita hitung panjang garis bagi sudut di A. Kita ingin menyelesaikannya untuk a, b, c umum.
+
+\begin{emtcode}
+&remvalue(a,b,c);
+\end{emtcode}
+
+Jadi pertama kita hitung spread sudut yang dibagi dua di A dengan rumus triple spread.
+
+Masalah pada rumus ini muncul lagi: ada dua solusi. Kita harus memilih yang benar. Solusi lainnya berkaitan dengan sudut bagi 180°-wa.
+
+\begin{emtcode}
+$triplespread(x,x,a/(a+b)), $solve(%,x), sa2 &= rhs(%[1]); $sa2
+\end{emtcode}
+
+\emtmath{\left(2\,x+\frac{a}{b+a}\right)^2=2\,\left(2\,x^2+\frac{a^2}{\left(  b+a\right)^2}\right)+\frac{4\,a\,x^2}{b+a}}
+
+\emtmath{\left[ x=\frac{-\sqrt{b}\,\sqrt{b+a}+b+a}{2\,b+2\,a} , x=\frac{  \sqrt{b}\,\sqrt{b+a}+b+a}{2\,b+2\,a} \right]}
+
+\emtmath{\frac{-\sqrt{b}\,\sqrt{b+a}+b+a}{2\,b+2\,a}}
+
+Mari kita periksa untuk segitiga siku-siku Mesir.
+
+\begin{emtcode}
+$sa2 with [a=3^2,b=4^2]
+\end{emtcode}
+
+\emtmath{\frac{1}{10}}
+
+Kita dapat mencetak sudut tersebut di Euler, setelah mengubah spread ke radian.
+
+\begin{emtcode}
+wa2 := arcsin(sqrt(1/10)); degprint(wa2)
+\end{emtcode}
+
+\begin{emtout}
+18°26'5.82''
+\end{emtout}
+
+Titik P adalah titik potong garis bagi sudut dengan sumbu y.
+
+\begin{emtcode}
+P := [0,tan(wa2)*4]
+\end{emtcode}
+
+\begin{emtout}
+[0,  1.33333]
+\end{emtout}
+
+\begin{emtcode}
+plotPoint(P,"P"); plotSegment(A,P):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-110.png}
+
+Mari kita periksa sudut-sudutnya pada contoh khusus kita.
+
+\begin{emtcode}
+computeAngle(C,A,P), computeAngle(P,A,B)
+\end{emtcode}
+
+\begin{emtout}
+0.321750554397
+0.321750554397
+\end{emtout}
+
+Sekarang kita hitung panjang garis bagi AP.
+
+Kita memakai aturan sinus pada segitiga APC. Aturan ini menyatakan bahwa
+
+\emtmath{\frac{BC}{\sin(w_a)} = \frac{AC}{\sin(w_b)} = \frac{AB}{\sin(w_c)}}
+
+berlaku pada sembarang segitiga. Jika dikuadratkan, aturan ini diterjemahkan menjadi apa yang disebut “hukum spread”
+
+\emtmath{\frac{a}{s_a} = \frac{b}{s_b} = \frac{c}{s_b}}
+
+dengan a, b, c menyatakan quadrance.
+
+Karena spread CPA adalah \texttt{1-\allowbreak{}sa2}, kita memperoleh \texttt{bisa/\allowbreak{}1=\allowbreak{}b/\allowbreak{}(\allowbreak{}1-\allowbreak{}sa2)\allowbreak{}} dan dapat menghitung bisa (quadrance garis bagi sudut).
+
+\begin{emtcode}
+&factor(ratsimp(b/(1-sa2))); bisa &= %; $bisa
+\end{emtcode}
+
+\emtmath{\frac{2\,b\,\left(b+a\right)}{\sqrt{b}\,\sqrt{b+a}+b+a}}
+
+Mari kita periksa rumus ini untuk nilai-nilai Mesir kita.
+
+\begin{emtcode}
+sqrt(mxmeval("at(bisa,[a=3^2,b=4^2])")), distance(A,P)
+\end{emtcode}
+
+\begin{emtout}
+4.21637021356
+4.21637021356
+\end{emtout}
+
+Kita juga dapat menghitung P dengan rumus spread.
+
+\begin{emtcode}
+py&=factor(ratsimp(sa2*bisa)); $py
+\end{emtcode}
+
+\emtmath{-\frac{b\,\left(\sqrt{b}\,\sqrt{b+a}-b-a\right)}{\sqrt{b}\,\sqrt{b+  a}+b+a}}
+
+Nilainya sama dengan yang kita peroleh dengan rumus trigonometri.
+
+\begin{emtcode}
+sqrt(mxmeval("at(py,[a=3^2,b=4^2])"))
+\end{emtcode}
+
+\begin{emtout}
+1.33333333333
+\end{emtout}
+
+\phantomsection\addcontentsline{toc}{subsection}{Sudut Busur (Chord Angle)}
+\subsection*{Sudut Busur (Chord Angle)}
+
+Perhatikan situasi berikut.
+
+\begin{emtcode}
+setPlotRange(1.2); ...
+color(1); plotCircle(circleWithCenter([0,0],1)); ...
+A:=[cos(1),sin(1)]; B:=[cos(2),sin(2)]; C:=[cos(6),sin(6)]; ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+color(3); plotSegment(A,B,"c"); plotSegment(A,C,"b"); plotSegment(C,B,"a"); ...
+color(1); O:=[0,0];  plotPoint(O,"0"); ...
+plotSegment(A,O); plotSegment(B,O); plotSegment(C,O,"r"); ...
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-113.png}
+
+Kita dapat memakai Maxima untuk menyelesaikan rumus triple spread untuk sudut-sudut di pusat O terhadap r. Dengan demikian kita memperoleh rumus kuadrat jari-jari lingkaran luar dalam quadrance sisi-sisinya.
+
+Kali ini, Maxima menghasilkan beberapa nol kompleks, yang kita abaikan.
+
+\begin{emtcode}
+&remvalue(a,b,c,r); // hapus nilai-nilai sebelumnya untuk perhitungan baru
+rabc &= rhs(solve(triplespread(spread(b,r,r),spread(a,r,r),spread(c,r,r)),r)[4]); $rabc
+\end{emtcode}
+
+\emtmath{-\frac{a\,b\,c}{c^2-2\,b\,c+a\,\left(-2\,c-2\,b\right)+b^2+a^2}}
+
+Kita dapat menjadikannya fungsi Euler.
+
+\begin{emtcode}
+function periradius(a,b,c) &= rabc;
+\end{emtcode}
+
+Mari kita periksa hasilnya untuk titik A, B, C kita.
+
+\begin{emtcode}
+a:=quadrance(B,C); b:=quadrance(A,C); c:=quadrance(A,B);
+\end{emtcode}
+
+Jari-jarinya memang 1.
+
+\begin{emtcode}
+periradius(a,b,c)
+\end{emtcode}
+
+\begin{emtout}
+1
+\end{emtout}
+
+Kenyataannya, spread CBA hanya bergantung pada b dan c. Inilah teorema sudut busur (chord angle theorem).
+
+\begin{emtcode}
+$spread(b,a,c)*rabc | ratsimp
+\end{emtcode}
+
+\emtmath{\frac{b}{4}}
+
+Pada kenyataannya spread tersebut adalah b/(4r), dan kita lihat bahwa sudut busur dari tali busur b adalah setengah sudut pusat.
+
+\begin{emtcode}
+$doublespread(b/(4*r))-spread(b,r,r) | ratsimp
+\end{emtcode}
+
+\emtmath{0}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 5, segitiga siku-siku 3-4-5 memiliki quadrance 9, 16, 25 yang memenuhi a + b = c, dan spread di A adalah 9/25. Hukum silang dan fungsi spread menghasilkan nilai yang sama tanpa trigonometri: untuk segitiga \texttt{A(\allowbreak{}1,\allowbreak{}2)\allowbreak{}}, \texttt{B(\allowbreak{}4,\allowbreak{}3)\allowbreak{}}, \texttt{C(\allowbreak{}0,\allowbreak{}4)\allowbreak{}} diperoleh spread di B sebesar 49/170, tinggi ha dengan quadrance 49/17, dan luas 7/2. Rumus Heron muncul kembali dari perhitungan spread, aturan triple spread memberi spread 60 derajat sebesar 3/4 dan rumus spread sudut rangkap \texttt{4a(\allowbreak{}1 -\allowbreak{} a)\allowbreak{}}, dan teorema sudut busur menunjukkan bahwa spread sudut keliling adalah b/(4r).
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 6: Jarak Minimal pada Bidang}
+\section*{Contoh 6: Jarak Minimal pada Bidang}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Contoh ini mempelajari titik M pada bidang yang meminimumkan jumlah jarak ke beberapa titik tetap. Untuk satu titik A, fungsi MA bernilai minimum 0 di A dan kurva tingkatnya berupa lingkaran. Untuk dua titik A dan B, fungsi MA + MB bernilai minimum AB pada seluruh ruas AB dan kurva tingkatnya berupa ellips dengan fokus A dan B. Untuk tiga titik, titik minimum adalah titik Fermat (titik Torricelli): jika semua sudut segitiga kurang dari 120 derajat maka titik tersebut berada di dalam segitiga dan melihat ketiga sisi dengan sudut 120 derajat; jika ada sudut yang 120 derajat atau lebih maka titik minimumnya adalah titik sudut tersebut.
+
+\emtmath{f(M)=MA+MB+MC \to \min}
+
+\phantomsection\addcontentsline{toc}{subsection}{Catatan Pendahuluan}
+\subsection*{Catatan Pendahuluan}
+
+Fungsi yang memetakan titik M pada bidang ke jarak AM antara titik tetap A dan M memiliki garis tingkat yang cukup sederhana: lingkaran-lingkaran berpusat di A.
+
+\begin{emtcode}
+&remvalue();
+A=[-1,-1];
+function d1(x,y):=sqrt((x-A[1])^2+(y-A[2])^2)
+fcontour("d1",xmin=-2,xmax=0,ymin=-2,ymax=0,hue=1, ...
+title="Jika tampak ellips, atur jendela menjadi persegi"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-117.png}
+
+dan grafiknya juga cukup sederhana: bagian atas sebuah kerucut:
+
+\begin{emtcode}
+plot3d("d1",xmin=-2,xmax=0,ymin=-2,ymax=0):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-118.png}
+
+Tentu saja nilai minimum 0 dicapai di A.
+
+\phantomsection\addcontentsline{toc}{subsection}{Dua Titik}
+\subsection*{Dua Titik}
+
+Sekarang kita lihat fungsi MA+MB dengan A dan B dua titik tetap. Sudah diketahui bahwa kurva tingkatnya adalah ellips dengan titik-titik fokus A dan B; kecuali nilai minimum AB yang bernilai konstan pada ruas garis \texttt{[\allowbreak{}AB]\allowbreak{}}:
+
+\begin{emtcode}
+B=[1,-1];
+function d2(x,y):=d1(x,y)+sqrt((x-B[1])^2+(y-B[2])^2)
+fcontour("d2",xmin=-2,xmax=2,ymin=-3,ymax=1,hue=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-119.png}
+
+Grafiknya lebih menarik:
+
+\begin{emtcode}
+plot3d("d2",xmin=-2,xmax=2,ymin=-3,ymax=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-120.png}
+
+Pembatasan pada garis (AB) lebih terkenal:
+
+\begin{emtcode}
+plot2d("abs(x+1)+abs(x-1)",xmin=-3,xmax=3):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-121.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Tiga Titik}
+\subsection*{Tiga Titik}
+
+Sekarang persoalannya menjadi kurang sederhana: agak kurang diketahui bahwa MA+MB+MC mencapai minimum di satu titik pada bidang, tetapi menentukannya tidak sederhana:
+
+1) Jika salah satu sudut segitiga ABC lebih dari 120° (misalnya di A), maka minimum dicapai tepat di titik tersebut (yaitu AB+AC).
+
+Contoh:
+
+\begin{emtcode}
+C=[-4,1];
+function d3(x,y):=d2(x,y)+sqrt((x-C[1])^2+(y-C[2])^2)
+plot3d("d3",xmin=-5,xmax=3,ymin=-4,ymax=4);
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-122.png}
+
+\begin{emtcode}
+fcontour("d3",xmin=-4,xmax=1,ymin=-2,ymax=2,hue=1,title="Minimum berada di titik A");
+P=(A_B_C_A)'; plot2d(P[1],P[2],add=1,color=12);
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-123.png}
+
+2) Tetapi jika semua sudut segitiga ABC kurang dari 120°, minimum berada di sebuah titik F di bagian dalam segitiga, yaitu satu-satunya titik yang melihat sisi-sisi ABC dengan sudut yang sama (masing-masing 120°):
+
+\begin{emtcode}
+C=[-0.5,1];
+plot3d("d3",xmin=-2,xmax=2,ymin=-2,ymax=2):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-124.png}
+
+\begin{emtcode}
+fcontour("d3",xmin=-2,xmax=2,ymin=-2,ymax=2,hue=1,title="Titik Fermat");
+P=(A_B_C_A)'; plot2d(P[1],P[2],add=1,color=12);
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-125.png}
+
+Merupakan kegiatan yang menarik untuk mewujudkan gambar di atas dengan software geometri; misalnya, ada software yang ditulis dengan Java yang memiliki perintah “garis kontur”...
+
+Semua hal di atas ditemukan oleh seorang hakim Prancis bernama Pierre de Fermat; ia menulis surat kepada para amatir lain seperti pastor Marin Mersenne dan Blaise Pascal yang bekerja pada urusan pajak penghasilan. Jadi titik tunggal F sehingga FA+FB+FC minimum disebut titik Fermat segitiga. Namun tampaknya beberapa tahun sebelumnya, orang Italia Torricelli telah menemukan titik ini sebelum Fermat! Bagaimanapun, tradisinya adalah menyebut titik ini F...
+
+\phantomsection\addcontentsline{toc}{subsection}{Empat Titik}
+\subsection*{Empat Titik}
+
+Langkah berikutnya adalah menambahkan titik keempat D dan mencoba meminimumkan MA+MB+MC+MD; misalkan Anda operator TV kabel dan ingin mencari di lahan mana antena harus dipasang agar dapat melayani empat desa dengan panjang kabel sesedikit mungkin!
+
+\begin{emtcode}
+D=[1,1];
+function d4(x,y):=d3(x,y)+sqrt((x-D[1])^2+(y-D[2])^2)
+plot3d("d4",xmin=-1.5,xmax=1.5,ymin=-1.5,ymax=1.5):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-126.png}
+
+\begin{emtcode}
+fcontour("d4",xmin=-1.5,xmax=1.5,ymin=-1.5,ymax=1.5,hue=1);
+P=(A_B_C_D)'; plot2d(P[1],P[2],points=1,add=1,color=12);
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-127.png}
+
+Masih ada nilai minimum dan nilainya dicapai bukan di titik sudut A, B, C, maupun D:
+
+\begin{emtcode}
+function f(x):=d4(x[1],x[2])
+neldermin("f",[0.2,0.2])
+\end{emtcode}
+
+\begin{emtout}
+[0.142858,  0.142857]
+\end{emtout}
+
+Tampaknya pada kasus ini, koordinat titik optimum berupa bilangan rasional atau hampir rasional...
+
+Sekarang jika ABCD adalah persegi, kita harapkan titik optimum adalah pusat ABCD:
+
+\begin{emtcode}
+C=[-1,1];
+plot3d("d4",xmin=-1,xmax=1,ymin=-1,ymax=1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-128.png}
+
+\begin{emtcode}
+fcontour("d4",xmin=-1.5,xmax=1.5,ymin=-1.5,ymax=1.5,hue=1);
+P=(A_B_C_D)'; plot2d(P[1],P[2],add=1,color=12,points=1);
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-129.png}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 6, kurva tingkat jumlah jarak MA+MB berupa ellips dengan fokus A dan B, sedangkan untuk tiga titik minimumnya berada di titik sudut yang sudutnya lebih dari 120 derajat atau di titik Fermat yang melihat ketiga sisi dengan sudut 120 derajat. Untuk empat titik pada letak umum, minimum berada di dalam (hasil neldermin sekitar (0.1429, 0.1429)), dan jika ABCD adalah persegi titik optimumnya adalah pusat persegi.
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 7: Bola Dandelin dengan Povray}
+\section*{Contoh 7: Bola Dandelin dengan Povray}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Bola Dandelin adalah bola-bola yang menyinggung sebuah kerucut dan sebuah bidang yang memotong kerucut. Jika bidang memotong kerucut membentuk ellips, ada dua bola yang menyinggung bidang di titik F1 dan F2, dan kedua titik itu adalah fokus ellips. Untuk setiap titik P pada ellips, jumlah jarak \texttt{PF1 +\allowbreak{} PF2} konstan, yaitu sama dengan panjang busur generator kerucut di antara dua lingkaran persinggungan bola dengan kerucut. Pada contoh ini jari-jari kedua bola dicari dengan geometri bidang: pusat bola berada pada sumbu kerucut dan berjarak sama ke dua garis pembentuk kerucut dan ke garis irisan bidang.
+
+\emtmath{PF_1+PF_2=\text{konstan}}
+
+Anda dapat menjalankan demonstrasi ini jika Povray sudah terpasang dan pvengine.exe ada di path program.
+
+Pertama kita hitung jari-jari bola-bola.
+
+Jika Anda melihat gambar di bawah, tampak bahwa kita memerlukan dua lingkaran yang menyinggung dua garis pembentuk kerucut, dan satu garis yang membentuk bidang yang memotong kerucut.
+
+Untuk ini kita memakai file geometry.e milik Euler.
+
+\begin{emtcode}
+load geometry;
+\end{emtcode}
+
+Pertama dua garis yang membentuk kerucut.
+
+\begin{emtcode}
+g1 &= lineThrough([0,0],[1,a])
+\end{emtcode}
+
+\begin{emtout}
+                             [- a, 1, 0]
+\end{emtout}
+
+\begin{emtcode}
+g2 &= lineThrough([0,0],[-1,a])
+\end{emtcode}
+
+\begin{emtout}
+                            [- a, - 1, 0]
+\end{emtout}
+
+Kemudian garis ketiga.
+
+\begin{emtcode}
+g &= lineThrough([-1,0],[1,1])
+\end{emtcode}
+
+\begin{emtout}
+                             [- 1, 2, 1]
+\end{emtout}
+
+Kita gambar semuanya sejauh ini.
+
+\begin{emtcode}
+setPlotRange(-1,1,0,2);
+color(black); plotLine(g(),"")
+a:=2; color(blue); plotLine(g1(),""), plotLine(g2(),""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-130.png}
+
+Sekarang kita ambil sebuah titik umum pada sumbu y.
+
+\begin{emtcode}
+P &= [0,u]
+\end{emtcode}
+
+\begin{emtout}
+                                [0, u]
+\end{emtout}
+
+Hitung jaraknya ke g1.
+
+\begin{emtcode}
+dg1 &= distance(P,projectToLine(P,g1)); $dg1
+\end{emtcode}
+
+\emtmath{\sqrt{\left(\frac{a^2\,u}{a^2+1}-u\right)^2+\frac{a^2\,u^2}{\left(a  ^2+1\right)^2}}}
+
+Hitung jaraknya ke g.
+
+\begin{emtcode}
+d &= distance(P,projectToLine(P,g)); $d
+\end{emtcode}
+
+\emtmath{\sqrt{\left(\frac{u+2}{5}-u\right)^2+\frac{\left(2\,u-1\right)^2}{  25}}}
+
+Dan cari pusat kedua lingkaran, yaitu saat jarak-jaraknya sama.
+
+\begin{emtcode}
+sol &= solve(dg1^2=d^2,u); $sol
+\end{emtcode}
+
+\emtmath{\left[ u=\frac{-\sqrt{5}\,\sqrt{a^2+1}+2\,a^2+2}{4\,a^2-1} , u=  \frac{\sqrt{5}\,\sqrt{a^2+1}+2\,a^2+2}{4\,a^2-1} \right]}
+
+Ada dua solusi.
+
+Kita evaluasi solusi-solusi simbolik tersebut, dan temukan kedua pusat dan kedua jaraknya.
+
+\begin{emtcode}
+u := sol()
+\end{emtcode}
+
+\begin{emtout}
+[0.333333,  1]
+\end{emtout}
+
+\begin{emtcode}
+dd := d()
+\end{emtcode}
+
+\begin{emtout}
+[0.149071,  0.447214]
+\end{emtout}
+
+Gambar lingkaran-lingkaran ke dalam gambar.
+
+\begin{emtcode}
+color(red);
+plotCircle(circleWithCenter([0,u[1]],dd[1]),"");
+plotCircle(circleWithCenter([0,u[2]],dd[2]),"");
+insimg;
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-134.png}
+
+\phantomsection\addcontentsline{toc}{subsection}{Menggambar dengan Povray}
+\subsection*{Menggambar dengan Povray}
+
+Catatan: bagian Povray hanya dapat dijalankan jika POV-Ray 3.7 sudah terpasang dan jalur pada defaultpovray di bawah sesuai dengan lokasi pvengine.exe di komputer Anda. Jika belum terpasang, bagian ini boleh dilewati karena gambar bidang di atas sudah cukup.
+
+Selanjutnya kita gambar semuanya dengan Povray. Perhatikan bahwa Anda dapat mengubah perintah apa pun pada rangkaian perintah Povray berikut, dan menjalankan ulang semua perintah dengan Shift-Return.
+
+Pertama kita muat fungsi-fungsi povray.
+
+\begin{emtcode}
+load povray;
+defaultpovray="C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe"
+\end{emtcode}
+
+\begin{emtout}
+C:\Program Files\POV-Ray\v3.7\bin\pvengine.exe
+\end{emtout}
+
+Kita atur pemandangan (scene) dengan semestinya.
+
+\begin{emtcode}
+povstart(zoom=11,center=[0,0,0.5],height=10°,angle=140°);
+\end{emtcode}
+
+Berikutnya kita tuliskan kedua bola ke berkas Povray.
+
+\begin{emtcode}
+writeln(povsphere([0,0,u[1]],dd[1],povlook(red)));
+writeln(povsphere([0,0,u[2]],dd[2],povlook(red)));
+\end{emtcode}
+
+Dan kerucutnya, transparan.
+
+\begin{emtcode}
+writeln(povcone([0,0,0],0,[0,0,a],1,povlook(lightgray,1)));
+\end{emtcode}
+
+Kita buat sebuah bidang yang dibatasi oleh kerucut.
+
+\begin{emtcode}
+gp=g();
+pc=povcone([0,0,0],0,[0,0,a],1,"");
+vp=[gp[1],0,gp[2]]; dp=gp[3];
+writeln(povplane(vp,dp,povlook(blue,0.5),pc));
+\end{emtcode}
+
+Sekarang kita buat dua titik pada lingkaran, yaitu tempat bola-bola menyinggung kerucut.
+
+\begin{emtcode}
+function turnz(v) := return [-v[2],v[1],v[3]]
+P1=projectToLine([0,u[1]],g1()); P1=turnz([P1[1],0,P1[2]]);
+writeln(povpoint(P1,povlook(yellow)));
+P2=projectToLine([0,u[2]],g1()); P2=turnz([P2[1],0,P2[2]]);
+writeln(povpoint(P2,povlook(yellow)));
+\end{emtcode}
+
+Kemudian kita buat dua titik tempat bola-bola menyinggung bidang. Kedua titik ini adalah titik-titik fokus ellips.
+
+\begin{emtcode}
+P3=projectToLine([0,u[1]],g()); P3=[P3[1],0,P3[2]];
+writeln(povpoint(P3,povlook(yellow)));
+P4=projectToLine([0,u[2]],g()); P4=[P4[1],0,P4[2]];
+writeln(povpoint(P4,povlook(yellow)));
+\end{emtcode}
+
+Berikutnya kita hitung titik potong P1P2 dengan bidang.
+
+\begin{emtcode}
+t1=scalp(vp,P1)-dp; t2=scalp(vp,P2)-dp; P5=P1+t1/(t1-t2)*(P2-P1);
+writeln(povpoint(P5,povlook(yellow)));
+\end{emtcode}
+
+Kita hubungkan titik-titik dengan ruas garis.
+
+\begin{emtcode}
+writeln(povsegment(P1,P2,povlook(yellow)));
+writeln(povsegment(P5,P3,povlook(yellow)));
+writeln(povsegment(P5,P4,povlook(yellow)));
+\end{emtcode}
+
+Sekarang kita buat pita abu-abu, yaitu tempat bola-bola menyinggung kerucut.
+
+\begin{emtcode}
+pcw=povcone([0,0,0],0,[0,0,a],1.01);
+pc1=povcylinder([0,0,P1[3]-defaultpointsize/2],[0,0,P1[3]+defaultpointsize/2],1);
+writeln(povintersection([pcw,pc1],povlook(gray)));
+pc2=povcylinder([0,0,P2[3]-defaultpointsize/2],[0,0,P2[3]+defaultpointsize/2],1);
+writeln(povintersection([pcw,pc2],povlook(gray)));
+\end{emtcode}
+
+Jalankan program Povray.
+
+\begin{emtcode}
+povend();
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-135.png}
+
+Untuk memperoleh anaglif dari gambar ini, kita perlu memasukkan semuanya ke dalam fungsi scene. Fungsi ini akan dipakai dua kali nanti.
+
+\begin{emtcode}
+function scene () ...
+\end{emtcode}
+
+\begin{emtout}
+$global a,u,dd,g,g1,defaultpointsize;
+$writeln(povsphere([0,0,u[1]],dd[1],povlook(red)));
+$writeln(povsphere([0,0,u[2]],dd[2],povlook(red)));
+$writeln(povcone([0,0,0],0,[0,0,a],1,povlook(lightgray,1)));
+$gp=g();
+$pc=povcone([0,0,0],0,[0,0,a],1,"");
+$vp=[gp[1],0,gp[2]]; dp=gp[3];
+$writeln(povplane(vp,dp,povlook(blue,0.5),pc));
+$P1=projectToLine([0,u[1]],g1()); P1=turnz([P1[1],0,P1[2]]);
+$writeln(povpoint(P1,povlook(yellow)));
+$P2=projectToLine([0,u[2]],g1()); P2=turnz([P2[1],0,P2[2]]);
+$writeln(povpoint(P2,povlook(yellow)));
+$P3=projectToLine([0,u[1]],g()); P3=[P3[1],0,P3[2]];
+$writeln(povpoint(P3,povlook(yellow)));
+$P4=projectToLine([0,u[2]],g()); P4=[P4[1],0,P4[2]];
+$writeln(povpoint(P4,povlook(yellow)));
+$t1=scalp(vp,P1)-dp; t2=scalp(vp,P2)-dp; P5=P1+t1/(t1-t2)*(P2-P1);
+$writeln(povpoint(P5,povlook(yellow)));
+$writeln(povsegment(P1,P2,povlook(yellow)));
+$writeln(povsegment(P5,P3,povlook(yellow)));
+$writeln(povsegment(P5,P4,povlook(yellow)));
+$pcw=povcone([0,0,0],0,[0,0,a],1.01);
+$pc1=povcylinder([0,0,P1[3]-defaultpointsize/2],[0,0,P1[3]+defaultpointsize/2],1);
+$writeln(povintersection([pcw,pc1],povlook(gray)));
+$pc2=povcylinder([0,0,P2[3]-defaultpointsize/2],[0,0,P2[3]+defaultpointsize/2],1);
+$writeln(povintersection([pcw,pc2],povlook(gray)));
+$endfunction
+\end{emtout}
+
+Anda memerlukan kacamata merah/sian untuk menikmati efek berikut.
+
+\begin{emtcode}
+povanaglyph("scene",zoom=11,center=[0,0,0.5],height=10°,angle=140°);
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-136.png}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 7, jari-jari kedua bola Dandelin diperoleh dari persamaan jarak yang sama ke dua garis pembentuk kerucut dan ke garis irisan. Untuk kerucut dengan a = 2 diperoleh pusat bola pada (0, 1/3) dan (0, 1) dengan jari-jari 0.1491 dan 0.4472. Gambar Povray memperlihatkan kedua bola menyinggung kerucut dan bidang, dengan titik-titik singgung pada bidang sebagai fokus ellips.
+
+\phantomsection\addcontentsline{toc}{section}{Contoh 8: Geometri Bumi}
+\section*{Contoh 8: Geometri Bumi}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Pada permukaan bola, jarak terpendek dua titik diukur sepanjang lingkaran besar (great circle). Jika dua titik memiliki lintang \texttt{phi1}, \texttt{phi2} dan selisih bujur delta, jaraknya pada bola berjari-jari R adalah
+
+\emtmath{d=R\arccos\left(\sin\varphi_1\sin\varphi_2+\cos\varphi_1\cos\varphi_2\cos\Delta\lambda\right)}
+
+Jumlah sudut segitiga bola lebih dari 180 derajat. Selisihnya disebut ekses sferis E = A + B + C - pi, dan luas segitiga bola adalah \texttt{L =\allowbreak{} E R\textasciicircum{}2}. Posisi geografis dinyatakan dengan lintang dan bujur dalam radian (utara dan timur positif), dan arah (heading) diukur dari utara. Karena lintasan terpendek mengikuti lingkaran besar, arah kompas harus terus disesuaikan sepanjang perjalanan.
+
+\emtmath{L=(A+B+C-\pi)R^2}
+
+Pada notebook ini, kita ingin melakukan perhitungan pada bola. Fungsi-fungsinya terdapat dalam file “spherical.e” yang ikut terpasang bersama EMT. Kita perlu memuat file tersebut lebih dulu.
+
+\begin{emtcode}
+load spherical;
+\end{emtcode}
+
+Untuk memasukkan posisi geografis, kita memakai vektor dengan dua koordinat dalam radian (utara dan timur, nilai negatif untuk selatan dan barat). Berikut koordinat Kampus FMIPA UNY.
+
+\begin{emtcode}
+FMIPA=[rad(-7,-46.467),rad(110,23.05)]
+\end{emtcode}
+
+\begin{emtout}
+[-0.13569,  1.92657]
+\end{emtout}
+
+Anda dapat mencetak posisi ini dengan sposprint (spherical position print).
+
+\begin{emtcode}
+sposprint(FMIPA) // posisi garis lintang dan garis bujur FMIPA UNY
+\end{emtcode}
+
+\begin{emtout}
+S 7°46.467' E 110°23.050'
+\end{emtout}
+
+Mari kita tambahkan dua kota lagi, Solo dan Semarang.
+
+\begin{emtcode}
+Solo=[rad(-7,-34.333),rad(110,49.683)]; Semarang=[rad(-6,-59.05),rad(110,24.533)];
+sposprint(Solo), sposprint(Semarang),
+\end{emtcode}
+
+\begin{emtout}
+S 7°34.333' E 110°49.683'
+S 6°59.050' E 110°24.533'
+\end{emtout}
+
+Pertama kita hitung vektor dari satu titik ke titik lain pada bola ideal. Vektor ini berbentuk \texttt{[\allowbreak{}arah,\allowbreak{}jarak]\allowbreak{}} dalam radian. Untuk menghitung jarak di bumi, kita kalikan dengan jari-jari bumi pada lintang 7°.
+
+\begin{emtcode}
+br=svector(FMIPA,Solo); degprint(br[1]), br[2]*rearth(7°)->" km", // perkiraan jarak FMIPA-Solo
+\end{emtcode}
+
+\begin{emtout}
+65°20'26.60''
+53.8945384608 km
+\end{emtout}
+
+Ini adalah hampiran yang baik. Rutin-rutin berikut memakai hampiran yang lebih baik lagi. Pada jarak sependek ini hasilnya hampir sama.
+
+\begin{emtcode}
+esdist(FMIPA,Semarang)->" km", // perkiraan jarak FMIPA-Semarang
+\end{emtcode}
+
+\begin{emtout}
+88.0114026318 km
+\end{emtout}
+
+Ada fungsi untuk arah (heading) yang memperhitungkan bentuk bumi yang elips. Sekali lagi, kita cetak dengan cara yang lebih lanjut.
+
+\begin{emtcode}
+sdegprint(esdir(FMIPA,Solo))
+\end{emtcode}
+
+\begin{emtout}
+     65.34°
+\end{emtout}
+
+Jumlah sudut suatu segitiga pada bola melebihi 180°.
+
+\begin{emtcode}
+asum=sangle(Solo,FMIPA,Semarang)+sangle(FMIPA,Solo,Semarang)+sangle(FMIPA,Semarang,Solo); degprint(asum)
+\end{emtcode}
+
+\begin{emtout}
+180°0'10.77''
+\end{emtout}
+
+Hal ini dapat dipakai untuk menghitung luas segitiga. Catatan: untuk segitiga kecil, hasilnya tidak akurat karena galat pengurangan pada asum-pi.
+
+\begin{emtcode}
+(asum-pi)*rearth(7°)^2->" km^2", // perkiraan luas segitiga FMIPA-Solo-Semarang
+\end{emtcode}
+
+\begin{emtout}
+2123.67056312 km^2
+\end{emtout}
+
+Ada fungsi untuk ini, yang memakai lintang rata-rata segitiga untuk menghitung jari-jari bumi, dan menangani galat pembulatan untuk segitiga yang sangat kecil.
+
+\begin{emtcode}
+esarea(Solo,FMIPA,Semarang)->" km^2", //perkiraan yang sama dengan fungsi esarea()
+\end{emtcode}
+
+\begin{emtout}
+2123.64310526 km^2
+\end{emtout}
+
+Kita juga dapat menambahkan vektor ke posisi. Sebuah vektor memuat arah dan jarak, keduanya dalam radian. Untuk memperoleh vektor kita pakai svector. Untuk menambahkan vektor ke suatu posisi kita pakai saddvector.
+
+\begin{emtcode}
+v=svector(FMIPA,Solo); sposprint(saddvector(FMIPA,v)), sposprint(Solo),
+\end{emtcode}
+
+\begin{emtout}
+S 7°34.333' E 110°49.683'
+S 7°34.333' E 110°49.683'
+\end{emtout}
+
+Fungsi-fungsi ini mengasumsikan bola ideal. Hal yang sama pada bumi.
+
+\begin{emtcode}
+sposprint(esadd(FMIPA,esdir(FMIPA,Solo),esdist(FMIPA,Solo))), sposprint(Solo),
+\end{emtcode}
+
+\begin{emtout}
+S 7°34.333' E 110°49.683'
+S 7°34.333' E 110°49.683'
+\end{emtout}
+
+Mari kita beralih ke contoh yang lebih besar, Tugu Jogja dan Monas Jakarta (menggunakan Google Earth untuk mencari koordinatnya).
+
+\begin{emtcode}
+Tugu=[-7.7833°,110.3661°]; Monas=[-6.175°,106.811944°];
+sposprint(Tugu), sposprint(Monas)
+\end{emtcode}
+
+\begin{emtout}
+S 7°46.998' E 110°21.966'
+S 6°10.500' E 106°48.717'
+\end{emtout}
+
+Menurut Google Earth, jaraknya \texttt{429,\allowbreak{}66} km. Kita memperoleh hampiran yang baik.
+
+\begin{emtcode}
+esdist(Tugu,Monas)->" km", // perkiraan jarak Tugu Jogja - Monas Jakarta
+\end{emtcode}
+
+\begin{emtout}
+431.565659488 km
+\end{emtout}
+
+Arahnya sama dengan yang dihitung di Google Earth.
+
+\begin{emtcode}
+degprint(esdir(Tugu,Monas))
+\end{emtcode}
+
+\begin{emtout}
+294°17'2.85''
+\end{emtout}
+
+Namun, kita tidak lagi memperoleh posisi tujuan yang tepat jika kita menambahkan arah dan jarak ke posisi awal. Hal ini karena kita tidak menghitung fungsi invers secara eksak, melainkan memakai hampiran jari-jari bumi sepanjang lintasan.
+
+\begin{emtcode}
+sposprint(esadd(Tugu,esdir(Tugu,Monas),esdist(Tugu,Monas)))
+\end{emtcode}
+
+\begin{emtout}
+S 6°10.500' E 106°48.717'
+\end{emtout}
+
+Galatnya tidak besar.
+
+\begin{emtcode}
+sposprint(Monas),
+\end{emtcode}
+
+\begin{emtout}
+S 6°10.500' E 106°48.717'
+\end{emtout}
+
+Tentu saja, kita tidak dapat berlayar dengan arah yang sama dari satu tujuan ke tujuan lain jika ingin menempuh lintasan terpendek. Bayangkan Anda terbang ke arah timur laut dari sembarang titik di bumi. Maka Anda akan berputar spiral menuju kutub utara. Lingkaran besar tidak mengikuti arah yang konstan!
+
+Perhitungan berikut menunjukkan bahwa kita jauh meleset dari tujuan yang benar jika memakai arah yang sama sepanjang perjalanan.
+
+\begin{emtcode}
+dist=esdist(Tugu,Monas); hd=esdir(Tugu,Monas);
+\end{emtcode}
+
+Sekarang kita tambahkan 10 kali sepersepuluh jarak, memakai arah ke Monas yang kita peroleh di Tugu.
+
+\begin{emtcode}
+p=Tugu; loop 1 to 10; p=esadd(p,hd,dist/10); end;
+\end{emtcode}
+
+Hasilnya jauh meleset.
+
+\begin{emtcode}
+sposprint(p), skmprint(esdist(p,Monas))
+\end{emtcode}
+
+\begin{emtout}
+S 6°11.250' E 106°48.372'
+     1.529km
+\end{emtout}
+
+Sebagai contoh lain, mari ambil dua titik di bumi pada lintang yang sama.
+
+\begin{emtcode}
+P1=[30°,10°]; P2=[30°,50°];
+\end{emtcode}
+
+Lintasan terpendek dari P1 ke P2 bukanlah lingkaran lintang 30°, melainkan lintasan yang lebih pendek yang dimulai 10° lebih ke utara di P1.
+
+\begin{emtcode}
+sdegprint(esdir(P1,P2))
+\end{emtcode}
+
+\begin{emtout}
+     79.69°
+\end{emtout}
+
+Tetapi jika kita mengikuti pembacaan kompas ini, kita akan berputar spiral ke kutub utara! Jadi kita harus menyesuaikan arah sepanjang perjalanan. Untuk keperluan kasar, kita sesuaikan setiap 1/10 jarak total.
+
+\begin{emtcode}
+p=P1;  dist=esdist(P1,P2); ...
+ loop 1 to 10; dir=esdir(p,P2); sdegprint(dir), p=esadd(p,dir,dist/10); end;
+\end{emtcode}
+
+\begin{emtout}
+     79.69°
+     81.67°
+     83.71°
+     85.78°
+     87.89°
+     90.00°
+     92.12°
+     94.22°
+     96.29°
+     98.33°
+\end{emtout}
+
+Jaraknya tidak tepat, karena kita menambahkan sedikit galat jika mengikuti arah yang sama terlalu lama.
+
+\begin{emtcode}
+skmprint(esdist(p,P2))
+\end{emtcode}
+
+\begin{emtout}
+     0.203km
+\end{emtout}
+
+Kita memperoleh hampiran yang baik jika kita menyesuaikan arah setiap 1/100 jarak total dari Tugu ke Monas.
+
+\begin{emtcode}
+p=Tugu; dist=esdist(Tugu,Monas); ...
+ loop 1 to 100; p=esadd(p,esdir(p,Monas),dist/100); end;
+skmprint(esdist(p,Monas))
+\end{emtcode}
+
+\begin{emtout}
+     0.000km
+\end{emtout}
+
+Untuk keperluan navigasi, kita dapat memperoleh barisan posisi GPS sepanjang lingkaran besar ke Monas dengan fungsi navigate.
+
+\begin{emtcode}
+load spherical; v=navigate(Tugu,Monas,10); ...
+ loop 1 to rows(v); sposprint(v[#]), end;
+\end{emtcode}
+
+\begin{emtout}
+S 7°46.998' E 110°21.966'
+S 7°37.422' E 110°0.573'
+S 7°27.829' E 109°39.196'
+S 7°18.219' E 109°17.834'
+S 7°8.592' E 108°56.488'
+S 6°58.948' E 108°35.157'
+S 6°49.289' E 108°13.841'
+S 6°39.614' E 107°52.539'
+S 6°29.924' E 107°31.251'
+S 6°20.219' E 107°9.977'
+S 6°10.500' E 106°48.717'
+\end{emtout}
+
+Kita tulis sebuah fungsi yang menggambar bumi, kedua posisi, dan posisi-posisi di antaranya.
+
+\begin{emtcode}
+function testplot ...
+\end{emtcode}
+
+\begin{emtout}
+$useglobal;
+$plotearth;
+$plotpos(Tugu,"Tugu Jogja"); plotpos(Monas,"Monas");
+$plotposline(v);
+$endfunction
+\end{emtout}
+
+Sekarang gambar semuanya.
+
+\begin{emtcode}
+plot3d("testplot",angle=25, height=6,>own,>user,zoom=4):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-137.png}
+
+Atau pakai \texttt{plot3d} untuk memperoleh tampilan anaglif. Ini tampak sangat bagus dengan kacamata merah/sian.
+
+\begin{emtcode}
+plot3d("testplot",angle=25,height=6,distance=5,own=1,anaglyph=1,zoom=4):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-138.png}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Ringkasan Hasil}
+\subsection*{Ringkasan Hasil}
+
+Pada Contoh 8, jarak FMIPA UNY ke Solo kira-kira 53.89 km, ke Semarang 88.01 km, dan jarak Tugu Jogja ke Monas Jakarta kira-kira 431.57 km (Google Earth: 429.66 km). Jumlah sudut segitiga FMIPA-Solo-Semarang melebihi 180 derajat sebesar kira-kira 10.77 detik busur sehingga luasnya kira-kira 2123.6 km persegi. Lintasan terpendek mengikuti lingkaran besar sehingga arah kompas harus terus disesuaikan sepanjang perjalanan.
+
+\phantomsection\addcontentsline{toc}{section}{Tambahan: Teori dan Soal-soal Geometri dengan EMT}
+\section*{Tambahan: Teori dan Soal-soal Geometri dengan EMT}
+
+Bagian ini melengkapi topik-topik pada petunjuk tugas yang belum tercakup pada contoh-contoh di atas, yaitu menggambar segi banyak, ellips, parabola, dan hiperbola; titik tengah, garis berat, dan garis tinggi; lingkaran melalui tiga titik; parabola dengan fokus dan garis arah; ellips dan hiperbola dengan dua fokus; serta perhitungan geometris. Setiap bagian terdiri atas uraian materi, penyelesaian soal dengan EMT, dan penjelasan hasilnya. Seluruh perintah memakai fungsi dari geometry.e.
+
+\begin{emtcode}
+load geometry; color(1);
+\end{emtcode}
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan A. Menggambar Segi Banyak, Lingkaran, Ellips, Parabola, dan Hiperbola}
+\subsection*{Tambahan A. Menggambar Segi Banyak, Lingkaran, Ellips, Parabola, dan Hiperbola}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Segi banyak (poligon) digambar dengan menghubungkan titik-titik sudutnya secara berurutan, dan titik terakhir dihubungkan kembali ke titik pertama. Segi-n beraturan mempunyai n titik sudut pada lingkaran luar berjari-jari r dan berpusat di O, dengan sudut pusat 2pi/n antara dua titik sudut berurutan. Luas poligon dengan titik sudut (\texttt{x\_\allowbreak{}i}, \texttt{y\_\allowbreak{}i}) dihitung dengan rumus sepatu (Gauss). Kurva-kurva kerucut (konik) dinyatakan dengan persamaan implisit \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} 0}:
+
+\begin{itemize}
+\item lingkaran: \texttt{(\allowbreak{}x-\allowbreak{}a)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y-\allowbreak{}b)\allowbreak{}\textasciicircum{}2 =\allowbreak{} r\textasciicircum{}2}
+\item ellips: \texttt{x\textasciicircum{}2/\allowbreak{}p\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}q\textasciicircum{}2 =\allowbreak{} 1}
+\item parabola: \texttt{y =\allowbreak{} x\textasciicircum{}2/\allowbreak{}(\allowbreak{}4f)\allowbreak{}}, dengan fokus (0,f) dan garis arah y = -f
+\item hiperbola: \texttt{x\textasciicircum{}2/\allowbreak{}p\textasciicircum{}2 -\allowbreak{} y\textasciicircum{}2/\allowbreak{}q\textasciicircum{}2 =\allowbreak{} 1}
+\end{itemize}
+
+\emtmath{L=\frac{1}{2}\left|\sum_{i=1}^{n}\left(x_iy_{i+1}-x_{i+1}y_i\right)\right|}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal A.1 (Segi Lima Sembarang: Gambar, Keliling, dan Luas)}
+\subsection*{Soal A.1 (Segi Lima Sembarang: Gambar, Keliling, dan Luas)}
+
+\emtmath{\text{Gambarlah segi lima } ABCDE \text{ dengan } A(0,0),\ B(4,0),\ C(5,3),\ D(2,5),\ E(-1,3), \text{ lalu hitung keliling dan luasnya.}}
+
+Penyelesaian: koordinat dimasukkan dalam vektor x dan y. Titik pertama diulang di akhir agar poligon tertutup. Keliling adalah jumlah panjang sisi-sisinya, dan luas dihitung dengan rumus sepatu.
+
+\begin{emtcode}
+x=[0,4,5,2,-1]; y=[0,0,3,5,3]; ...
+setPlotRange(-2,6,-1,6); aspect(1); ...
+plot2d(x|x[1],y|y[1],add=1,color=3); ...
+plotPoint([0,0],"A"); plotPoint([4,0],"B"); plotPoint([5,3],"C"); ...
+plotPoint([2,5],"D"); plotPoint([-1,3],"E"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-139.png}
+
+\begin{emtcode}
+xs=x[2:5]|x[1]; ys=y[2:5]|y[1]; ...
+keliling=sum(sqrt((xs-x)^2+(ys-y)^2)) // jumlah panjang sisi
+\end{emtcode}
+
+\begin{emtout}
+17.5356578713
+\end{emtout}
+
+\begin{emtcode}
+luas=0.5*abs(sum(x*ys-xs*y)) // rumus sepatu
+\end{emtcode}
+
+\begin{emtout}
+21
+\end{emtout}
+
+Penjelasan hasil: segi lima digambar dengan garis hijau tertutup melalui kelima titik. Keliling \texttt{=\allowbreak{} 4 +\allowbreak{} 2 akar(\allowbreak{}10)\allowbreak{} +\allowbreak{} 2 akar(\allowbreak{}13)\allowbreak{}} kira-kira 17.5357 dan luas = 21 satuan luas.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal A.2 (Segi Enam Beraturan dan Lingkaran Luarnya)}
+\subsection*{Soal A.2 (Segi Enam Beraturan dan Lingkaran Luarnya)}
+
+\emtmath{\text{Gambarlah segi enam beraturan dengan pusat } O(0,0) \text{ dan jari-jari lingkaran luar } r=3.}
+
+Penyelesaian: titik sudutnya (r cos t, r sin t) dengan t = 0, 2pi/6, ..., 2pi. Karena n genap, dua titik sudut berada di kanan dan kiri pusat. Panjang sisi segi enam beraturan sama dengan r.
+
+\begin{emtcode}
+n=6; r=3; t=(0:n)*2*pi/n; ...
+setPlotRange(4.5); aspect(1); ...
+plotCircle(circleWithCenter([0,0],r),"Lingkaran luar"); ...
+plot2d(r*cos(t),r*sin(t),add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-140.png}
+
+Penjelasan hasil: tampak segi enam beraturan berwarna hijau yang semua titik sudutnya terletak pada lingkaran luar berjari-jari 3, dan sisi-sisinya sama panjang 3.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal A.3 (Lingkaran, Ellips, Parabola, dan Hiperbola dalam Satu Bidang)}
+\subsection*{Soal A.3 (Lingkaran, Ellips, Parabola, dan Hiperbola dalam Satu Bidang)}
+
+\emtmath{\text{Gambarlah } \frac{x^2}{25}+\frac{y^2}{16}=1,\quad y=\frac{x^2}{8},\quad \frac{x^2}{9}-\frac{y^2}{16}=1 \text{ pada satu bidang koordinat dan tuliskan jenis kurvanya.}}
+
+Penyelesaian: setiap persamaan diubah menjadi \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} 0} dan digambar sebagai kurva tingkat nol dengan \texttt{plot2d(\allowbreak{}...,\allowbreak{} level=\allowbreak{}0)\allowbreak{}}. Persamaan pertama adalah ellips (setengah sumbu 5 dan 4), kedua parabola (terbuka ke atas dengan puncak di titik asal), dan ketiga hiperbola (memotong sumbu x di x = 3 dan x = -3).
+
+\begin{emtcode}
+setPlotRange(-9,9,-7,9); aspect(1); ...
+plot2d("x^2/25+y^2/16-1",level=0,add=1,contourcolor=red); ...
+plot2d("x^2/8-y",level=0,add=1,contourcolor=blue); ...
+plot2d("x^2/9-y^2/16-1",level=0,add=1,contourcolor=green); ...
+plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-141.png}
+
+Penjelasan hasil: kurva merah adalah ellips tertutup, kurva biru adalah parabola yang terbuka ke atas, dan kurva hijau adalah hiperbola dengan dua cabang di kiri dan kanan. Ketiga kurva berbagi pusat atau puncak di sekitar titik asal.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan B. Titik Tengah, Garis Berat, Garis Tinggi, dan Garis Sumbu}
+\subsection*{Tambahan B. Titik Tengah, Garis Berat, Garis Tinggi, dan Garis Sumbu}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+\begin{itemize}
+\item Titik tengah ruas AB adalah M = (A + B)/2.
+\item Garis berat (median) adalah ruas garis dari titik sudut ke titik tengah sisi di hadapannya. Ketiga garis berat bertemu di titik berat G = (A + B + C)/3, dan G membagi setiap garis berat dengan perbandingan 2 : 1 dari titik sudut.
+\item Garis tinggi adalah garis dari titik sudut yang tegak lurus sisi di hadapannya. Ketiga garis tinggi bertemu di titik tinggi (ortosentrum) H.
+\item Garis sumbu sisi adalah garis yang melalui titik tengah sisi dan tegak lurus sisi tersebut. Ketiga garis sumbu bertemu di pusat lingkaran luar O.
+\item Garis bagi sudut membagi sudut menjadi dua bagian sama besar. Menurut teorema garis bagi, garis bagi sudut A memotong BC di D dengan BD : DC = AB : AC.
+\end{itemize}
+
+\emtmath{M=\frac{A+B}{2},\qquad G=\frac{A+B+C}{3},\qquad \frac{BD}{DC}=\frac{AB}{AC}}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal B.1 (Garis Berat dan Titik Berat)}
+\subsection*{Soal B.1 (Garis Berat dan Titik Berat)}
+
+\emtmath{\text{Segitiga } ABC \text{ dengan } A(0,0),\ B(6,0),\ C(2,5). \text{ Tentukan titik tengah ketiga sisi, gambar garis beratnya, dan tunjukkan titik berat membagi garis berat } 2:1.}
+
+\begin{emtcode}
+setPlotRange(-1,7,-1,6); aspect(1); ...
+A=[0,0]; B=[6,0]; C=[2,5]; ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-142.png}
+
+\begin{emtcode}
+Ma=(B+C)/2, Mb=(A+C)/2, Mc=(A+B)/2 // titik tengah sisi BC, AC, AB
+\end{emtcode}
+
+\begin{emtout}
+[4,  2.5]
+[1,  2.5]
+[3,  0]
+\end{emtout}
+
+\begin{emtcode}
+plotPoint(Ma,"Ma"); plotPoint(Mb,"Mb"); plotPoint(Mc,"Mc"); ...
+color(5); plotSegment(A,Ma,""); plotSegment(B,Mb,""); plotSegment(C,Mc,""); color(1); ...
+G=lineIntersection(lineThrough(A,Ma),lineThrough(B,Mb)) // titik berat
+\end{emtcode}
+
+\begin{emtout}
+[2.66667,  1.66667]
+\end{emtout}
+
+\begin{emtcode}
+plotPoint(G,"G"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-143.png}
+
+\begin{emtcode}
+(A+B+C)/3 // rumus rata-rata koordinat
+\end{emtcode}
+
+\begin{emtout}
+[2.66667,  1.66667]
+\end{emtout}
+
+\begin{emtcode}
+distance(A,G)/distance(G,Ma) // perbandingan AG : GMa
+\end{emtcode}
+
+\begin{emtout}
+2
+\end{emtout}
+
+\begin{emtcode}
+l3=lineThrough(C,Mc); l3[1]*G[1]+l3[2]*G[2]-l3[3] // G juga pada garis berat dari C (hasil 0)
+\end{emtcode}
+
+\begin{emtout}
+0
+\end{emtout}
+
+Penjelasan hasil: titik tengah sisi adalah Ma = (4, 2.5), Mb = (1, 2.5), dan Mc = (3, 0). Titik potong dua garis berat G = (2.6667, 1.6667) sama dengan rata-rata koordinat (8/3, 5/3). Perbandingan AG : GMa = 2, sehingga G membagi garis berat 2 : 1, dan G juga terletak pada garis berat ketiga (sisa 0).
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal B.2 (Garis Tinggi, Garis Sumbu, dan Garis Euler)}
+\subsection*{Soal B.2 (Garis Tinggi, Garis Sumbu, dan Garis Euler)}
+
+\emtmath{\text{Pada segitiga yang sama, tentukan titik tinggi } H \text{ dan pusat lingkaran luar } O, \text{ lalu tunjukkan } H, G, O \text{ segaris dengan } \overrightarrow{OH}=3\,\overrightarrow{OG}.}
+
+\begin{emtcode}
+setPlotRange(-2,8,-3,7); aspect(1); ...
+A=[0,0]; B=[6,0]; C=[2,5]; G=(A+B+C)/3; ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""); ...
+color(5); plotLine(perpendicular(A,lineThrough(B,C)),""); ...
+plotLine(perpendicular(B,lineThrough(A,C)),""); ...
+plotLine(perpendicular(C,lineThrough(A,B)),""); color(1); ...
+H=lineIntersection(perpendicular(A,lineThrough(B,C)),perpendicular(B,lineThrough(A,C))); ...
+cc=circleThrough(A,B,C); O=getCircleCenter(cc); R=getCircleRadius(cc); ...
+plotCircle(cc,""); plotPoint(H,"H"); plotPoint(O,"O"); plotPoint(G,"G"); ...
+color(3); plotLine(lineThrough(O,H),"Garis Euler"); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-144.png}
+
+\begin{emtcode}
+H, O, R, G
+\end{emtcode}
+
+\begin{emtout}
+[2,  1.6]
+[3,  1.7]
+3.44818792991
+[2.66667,  1.66667]
+\end{emtout}
+
+\begin{emtcode}
+H-(3*G-2*O) // vektor nol berarti H = 3G - 2O (H, G, O segaris, OG:GH = 1:2)
+\end{emtcode}
+
+\begin{emtout}
+[0,  0]
+\end{emtout}
+
+Penjelasan hasil: titik tinggi H = (2, 1.6), pusat lingkaran luar O = (3, 1.7) dengan jari-jari R = 3.4482, dan titik berat G = (2.6667, 1.6667). Hasil H - (3G - 2O) adalah vektor nol, sehingga H = 3G - 2O. Artinya H, G, O segaris dan G membagi OH dengan perbandingan OG : GH = 1 : 2, sesuai teorema garis Euler. Garis-garis hijau pada gambar adalah ketiga garis tinggi yang bertemu di H.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal B.3 (Teorema Garis Bagi Sudut)}
+\subsection*{Soal B.3 (Teorema Garis Bagi Sudut)}
+
+\emtmath{\text{Garis bagi sudut } A \text{ pada segitiga } ABC \text{ memotong } BC \text{ di } D. \text{ Tunjukkan bahwa } BD:DC=AB:AC.}
+
+\begin{emtcode}
+D=lineIntersection(angleBisector(B,A,C),lineThrough(B,C)) // kaki garis bagi sudut A pada BC
+\end{emtcode}
+
+\begin{emtout}
+[3.89199,  2.63501]
+\end{emtout}
+
+\begin{emtcode}
+distance(B,D)/distance(D,C), distance(A,B)/distance(A,C)
+\end{emtcode}
+
+\begin{emtout}
+1.11417202906
+1.11417202906
+\end{emtout}
+
+\begin{emtcode}
+plotPoint(D,"D"); color(5); plotSegment(A,D,""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-145.png}
+
+Penjelasan hasil: D = (3.8920, 2.6350), dan kedua perbandingan bernilai 1.1142. Jadi BD : DC = AB : AC, sesuai teorema garis bagi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan C. Pusat dan Jari-jari Lingkaran, Lingkaran Melalui Tiga Titik, Lingkaran Luar dan Dalam}
+\subsection*{Tambahan C. Pusat dan Jari-jari Lingkaran, Lingkaran Melalui Tiga Titik, Lingkaran Luar dan Dalam}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Persamaan lingkaran berpusat di \texttt{M(\allowbreak{}a,\allowbreak{}b)\allowbreak{}} dengan jari-jari r adalah \texttt{(\allowbreak{}x-\allowbreak{}a)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y-\allowbreak{}b)\allowbreak{}\textasciicircum{}2 =\allowbreak{} r\textasciicircum{}2}. Bentuk umumnya \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 +\allowbreak{}} Dx + Ey + F = 0 dengan pusat (-D/2, -E/2) dan jari-jari \texttt{akar(\allowbreak{}D\textasciicircum{}2/\allowbreak{}4 +\allowbreak{} E\textasciicircum{}2/\allowbreak{}4 -\allowbreak{} F)\allowbreak{}}. Tiga titik yang tidak segaris menentukan tepat satu lingkaran, yaitu lingkaran luar segitiga yang titik sudutnya ketiga titik tersebut; pusatnya adalah titik potong garis sumbu. Pada segitiga siku-siku, pusat lingkaran luar berada di titik tengah hipotenusa. Hubungan Euler antara lingkaran luar dan lingkaran dalam adalah \texttt{OI\textasciicircum{}2 =\allowbreak{} R(\allowbreak{}R -\allowbreak{} 2r)\allowbreak{}}.
+
+\emtmath{(x-a)^2+(y-b)^2=r^2,\qquad x^2+y^2+Dx+Ey+F=0,\qquad OI^2=R(R-2r)}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal C.1 (Lingkaran Luar dan Dalam Segitiga Siku-siku 3-4-5)}
+\subsection*{Soal C.1 (Lingkaran Luar dan Dalam Segitiga Siku-siku 3-4-5)}
+
+\emtmath{\text{Segitiga } A(0,0),\ B(4,0),\ C(0,3). \text{ Tentukan pusat dan jari-jari lingkaran luar dan lingkaran dalam, lalu periksa } OI^2=R(R-2r).}
+
+\begin{emtcode}
+setPlotRange(-1,5,-1,4); aspect(1); ...
+A=[0,0]; B=[4,0]; C=[0,3]; ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,A,""); ...
+cL=circleThrough(A,B,C); O=getCircleCenter(cL); R=getCircleRadius(cL); ...
+plotPoint(O,"O"); plotCircle(cL,"Lingkaran luar"); ...
+P=lineIntersection(angleBisector(A,C,B),angleBisector(C,A,B)); ...
+r=norm(P-projectToLine(P,lineThrough(A,B))); ...
+plotPoint(P,"I"); plotCircle(circleWithCenter(P,r),"Lingkaran dalam"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-146.png}
+
+\begin{emtcode}
+O, R, P, r
+\end{emtcode}
+
+\begin{emtout}
+[2,  1.5]
+2.5
+[1,  1]
+1
+\end{emtout}
+
+\begin{emtcode}
+norm(O-P)^2, R*(R-2*r) // hubungan Euler OI^2 = R(R-2r)
+\end{emtcode}
+
+\begin{emtout}
+1.25
+1.25
+\end{emtout}
+
+Penjelasan hasil: pusat lingkaran luar O = (2, 1.5) adalah titik tengah hipotenusa BC dengan jari-jari R = 2.5 (setengah hipotenusa 5). Pusat lingkaran dalam I = (1, 1) dengan jari-jari r = 1 (r = (3 + 4 - 5)/2). Nilai \texttt{OI\textasciicircum{}2 =\allowbreak{} 1.25} sama dengan \texttt{R(\allowbreak{}R -\allowbreak{} 2r)\allowbreak{} =\allowbreak{} 2.5 x 0.5 =\allowbreak{} 1.25}, sehingga hubungan Euler terpenuhi.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal C.2 (Persamaan Lingkaran Melalui Tiga Titik)}
+\subsection*{Soal C.2 (Persamaan Lingkaran Melalui Tiga Titik)}
+
+\emtmath{\text{Tentukan persamaan lingkaran yang melalui } (0,0),\ (4,0),\ (0,3).}
+
+\begin{emtcode}
+cs &= circleThrough([0,0],[4,0],[0,3]); $getCircleEquation(cs,x,y)
+\end{emtcode}
+
+\emtmath{\left(y-\frac{3}{2}\right)^2+\left(x-2\right)^2=\frac{25}{4}}
+
+Penjelasan hasil: Maxima menghasilkan (\texttt{y -\allowbreak{} 3/\allowbreak{}2)\allowbreak{}\textasciicircum{}2 +\allowbreak{}} (\texttt{x -\allowbreak{} 2)\allowbreak{}\textasciicircum{}2 =\allowbreak{}} 25/4, yaitu lingkaran berpusat di (2, 3/2) dengan jari-jari 5/2, sama dengan hasil numerik pada Soal C.1.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal C.3 (Pusat dan Jari-jari dari Persamaan Umum)}
+\subsection*{Soal C.3 (Pusat dan Jari-jari dari Persamaan Umum)}
+
+\emtmath{x^2+y^2-6x+4y-12=0. \text{ Tentukan pusat dan jari-jarinya, lalu gambarlah lingkarannya.}}
+
+Penyelesaian: dengan D = -6, E = 4, F = -12 diperoleh pusat (-D/2, -E/2) = (3, -2) dan jari-jari \texttt{akar(\allowbreak{}9 +\allowbreak{} 4 +\allowbreak{} 12)\allowbreak{} =\allowbreak{} 5}. Hal ini sama dengan melengkapkan kuadrat: (\texttt{x -\allowbreak{} 3)\allowbreak{}\textasciicircum{}2 +\allowbreak{}} (\texttt{y +\allowbreak{} 2)\allowbreak{}\textasciicircum{}2 =\allowbreak{} 25}.
+
+\begin{emtcode}
+D0=-6; E0=4; F0=-12; ...
+pusat=[-D0/2,-E0/2], jari=sqrt(D0^2/4+E0^2/4-F0)
+\end{emtcode}
+
+\begin{emtout}
+[3,  -2]
+5
+\end{emtout}
+
+\begin{emtcode}
+setPlotRange(-4,10,-8,6); aspect(1); ...
+plotPoint(pusat,"M"); plotCircle(circleWithCenter(pusat,jari),"x^2+y^2-6x+4y-12=0"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-148.png}
+
+Penjelasan hasil: EMT menampilkan pusat [3, -2] dan jari-jari 5. Gambar memperlihatkan lingkaran berjari-jari 5 yang berpusat di titik \texttt{M(\allowbreak{}3,\allowbreak{}-\allowbreak{}2)\allowbreak{}}, melalui titik \texttt{(\allowbreak{}8,\allowbreak{}-\allowbreak{}2)\allowbreak{}} di kanan dan \texttt{(\allowbreak{}3,\allowbreak{}3)\allowbreak{}} di atas.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan D. Parabola dengan Fokus dan Garis Arah}
+\subsection*{Tambahan D. Parabola dengan Fokus dan Garis Arah}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Parabola adalah tempat kedudukan titik-titik \texttt{P(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} yang jaraknya ke titik fokus F sama dengan jaraknya ke garis arah (direktriks) g. Untuk fokus \texttt{F(\allowbreak{}0,\allowbreak{}f)\allowbreak{}} dan garis arah y = -f, kondisi \texttt{akar(\allowbreak{}x\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y-\allowbreak{}f)\allowbreak{}\textasciicircum{}2)\allowbreak{} =\allowbreak{} \textbar{}y +\allowbreak{} f\textbar{}} dikuadratkan menghasilkan \texttt{x\textasciicircum{}2 =\allowbreak{}} 4fy. Puncak parabola berada di tengah antara fokus dan garis arah, dan sumbu simetrinya tegak lurus garis arah melalui fokus.
+
+\emtmath{|PF|=d(P,g)\ \Longrightarrow\ x^2=4fy \quad (F(0,f),\ g: y=-f)}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal D.1 (Parabola dengan Fokus F(0,2) dan Garis Arah y = -2)}
+\subsection*{Soal D.1 (Parabola dengan Fokus F(0,2) dan Garis Arah y = -2)}
+
+\emtmath{\text{Tentukan persamaan parabola dengan fokus } F(0,2) \text{ dan garis arah } y=-2, \text{ lalu gambarlah dan periksa bahwa titik } T(4,2) \text{ memenuhi.}}
+
+\begin{emtcode}
+$solve(x^2+(y-2)^2=(y+2)^2,y) // jarak ke F = jarak ke garis arah
+\end{emtcode}
+
+\emtmath{\left[ y=\frac{x^2}{8} \right]}
+
+\begin{emtcode}
+setPlotRange(-8,8,-4,9); aspect(1); ...
+F=[0,2]; plotPoint(F,"F"); plotLine(lineThrough([0,-2],[1,-2]),"Garis arah y=-2"); ...
+plot2d("x^2/8",add=1,color=blue); ...
+T=[4,2]; plotPoint(T,"T"); plotSegment(T,F,""); plotSegment(T,[4,-2],""); plotPoint([4,-2],"T'"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-150.png}
+
+\begin{emtcode}
+distance(T,F), abs(T[2]-(-2)) // jarak T ke F = jarak T ke garis arah
+\end{emtcode}
+
+\begin{emtout}
+4
+4
+\end{emtout}
+
+Penjelasan hasil: Maxima menghasilkan \texttt{y =\allowbreak{} x\textasciicircum{}2/\allowbreak{}8}, yaitu parabola \texttt{x\textasciicircum{}2 =\allowbreak{}} 8y dengan f = 2. Gambar menunjukkan parabola biru terbuka ke atas dengan puncak \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}} di tengah antara fokus F dan garis arah. Untuk \texttt{T(\allowbreak{}4,\allowbreak{}2)\allowbreak{}}: jarak ke F adalah 4 dan jarak ke garis arah adalah \texttt{\textbar{}2 +\allowbreak{} 2\textbar{} =\allowbreak{} 4}, sehingga sama besar.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal D.2 (Parabola dengan Fokus F(2,1) dan Garis Arah x = -2)}
+\subsection*{Soal D.2 (Parabola dengan Fokus F(2,1) dan Garis Arah x = -2)}
+
+\emtmath{\text{Tentukan persamaan dan gambar parabola dengan fokus } F(2,1) \text{ dan garis arah } x=-2.}
+
+Penyelesaian: kondisi \texttt{(\allowbreak{}x-\allowbreak{}2)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y-\allowbreak{}1)\allowbreak{}\textasciicircum{}2 =\allowbreak{} (\allowbreak{}x+\allowbreak{}2)\allowbreak{}\textasciicircum{}2} memberikan \texttt{(\allowbreak{}y-\allowbreak{}1)\allowbreak{}\textasciicircum{}2 =\allowbreak{}} 8x, yaitu parabola yang terbuka ke kanan dengan puncak \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}}. Persamaan ini digambar sebagai kurva tingkat nol dari \texttt{f(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} (\allowbreak{}x-\allowbreak{}2)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y-\allowbreak{}1)\allowbreak{}\textasciicircum{}2 -\allowbreak{} (\allowbreak{}x+\allowbreak{}2)\allowbreak{}\textasciicircum{}2}.
+
+\begin{emtcode}
+$solve((x-2)^2+(y-1)^2=(x+2)^2,x)
+\end{emtcode}
+
+\emtmath{\left[ x=\frac{y^2-2\,y+1}{8} \right]}
+
+\begin{emtcode}
+setPlotRange(-4,10,-6,8); aspect(1); ...
+plotPoint([2,1],"F"); plotLine(lineThrough([-2,0],[-2,1]),"Garis arah x=-2"); ...
+plot2d("(x-2)^2+(y-1)^2-(x+2)^2",level=0,add=1,contourcolor=red):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-152.png}
+
+Penjelasan hasil: Maxima menghasilkan x = (\texttt{y -\allowbreak{} 1)\allowbreak{}\textasciicircum{}2/\allowbreak{}8}. Gambar memperlihatkan parabola merah yang terbuka ke kanan, melalui puncak \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}} yang berada di tengah antara \texttt{F(\allowbreak{}2,\allowbreak{}1)\allowbreak{}} dan garis arah x = -2.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan E. Ellips dan Hiperbola dengan Dua Fokus}
+\subsection*{Tambahan E. Ellips dan Hiperbola dengan Dua Fokus}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Ellips dengan fokus P dan Q adalah tempat kedudukan titik-titik yang jumlah jaraknya ke P dan Q konstan, yaitu 2a. Dengan jarak fokus 2c, setengah sumbu pendeknya \texttt{b =\allowbreak{} akar(\allowbreak{}a\textasciicircum{}2 -\allowbreak{} c\textasciicircum{}2)\allowbreak{}}, eksentrisitasnya e = c/a, dan luasnya pi a b. Hiperbola dengan fokus P dan Q adalah tempat kedudukan titik-titik yang selisih mutlak jaraknya ke P dan Q konstan, yaitu 2a, dengan \texttt{b =\allowbreak{} akar(\allowbreak{}c\textasciicircum{}2 -\allowbreak{} a\textasciicircum{}2)\allowbreak{}}, e = c/a \textgreater{} 1, dan garis asimtot yang melalui pusat.
+
+\emtmath{\text{Ellips: } |PX|+|QX|=2a;\qquad \text{Hiperbola: } \bigl||PX|-|QX|\bigr|=2a}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal E.1 (Ellips dengan Fokus (-3,0) dan (3,0), Jumlah Jarak 10)}
+\subsection*{Soal E.1 (Ellips dengan Fokus (-3,0) dan (3,0), Jumlah Jarak 10)}
+
+\emtmath{\text{Gambarlah ellips dengan fokus } P(-3,0),\ Q(3,0) \text{ dan jumlah jarak 10. Tentukan } a,\ b,\ e, \text{ dan luasnya.}}
+
+\begin{emtcode}
+setPlotRange(-8,8,-6,6); aspect(1); ...
+P=[-3,0]; Q=[3,0]; plotPoint(P,"F1"); plotPoint(Q,"F2"); ...
+function jml(x,y) := sqrt((x-P[1])^2+(y-P[2])^2)+sqrt((x-Q[1])^2+(y-Q[2])^2)
+plot2d("jml(x,y)-10",level=0,add=1,contourcolor=red); ...
+T=[0,4]; plotPoint(T,"T"); plotSegment(T,P,""); plotSegment(T,Q,""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-153.png}
+
+\begin{emtcode}
+distance(T,P)+distance(T,Q) // = 10 = 2a
+\end{emtcode}
+
+\begin{emtout}
+10
+\end{emtout}
+
+\begin{emtcode}
+a=5; cf=3; b=sqrt(a^2-cf^2), cf/a, pi*a*b // b, eksentrisitas, luas
+\end{emtcode}
+
+\begin{emtout}
+4
+0.6
+62.8318530718
+\end{emtout}
+
+Penjelasan hasil: kurva merah berbentuk ellips dengan pusat \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}. Jumlah jarak titik \texttt{T(\allowbreak{}0,\allowbreak{}4)\allowbreak{}} ke kedua fokus adalah 5 + 5 = 10. Diperoleh a = 5, b = 4, e = 3/5 = 0.6, dan luas pi a b = 62.8319 (20 pi). Persamaan ellipsnya \texttt{x\textasciicircum{}2/\allowbreak{}25 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1}.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal E.2 (Ellips dengan Fokus Miring)}
+\subsection*{Soal E.2 (Ellips dengan Fokus Miring)}
+
+\emtmath{\text{Gambarlah ellips dengan fokus } P(-2,1),\ Q(4,5) \text{ dan jumlah jarak 10.}}
+
+Penyelesaian: pusat ellips adalah titik tengah fokus \texttt{M =\allowbreak{} (\allowbreak{}1,\allowbreak{}3)\allowbreak{}}. Jarak kedua fokus \texttt{=\allowbreak{} akar(\allowbreak{}36 +\allowbreak{} 16)\allowbreak{} =\allowbreak{} akar(\allowbreak{}52)\allowbreak{}}, sehingga \texttt{c =\allowbreak{} akar(\allowbreak{}13)\allowbreak{} =\allowbreak{} 3.6056}, \texttt{b =\allowbreak{} akar(\allowbreak{}25 -\allowbreak{} 13)\allowbreak{} =\allowbreak{} akar(\allowbreak{}12)\allowbreak{} =\allowbreak{} 3.4641}, e = 0.7211, dan luas = 5 x 3.4641 x pi = 54.414. Sumbu ellips miring mengikuti garis PQ.
+
+\begin{emtcode}
+P=[-2,1]; Q=[4,5]; ...
+setPlotRange(-8,10,-5,11); aspect(1); ...
+plotPoint(P,"F1"); plotPoint(Q,"F2"); M=(P+Q)/2; plotPoint(M,"M"); ...
+plot2d("jml(x,y)-10",level=0,add=1,contourcolor=blue); ...
+plotLine(lineThrough(P,Q),""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-154.png}
+
+\begin{emtcode}
+cf=distance(P,Q)/2, b=sqrt(25-cf^2), cf/5, pi*5*b
+\end{emtcode}
+
+\begin{emtout}
+3.60555127546
+3.46410161514
+0.721110255093
+54.413980927
+\end{emtout}
+
+Penjelasan hasil: EMT menampilkan c = 3.6056, b = 3.4641, e = 0.7211, dan luas 54.414. Gambar menunjukkan ellips biru yang miring sehingga sumbu panjangnya berimpit dengan garis lurus yang melalui kedua fokus.
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal E.3 (Hiperbola dengan Fokus (-5,0) dan (5,0), Selisih Jarak 6)}
+\subsection*{Soal E.3 (Hiperbola dengan Fokus (-5,0) dan (5,0), Selisih Jarak 6)}
+
+\emtmath{\text{Gambarlah hiperbola dengan fokus } P(-5,0),\ Q(5,0) \text{ dan selisih jarak 6, beserta garis asimtotnya.}}
+
+Penyelesaian: 2a = 6 sehingga a = 3, c = 5, \texttt{b =\allowbreak{} akar(\allowbreak{}25 -\allowbreak{} 9)\allowbreak{} =\allowbreak{} 4}, dan e = 5/3. Persamaannya \texttt{x\textasciicircum{}2/\allowbreak{}9 -\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1} dengan asimtot y = pm (4/3)x yang melalui titik asal dan titik \texttt{(\allowbreak{}3,\allowbreak{}4)\allowbreak{}} serta \texttt{(\allowbreak{}3,\allowbreak{}-\allowbreak{}4)\allowbreak{}}.
+
+\begin{emtcode}
+P=[-5,0]; Q=[5,0]; ...
+function selisih(x,y) := abs(sqrt((x-P[1])^2+(y-P[2])^2)-sqrt((x-Q[1])^2+(y-Q[2])^2))
+setPlotRange(-10,10,-8,8); aspect(1); ...
+plotPoint(P,"F1"); plotPoint(Q,"F2"); ...
+plot2d("selisih(x,y)-6",level=0,add=1,contourcolor=green); ...
+color(5); plotLine(lineThrough([0,0],[3,4]),""); plotLine(lineThrough([0,0],[3,-4]),""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-155.png}
+
+\begin{emtcode}
+T=[5,16/3]; distance(T,P)-distance(T,Q) // = 6 = 2a
+\end{emtcode}
+
+\begin{emtout}
+6
+\end{emtout}
+
+\begin{emtcode}
+sqrt(5^2-3^2), 5/3 // b dan e
+\end{emtcode}
+
+\begin{emtout}
+4
+1.66666666667
+\end{emtout}
+
+Penjelasan hasil: kurva hijau terdiri atas dua cabang (kanan dan kiri) yang mendekati kedua garis asimtot hijau. Untuk \texttt{T(\allowbreak{}5,\allowbreak{} 16/\allowbreak{}3)\allowbreak{}} yang terletak pada hiperbola, selisih jaraknya ke P dan Q adalah 6 = 2a. EMT juga menampilkan b = 4 dan e = 5/3 = 1.6667.
+
+\phantomsection\addcontentsline{toc}{subsection}{Tambahan F. Perhitungan Geometris: Jarak, Luas, Keliling, dan Sudut}
+\subsection*{Tambahan F. Perhitungan Geometris: Jarak, Luas, Keliling, dan Sudut}
+
+\phantomsection\addcontentsline{toc}{subsection}{Uraian Materi}
+\subsection*{Uraian Materi}
+
+Beberapa rumus perhitungan geometris yang sering dipakai: jarak dua titik \texttt{d =\allowbreak{} akar(\allowbreak{}(\allowbreak{}x2-\allowbreak{}x1)\allowbreak{}\textasciicircum{}2 +\allowbreak{} (\allowbreak{}y2-\allowbreak{}y1)\allowbreak{}\textasciicircum{}2)\allowbreak{}}; keliling segitiga K = a + b + c; luas segitiga \texttt{L =\allowbreak{} akar(\allowbreak{}s(\allowbreak{}s-\allowbreak{}a)\allowbreak{}(\allowbreak{}s-\allowbreak{}b)\allowbreak{}(\allowbreak{}s-\allowbreak{}c)\allowbreak{})\allowbreak{}} (Heron) atau dengan determinan; luas dan keliling lingkaran pi \texttt{r\textasciicircum{}2} dan 2 pi r; jarak titik P ke garis ax + by = c adalah \texttt{\textbar{}a x\_\allowbreak{}P +\allowbreak{} b y\_\allowbreak{}P -\allowbreak{} c\textbar{}/\allowbreak{}akar(\allowbreak{}a\textasciicircum{}2 +\allowbreak{} b\textasciicircum{}2)\allowbreak{}}; dan sudut antara dua sisi dari hasil kali titik dua vektor.
+
+\emtmath{K=a+b+c,\quad L=\sqrt{s(s-a)(s-b)(s-c)},\quad d(P,g)=\frac{|ax_P+by_P-c|}{\sqrt{a^2+b^2}}}
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal F.1 (Segitiga Sama Kaki dengan Lingkaran Luar dan Dalam)}
+\subsection*{Soal F.1 (Segitiga Sama Kaki dengan Lingkaran Luar dan Dalam)}
+
+\emtmath{\text{Segitiga } A(1,1),\ B(7,1),\ C(4,5). \text{ Hitung panjang sisi, keliling, luas (dua cara), jari-jari lingkaran luar dan dalam, serta luas dan keliling kedua lingkaran itu.}}
+
+\begin{emtcode}
+A=[1,1]; B=[7,1]; C=[4,5]; ...
+aa=distance(B,C); bb=distance(C,A); cc0=distance(A,B); ...
+aa, bb, cc0 // panjang sisi
+\end{emtcode}
+
+\begin{emtout}
+5
+5
+6
+\end{emtout}
+
+\begin{emtcode}
+keliling=aa+bb+cc0
+\end{emtcode}
+
+\begin{emtout}
+16
+\end{emtout}
+
+\begin{emtcode}
+luas=abs(areaTriangle(A,B,C)) // rumus determinan
+\end{emtcode}
+
+\begin{emtout}
+12
+\end{emtout}
+
+\begin{emtcode}
+s=keliling/2; sqrt(s*(s-aa)*(s-bb)*(s-cc0)) // rumus Heron
+\end{emtcode}
+
+\begin{emtout}
+12
+\end{emtout}
+
+\begin{emtcode}
+R=aa*bb*cc0/(4*luas), r=luas/s // jari-jari lingkaran luar dan dalam
+\end{emtcode}
+
+\begin{emtout}
+3.125
+1.5
+\end{emtout}
+
+\begin{emtcode}
+pi*R^2, 2*pi*R // luas dan keliling lingkaran luar
+\end{emtcode}
+
+\begin{emtout}
+30.6796157577
+19.6349540849
+\end{emtout}
+
+\begin{emtcode}
+pi*r^2, 2*pi*r // luas dan keliling lingkaran dalam
+\end{emtcode}
+
+\begin{emtout}
+7.06858347058
+9.42477796077
+\end{emtout}
+
+\begin{emtcode}
+degprint(computeAngle(B,A,C)) // besar sudut A
+\end{emtcode}
+
+\begin{emtout}
+53°7'48.37''
+\end{emtout}
+
+Penjelasan hasil: sisi-sisinya 5, 5, 6 (segitiga sama kaki), keliling 16, dan luas 12 baik dengan rumus determinan maupun Heron. Jari-jari lingkaran luar R = 3.125 dan lingkaran dalam r = 1.5. Luas dan keliling lingkaran luar adalah 30.6796 dan 19.6350, sedangkan lingkaran dalam 7.0686 dan 9.4248. Sudut A kira-kira 53 derajat 7 menit 48 detik (53.1301 derajat).
+
+\phantomsection\addcontentsline{toc}{subsection}{Soal F.2 (Jarak Titik ke Garis)}
+\subsection*{Soal F.2 (Jarak Titik ke Garis)}
+
+\emtmath{\text{Tentukan jarak titik } P(1,5) \text{ ke garis } 3x+4y=12.}
+
+\begin{emtcode}
+g=[3,4,12]; P=[1,5]; ...
+distance(P,projectToLine(P,g)) // jarak P ke garis g
+\end{emtcode}
+
+\begin{emtout}
+2.2
+\end{emtout}
+
+\begin{emtcode}
+abs(3*1+4*5-12)/sqrt(3^2+4^2) // rumus jarak titik ke garis
+\end{emtcode}
+
+\begin{emtout}
+2.2
+\end{emtout}
+
+Penjelasan hasil: kedua cara menghasilkan 2.2. Jarak titik ke garis adalah jarak ke kaki garis tegak lurusnya (proyeksi P pada garis), dan rumus \texttt{\textbar{}3 +\allowbreak{} 20 -\allowbreak{} 12\textbar{}/\allowbreak{}5 =\allowbreak{}} 11/5 = 2.2 memberikan hasil yang sama.
+
+\phantomsection\addcontentsline{toc}{section}{Latihan}
+\section*{Latihan}
+
+\begin{enumerate}
+\item[1.] Gambarlah segi-n beraturan jika diketahui titik pusat O, n, dan jarak titik pusat ke titik-titik sudut segi-n tersebut (jari-jari lingkaran luar segi-n), r.
+\end{enumerate}
+
+Petunjuk:
+
+\begin{itemize}
+\item Besar sudut pusat yang menghadap masing-masing sisi segi-n adalah (360/n).
+\item Titik-titik sudut segi-n merupakan perpotongan lingkaran luar segi-n dan garis-garis yang melalui pusat dan saling membentuk sudut sebesar kelipatan (360/n).
+\item Untuk n ganjil, pilih salah satu titik sudut adalah di atas.
+\item Untuk n genap, pilih 2 titik di kanan dan kiri lurus dengan titik pusat.
+\item Anda dapat menggambar segi-3, 4, 5, 6, 7, dst beraturan.
+\end{itemize}
+
+\begin{enumerate}
+\item[2.] Gambarlah suatu parabola yang melalui 3 titik yang diketahui.
+\end{enumerate}
+
+Petunjuk:
+
+\begin{itemize}
+\item Misalkan persamaan parabolanya \texttt{y=\allowbreak{} ax\textasciicircum{}2+\allowbreak{}bx+\allowbreak{}c}.
+\item Substitusikan koordinat titik-titik yang diketahui ke persamaan tersebut.
+\item Selesaikan SPL yang terbentuk untuk mendapatkan nilai-nilai a, b, c.
+\end{itemize}
+
+\begin{enumerate}
+\item[3.] Gambarlah suatu segi-4 yang diketahui keempat titik sudutnya, misalnya A, B, C, D.
+\begin{itemize}
+\item Tentukan apakah segi-4 tersebut merupakan segi-4 garis singgung (sisinya-sisintya merupakan garis singgung lingkaran yang sama yakni lingkaran dalam segi-4 tersebut).
+\item Suatu segi-4 merupakan segi-4 garis singgung apabila keempat garis bagi sudutnya bertemu di satu titik.
+\item Jika segi-4 tersebut merupakan segi-4 garis singgung, gambar lingkaran dalamnya.
+\item Tunjukkan bahwa syarat suatu segi-4 merupakan segi-4 garis singgung apabila hasil kali panjang sisi-sisi yang berhadapan sama.
+\end{itemize}
+\end{enumerate}
+
+\begin{enumerate}
+\item[4.] Gambarlah suatu ellips jika diketahui kedua titik fokusnya, misalnya P dan Q. Ingat ellips dengan fokus P dan Q adalah tempat kedudukan titik-titik yang jumlah jarak ke P dan ke Q selalu sama (konstan).
+\end{enumerate}
+
+\begin{enumerate}
+\item[5.] Gambarlah suatu hiperbola jika diketahui kedua titik fokusnya, misalnya P dan Q. Ingat ellips dengan fokus P dan Q adalah tempat kedudukan titik-titik yang selisih jarak ke P dan ke Q selalu sama (konstan).
+\end{enumerate}
+
+\phantomsection\addcontentsline{toc}{subsection}{Jawaban Latihan Akhir}
+\subsection*{Jawaban Latihan Akhir}
+
+Berikut jawaban lima soal Latihan di atas, semuanya dikerjakan dengan EMT dan fungsi dari geometry.e. Variabel titik pusat segi-n dinamai O, dan titik pusat lingkaran dalam segi-4 dinamai Ip karena huruf I dipakai EMT sebagai satuan imajiner.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 1: Segi-n beraturan jika diketahui pusat O, n, dan jari-jari lingkaran luar r}
+\subsection*{Latihan 1: Segi-n beraturan jika diketahui pusat O, n, dan jari-jari lingkaran luar r}
+
+Titik-titik sudut segi-n beraturan adalah (O1 + r cos \texttt{t\_\allowbreak{}k}, O2 + r sin \texttt{t\_\allowbreak{}k}) dengan \texttt{t\_\allowbreak{}k =\allowbreak{}} t0 + 2 pi k/n, k = 0, ..., n. Untuk n ganjil dipilih satu titik sudut di atas (t0 = pi/2), dan untuk n genap dua titik sudut di kanan dan kiri pusat (t0 = 0). Fungsi \texttt{segiN} mengembalikan matriks 2 x (n+1) berisi koordinat x pada baris pertama dan koordinat y pada baris kedua, dengan titik terakhir sama dengan titik pertama sehingga poligon tertutup.
+
+\begin{emtcode}
+load geometry;
+function segiN (O,r,n) ...
+\end{emtcode}
+
+\begin{emtout}
+$  t=(mod(n,2)==1)*pi/2+(0:n)*2*pi/n;
+$  return [O[1]+r*cos(t); O[2]+r*sin(t)];
+$endfunction
+\end{emtout}
+
+\begin{emtcode}
+setPlotRange(4); aspect(1); P=segiN([0,0],3,3); ...
+plotCircle(circleWithCenter([0,0],3),"Segi-3 beraturan, r=3"); ...
+plot2d(P[1],P[2],add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-156.png}
+
+\begin{emtcode}
+setPlotRange(4); aspect(1); P=segiN([0,0],3,4); ...
+plotCircle(circleWithCenter([0,0],3),"Segi-4 beraturan, r=3"); ...
+plot2d(P[1],P[2],add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-157.png}
+
+\begin{emtcode}
+setPlotRange(4); aspect(1); P=segiN([0,0],3,5); ...
+plotCircle(circleWithCenter([0,0],3),"Segi-5 beraturan, r=3"); ...
+plot2d(P[1],P[2],add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-158.png}
+
+\begin{emtcode}
+setPlotRange(4); aspect(1); P=segiN([0,0],3,6); ...
+plotCircle(circleWithCenter([0,0],3),"Segi-6 beraturan, r=3"); ...
+plot2d(P[1],P[2],add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-159.png}
+
+\begin{emtcode}
+setPlotRange(4); aspect(1); P=segiN([0,0],3,7); ...
+plotCircle(circleWithCenter([0,0],3),"Segi-7 beraturan, r=3"); ...
+plot2d(P[1],P[2],add=1,color=3); plotPoint([0,0],"O"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-160.png}
+
+\begin{emtcode}
+n=[3,4,5,6,7]; 2*3*sin(pi/n) // panjang sisi
+\end{emtcode}
+
+\begin{emtout}
+[5.19615,  4.24264,  3.52671,  3,  2.6033]
+\end{emtout}
+
+\begin{emtcode}
+n/2*3^2*sin(2*pi/n) // luas segi-n beraturan, r = 3
+\end{emtcode}
+
+\begin{emtout}
+[11.6913,  18,  21.3988,  23.3827,  24.6277]
+\end{emtout}
+
+Penjelasan hasil: lima gambar menunjukkan segitiga sama sisi, persegi (tampak seperti belah ketupat tegak karena titik sudutnya di atas dan bawah untuk n genap, titik di kanan dan kiri), segi lima, segi enam, dan segi tujuh beraturan, semuanya terletak pada lingkaran luar berjari-jari 3. Panjang sisi \texttt{2 r sin(\allowbreak{}pi/\allowbreak{}n)\allowbreak{} =\allowbreak{} 5.1962}; 4.2426; 3.5267; 3.0000; 2.6033, dan luas (n/2) \texttt{r\textasciicircum{}2 sin(\allowbreak{}2pi/\allowbreak{}n)\allowbreak{} =\allowbreak{} 11.6913}; 18.0000; 21.3988; 23.3827; 24.6277. Makin banyak sisinya, luas makin mendekati luas lingkaran pi \texttt{r\textasciicircum{}2 =\allowbreak{} 28.2743}.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 2: Parabola melalui tiga titik yang diketahui}
+\subsection*{Latihan 2: Parabola melalui tiga titik yang diketahui}
+
+Misalkan titik-titiknya \texttt{A(\allowbreak{}-\allowbreak{}1,\allowbreak{}3)\allowbreak{}}, \texttt{B(\allowbreak{}1,\allowbreak{}-\allowbreak{}1)\allowbreak{}}, \texttt{C(\allowbreak{}3,\allowbreak{}3)\allowbreak{}} dan persamaan parabola \texttt{y =\allowbreak{} ax\textasciicircum{}2 +\allowbreak{}} bx + c. Substitusi koordinat ketiga titik memberikan sistem persamaan linear tiga variabel (a, b, c):
+
+\emtmath{\begin{cases} a-b+c=3\\ a+b+c=-1\\ 9a+3b+c=3\end{cases}}
+
+\begin{emtcode}
+A=[-1,3]; B=[1,-1]; C=[3,3]; ...
+M=[A[1]^2,A[1],1; B[1]^2,B[1],1; C[1]^2,C[1],1]; yv=[A[2];B[2];C[2]]; ...
+abc=M\yv // menyelesaikan SPL untuk koefisien a, b, c
+\end{emtcode}
+
+\begin{emtout}
+            1 
+           -2 
+            0 
+\end{emtout}
+
+\begin{emtcode}
+pa=abc[1]; pb=abc[2]; pc=abc[3]; ...
+setPlotRange(-3,5,-3,6); aspect(1); ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); ...
+plot2d("pa*x^2+pb*x+pc",add=1,color=blue):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-161.png}
+
+\begin{emtcode}
+-pb/(2*pa), pc-pb^2/(4*pa) // titik puncak
+\end{emtcode}
+
+\begin{emtout}
+1
+-1
+\end{emtout}
+
+Penjelasan hasil: penyelesaian SPL adalah a = 1, b = -2, c = 0, sehingga parabolanya \texttt{y =\allowbreak{} x\textasciicircum{}2 -\allowbreak{}} 2x = (\texttt{x -\allowbreak{} 1)\allowbreak{}\textasciicircum{}2 -\allowbreak{} 1}. Parabola biru melalui ketiga titik A, B, C. Titik puncaknya (1, -1) yang ternyata berimpit dengan titik B.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 3: Segi-4 garis singgung}
+\subsection*{Latihan 3: Segi-4 garis singgung}
+
+Segi-4 ABCD adalah segi-4 garis singgung jika ada lingkaran dalam yang menyinggung keempat sisinya. Syarat: keempat garis bagi sudutnya bertemu di satu titik. Menurut teorema Pitot, syarat ini setara dengan AB + CD = BC + DA, karena dari setiap titik sudut dua garis singgung ke lingkaran dalam sama panjang: jika panjangnya p, q, r, s pada titik sudut A, B, C, D, maka AB + CD = p + q + r + s = BC + DA.
+
+\emtmath{AB+CD=BC+DA \iff ABCD \text{ segi-4 garis singgung (Pitot)}}
+
+Contoh 1: layang-layang \texttt{A(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}4,\allowbreak{}3)\allowbreak{}}, \texttt{C(\allowbreak{}8,\allowbreak{}0)\allowbreak{}}, \texttt{D(\allowbreak{}4,\allowbreak{}-\allowbreak{}1)\allowbreak{}}.
+
+\begin{emtcode}
+A=[0,0]; B=[4,3]; C=[8,0]; D=[4,-1]; ...
+distance(A,B)+distance(C,D), distance(B,C)+distance(D,A) // syarat Pitot
+\end{emtcode}
+
+\begin{emtout}
+9.12310562562
+9.12310562562
+\end{emtout}
+
+\begin{emtcode}
+l1=angleBisector(D,A,B); l2=angleBisector(A,B,C); ...
+l3=angleBisector(B,C,D); l4=angleBisector(C,D,A); ...
+Ip=lineIntersection(l1,l2) // titik potong garis bagi sudut A dan B
+\end{emtcode}
+
+\begin{emtout}
+[4,  0.807764]
+\end{emtout}
+
+\begin{emtcode}
+l3[1]*Ip[1]+l3[2]*Ip[2]-l3[3], l4[1]*Ip[1]+l4[2]*Ip[2]-l4[3] // keduanya 0
+\end{emtcode}
+
+\begin{emtout}
+0
+0
+\end{emtout}
+
+\begin{emtcode}
+rI=norm(Ip-projectToLine(Ip,lineThrough(A,B)))
+\end{emtcode}
+
+\begin{emtout}
+1.75378874876
+\end{emtout}
+
+\begin{emtcode}
+distance(Ip,projectToLine(Ip,lineThrough(B,C))), distance(Ip,projectToLine(Ip,lineThrough(C,D))), distance(Ip,projectToLine(Ip,lineThrough(D,A)))
+\end{emtcode}
+
+\begin{emtout}
+1.75378874876
+1.75378874876
+1.75378874876
+\end{emtout}
+
+\begin{emtcode}
+setPlotRange(-1,9,-3,5); aspect(1); ...
+plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); plotPoint(D,"D"); ...
+plotSegment(A,B,""); plotSegment(B,C,""); plotSegment(C,D,""); plotSegment(D,A,""); ...
+color(5); plotLine(l1,""); plotLine(l2,""); plotLine(l3,""); plotLine(l4,""); color(1); ...
+plotPoint(Ip,"I"); plotCircle(circleWithCenter(Ip,rI),"Lingkaran dalam"):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-162.png}
+
+Penjelasan hasil: AB + CD \texttt{=\allowbreak{} 5 +\allowbreak{} akar(\allowbreak{}17)\allowbreak{} =\allowbreak{} 9.1231} dan BC + DA \texttt{=\allowbreak{} 5 +\allowbreak{} akar(\allowbreak{}17)\allowbreak{} =\allowbreak{} 9.1231}, sehingga syarat Pitot terpenuhi. Garis bagi sudut A dan B bertemu di Ip = (4, 0.8078), dan hasil substitusi Ip ke garis bagi sudut C dan D adalah 0, sehingga keempat garis bagi sudut konkuren. Jari-jari lingkaran dalam \texttt{rI =\allowbreak{} 1.7538}, dan jarak Ip ke keempat sisi sama besar. Jadi ABCD adalah segi-4 garis singgung dan lingkaran dalamnya tergambar menyinggung keempat sisi.
+
+Contoh 2 (pembanding): segi-4 \texttt{A(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}5,\allowbreak{}0)\allowbreak{}}, \texttt{C(\allowbreak{}6,\allowbreak{}3)\allowbreak{}}, \texttt{D(\allowbreak{}0,\allowbreak{}4)\allowbreak{}}.
+
+\begin{emtcode}
+A=[0,0]; B=[5,0]; C=[6,3]; D=[0,4]; ...
+distance(A,B)+distance(C,D), distance(B,C)+distance(D,A) // syarat Pitot
+\end{emtcode}
+
+\begin{emtout}
+11.0827625303
+7.16227766017
+\end{emtout}
+
+\begin{emtcode}
+l1=angleBisector(D,A,B); l2=angleBisector(A,B,C); ...
+l3=angleBisector(B,C,D); l4=angleBisector(C,D,A); ...
+Ip=lineIntersection(l1,l2); ...
+l3[1]*Ip[1]+l3[2]*Ip[2]-l3[3], l4[1]*Ip[1]+l4[2]*Ip[2]-l4[3]
+\end{emtcode}
+
+\begin{emtout}
+-6.2256673933
+11.8720681336
+\end{emtout}
+
+Penjelasan hasil: AB + CD = 11.0828 sedangkan BC + DA = 7.1623, tidak sama. Garis bagi sudut C dan D tidak melalui titik potong garis bagi sudut A dan B (hasil substitusinya jauh dari 0), sehingga keempat garis bagi sudut tidak konkuren. Jadi segi-4 ini bukan segi-4 garis singgung dan tidak mempunyai lingkaran dalam, sesuai teorema Pitot.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 4: Ellips jika diketahui kedua titik fokusnya}
+\subsection*{Latihan 4: Ellips jika diketahui kedua titik fokusnya}
+
+Ellips dengan fokus P dan Q adalah tempat kedudukan titik X dengan \texttt{\textbar{}XP\textbar{} +\allowbreak{} \textbar{}XQ\textbar{} =\allowbreak{} s} konstan, dengan \texttt{s \textgreater{} \textbar{}PQ\textbar{}}. Fungsi \texttt{jml(\allowbreak{}x,\allowbreak{}y)\allowbreak{}} menghitung jumlah jarak titik (x,y) ke kedua fokus, kemudian kurva \texttt{jml(\allowbreak{}x,\allowbreak{}y)\allowbreak{} =\allowbreak{} s} digambar sebagai kurva tingkat. Sebagai contoh \texttt{P(\allowbreak{}1,\allowbreak{}-\allowbreak{}2)\allowbreak{}}, \texttt{Q(\allowbreak{}5,\allowbreak{}2)\allowbreak{}}, dan s = 9.
+
+\begin{emtcode}
+function jml(x,y) := sqrt((x-P[1])^2+(y-P[2])^2)+sqrt((x-Q[1])^2+(y-Q[2])^2)
+P=[1,-2]; Q=[5,2]; s=9; ...
+setPlotRange(-3,9,-6,6); aspect(1); ...
+plotPoint(P,"P"); plotPoint(Q,"Q"); plotPoint((P+Q)/2,"M"); ...
+plot2d("jml(x,y)-s",level=0,add=1,contourcolor=red); ...
+plotLine(lineThrough(P,Q),""):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-163.png}
+
+\begin{emtcode}
+cf=distance(P,Q)/2, a=s/2, b=sqrt(a^2-cf^2), cf/a, pi*a*b
+\end{emtcode}
+
+\begin{emtout}
+2.82842712475
+4.5
+3.5
+0.628539361055
+49.480084294
+\end{emtout}
+
+Penjelasan hasil: ellips merah berpusat di \texttt{M =\allowbreak{} (\allowbreak{}3,\allowbreak{}0)\allowbreak{}} dengan sumbu panjang sepanjang garis PQ. Diperoleh c = 2.8284, a = 4.5, b = 3.5, eksentrisitas e = 0.6285, dan luas pi a b = 49.4801.
+
+\phantomsection\addcontentsline{toc}{subsection}{Latihan 5: Hiperbola jika diketahui kedua titik fokusnya}
+\subsection*{Latihan 5: Hiperbola jika diketahui kedua titik fokusnya}
+
+Hiperbola dengan fokus P dan Q adalah tempat kedudukan titik X dengan selisih mutlak jarak \texttt{\textbar{}\textbar{}XP\textbar{} -\allowbreak{} \textbar{}XQ\textbar{}\textbar{} =\allowbreak{} s} konstan, dengan \texttt{s \textless{} \textbar{}PQ\textbar{}}. Contoh: \texttt{P(\allowbreak{}-\allowbreak{}4,\allowbreak{}1)\allowbreak{}}, \texttt{Q(\allowbreak{}4,\allowbreak{}1)\allowbreak{}}, dan s = 6. Pusat hiperbola \texttt{M =\allowbreak{} (\allowbreak{}0,\allowbreak{}1)\allowbreak{}}, a = 3, c = 4, \texttt{b =\allowbreak{} akar(\allowbreak{}c\textasciicircum{}2 -\allowbreak{} a\textasciicircum{}2)\allowbreak{} =\allowbreak{} akar(\allowbreak{}7)\allowbreak{}}, dan asimtotnya melalui M dengan gradien pm b/a.
+
+\begin{emtcode}
+function selisih(x,y) := abs(sqrt((x-P[1])^2+(y-P[2])^2)-sqrt((x-Q[1])^2+(y-Q[2])^2))
+P=[-4,1]; Q=[4,1]; s=6; ...
+setPlotRange(-10,10,-8,10); aspect(1); ...
+plotPoint(P,"P"); plotPoint(Q,"Q"); plotPoint((P+Q)/2,"M"); ...
+plot2d("selisih(x,y)-s",level=0,add=1,contourcolor=green); ...
+color(5); plotLine(lineThrough([0,1],[3,1+sqrt(7)]),""); ...
+plotLine(lineThrough([0,1],[3,1-sqrt(7)]),""); color(1):
+\end{emtcode}
+
+\emtimage{TugasAplikom6Zidane25030630038-164.png}
+
+\begin{emtcode}
+T=[6,1+sqrt(21)]; distance(T,P)-distance(T,Q) // = 6 = s
+\end{emtcode}
+
+\begin{emtout}
+6
+\end{emtout}
+
+\begin{emtcode}
+cf=distance(P,Q)/2, a=s/2, b=sqrt(cf^2-a^2), cf/a
+\end{emtcode}
+
+\begin{emtout}
+4
+3
+2.64575131106
+1.33333333333
+\end{emtout}
+
+Penjelasan hasil: hiperbola hijau berpusat di \texttt{(\allowbreak{}0,\allowbreak{}1)\allowbreak{}} dengan dua cabang yang mendekati dua garis asimtot hijau dengan gradien pm \texttt{akar(\allowbreak{}7)\allowbreak{}/\allowbreak{}3 =\allowbreak{}} pm 0.8819. Titik \texttt{T(\allowbreak{}6,\allowbreak{} 1 +\allowbreak{} akar(\allowbreak{}21)\allowbreak{})\allowbreak{}} berada pada hiperbola dengan \texttt{\textbar{}TP\textbar{} =\allowbreak{} 11} dan \texttt{\textbar{}TQ\textbar{} =\allowbreak{} 5} sehingga selisihnya 6. Diperoleh c = 4, a = 3, b = 2.6458, dan eksentrisitas e = 4/3 = 1.3333. Persamaannya \texttt{x\textasciicircum{}2/\allowbreak{}9 -\allowbreak{}} (\texttt{y -\allowbreak{} 1)\allowbreak{}\textasciicircum{}2/\allowbreak{}7 =\allowbreak{} 1}.
+
+\phantomsection\addcontentsline{toc}{section}{Kesimpulan}
+\section*{Kesimpulan}
+
+Notebook ini memperlihatkan bahwa EMT, dengan fungsi-fungsi pada geometry.e dan Maxima, dapat dipakai untuk menggambar objek-objek geometri dan menghitung besaran-besarannya secara numerik maupun simbolik. Ringkasan hasil akhir dari Latihan dan soal-soal yang dikerjakan adalah sebagai berikut.
+
+\phantomsection\addcontentsline{toc}{subsection}{Rangkuman Konsep}
+\subsection*{Rangkuman Konsep}
+
+\begin{itemize}
+\item Fungsi geometry.e dimuat dengan load geometry; bidang koordinat diatur dengan \texttt{setPlotRange}; objek digambar dengan \texttt{plotPoint}, \texttt{plotSegment}, \texttt{plotLine}, \texttt{plotCircle}, serta \texttt{plot2d(\allowbreak{}...,\allowbreak{} level=\allowbreak{}0,\allowbreak{} add=\allowbreak{}1)\allowbreak{}} untuk kurva implisit.
+\item Garis disimpan sebagai \texttt{[\allowbreak{}a,\allowbreak{}b,\allowbreak{}c]\allowbreak{}} (ax + by = c). Fungsi \texttt{lineThrough}, perpendicular, parallel, \texttt{angleBisector}, \texttt{middlePerpendicular}, \texttt{lineIntersection}, dan \texttt{projectToLine} dipakai untuk konstruksi garis dan titik potong.
+\item Lingkaran dibuat dengan \texttt{circleWithCenter} dan \texttt{circleThrough}, dan diperiksa dengan \texttt{getCircleCenter}, \texttt{getCircleRadius}, \texttt{getCircleEquation}, serta \texttt{lineCircleIntersections} dan \texttt{circleCircleIntersections}.
+\item Ellips, parabola, dan hiperbola digambar sebagai himpunan titik yang memenuhi sifat jarak (jumlah jarak ke dua fokus konstan, selisih jarak konstan, atau jarak ke fokus sama dengan jarak ke garis arah).
+\item Perhitungan geometris dilakukan dengan distance, \texttt{areaTriangle}, \texttt{computeAngle}, rumus Heron, quadrance dan spread, serta fungsi pada spherical.e untuk geometri bumi.
+\end{itemize}
+
+\phantomsection\addcontentsline{toc}{subsection}{Hasil Akhir Latihan dan Soal}
+\subsection*{Hasil Akhir Latihan dan Soal}
+
+\begin{itemize}
+\item Latihan Contoh 1 (segitiga \texttt{A(\allowbreak{}1,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}0,\allowbreak{}1)\allowbreak{}}, \texttt{C(\allowbreak{}2,\allowbreak{}2)\allowbreak{}}): titik singgung lingkaran dalam T1 = (0.5, 0.5), T2 = (0.6325, 1.3162), T3 = (1.3162, 0.6325); segitiga kontak berbentuk segitiga sama kaki dengan sisi 0.8269, 0.9670, 0.8269 dan luas 0.3243; garis bagi sudut ketiga melalui pusat lingkaran dalam; jari-jari lingkaran dalam 0.5097 dan lingkaran luar 1.1785 dengan luas 0.8160 dan 4.3633; berlaku L = r s = abc/(4R) = 1.5 dan \texttt{OI\textasciicircum{}2 =\allowbreak{} R(\allowbreak{}R -\allowbreak{} 2r)\allowbreak{}}.
+\item Soal A.1: segi lima ABCDE memiliki keliling 17.5357 dan luas 21.
+\item Soal A.2: segi enam beraturan berjari-jari luar 3 memiliki sisi 3.
+\item Soal A.3: \texttt{x\textasciicircum{}2/\allowbreak{}25 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1} adalah ellips, \texttt{y =\allowbreak{} x\textasciicircum{}2/\allowbreak{}8} adalah parabola, dan \texttt{x\textasciicircum{}2/\allowbreak{}9 -\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1} adalah hiperbola.
+\item Soal B.1: titik berat G = (8/3, 5/3) membagi garis berat dengan perbandingan 2 : 1.
+\item Soal B.2: H = (2, 1.6), O = (3, 1.7), R = 3.4482, dan H = 3G - 2O sehingga H, G, O segaris (garis Euler) dengan OG : GH = 1 : 2.
+\item Soal B.3: BD : DC = AB : AC = 1.1142 (teorema garis bagi sudut).
+\item Soal C.1: segitiga 3-4-5 memiliki O = (2, 1.5), R = 2.5, I = (1, 1), r = 1, dan \texttt{OI\textasciicircum{}2 =\allowbreak{} R(\allowbreak{}R -\allowbreak{} 2r)\allowbreak{} =\allowbreak{} 1.25}.
+\item Soal C.2: persamaan lingkaran melalui \texttt{(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}4,\allowbreak{}0)\allowbreak{}}, \texttt{(\allowbreak{}0,\allowbreak{}3)\allowbreak{}} adalah (\texttt{x -\allowbreak{} 2)\allowbreak{}\textasciicircum{}2 +\allowbreak{}} (\texttt{y -\allowbreak{} 3/\allowbreak{}2)\allowbreak{}\textasciicircum{}2 =\allowbreak{}} 25/4.
+\item Soal C.3: \texttt{x\textasciicircum{}2 +\allowbreak{} y\textasciicircum{}2 -\allowbreak{}} 6x + 4y - 12 = 0 berpusat di (3, -2) dengan jari-jari 5.
+\item Soal D.1: parabola dengan fokus \texttt{(\allowbreak{}0,\allowbreak{}2)\allowbreak{}} dan garis arah y = -2 adalah \texttt{y =\allowbreak{} x\textasciicircum{}2/\allowbreak{}8}.
+\item Soal D.2: parabola dengan fokus \texttt{(\allowbreak{}2,\allowbreak{}1)\allowbreak{}} dan garis arah x = -2 adalah (\texttt{y -\allowbreak{} 1)\allowbreak{}\textasciicircum{}2 =\allowbreak{}} 8x.
+\item Soal E.1: ellips dengan fokus (pm 3, 0) dan jumlah jarak 10 adalah \texttt{x\textasciicircum{}2/\allowbreak{}25 +\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1} dengan e = 0.6 dan luas 62.8319.
+\item Soal E.2: ellips dengan fokus \texttt{(\allowbreak{}-\allowbreak{}2,\allowbreak{}1)\allowbreak{}} dan \texttt{(\allowbreak{}4,\allowbreak{}5)\allowbreak{}} dan jumlah jarak 10 memiliki b = 3.4641, e = 0.7211, dan luas 54.414.
+\item Soal E.3: hiperbola dengan fokus (pm 5, 0) dan selisih jarak 6 adalah \texttt{x\textasciicircum{}2/\allowbreak{}9 -\allowbreak{} y\textasciicircum{}2/\allowbreak{}16 =\allowbreak{} 1} dengan asimtot y = pm (4/3)x dan e = 5/3.
+\item Soal F.1: segitiga \texttt{A(\allowbreak{}1,\allowbreak{}1)\allowbreak{}}, \texttt{B(\allowbreak{}7,\allowbreak{}1)\allowbreak{}}, \texttt{C(\allowbreak{}4,\allowbreak{}5)\allowbreak{}} memiliki sisi 5, 5, 6, keliling 16, luas 12, R = 3.125, r = 1.5, dan sudut A = 53.1301 derajat.
+\item Soal F.2: jarak titik \texttt{P(\allowbreak{}1,\allowbreak{}5)\allowbreak{}} ke garis 3x + 4y = 12 adalah 2.2.
+\item Latihan Akhir 1: segi-n beraturan digambar dengan fungsi \texttt{segiN}; panjang sisi \texttt{2 r sin(\allowbreak{}pi/\allowbreak{}n)\allowbreak{}} dan luas (n/2) \texttt{r\textasciicircum{}2 sin(\allowbreak{}2pi/\allowbreak{}n)\allowbreak{}}.
+\item Latihan Akhir 2: parabola melalui \texttt{A(\allowbreak{}-\allowbreak{}1,\allowbreak{}3)\allowbreak{}}, \texttt{B(\allowbreak{}1,\allowbreak{}-\allowbreak{}1)\allowbreak{}}, \texttt{C(\allowbreak{}3,\allowbreak{}3)\allowbreak{}} adalah \texttt{y =\allowbreak{} x\textasciicircum{}2 -\allowbreak{}} 2x dengan puncak (1, -1).
+\item Latihan Akhir 3: layang-layang \texttt{A(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}4,\allowbreak{}3)\allowbreak{}}, \texttt{C(\allowbreak{}8,\allowbreak{}0)\allowbreak{}}, \texttt{D(\allowbreak{}4,\allowbreak{}-\allowbreak{}1)\allowbreak{}} adalah segi-4 garis singgung (AB + CD = BC + DA = 9.1231) dengan jari-jari lingkaran dalam 1.7538, sedangkan segi-4 \texttt{A(\allowbreak{}0,\allowbreak{}0)\allowbreak{}}, \texttt{B(\allowbreak{}5,\allowbreak{}0)\allowbreak{}}, \texttt{C(\allowbreak{}6,\allowbreak{}3)\allowbreak{}}, \texttt{D(\allowbreak{}0,\allowbreak{}4)\allowbreak{}} bukan segi-4 garis singgung (11.0828 tidak sama dengan 7.1623).
+\item Latihan Akhir 4: ellips dengan fokus \texttt{(\allowbreak{}1,\allowbreak{}-\allowbreak{}2)\allowbreak{}}, \texttt{(\allowbreak{}5,\allowbreak{}2)\allowbreak{}}, dan jumlah jarak 9 memiliki a = 4.5, b = 3.5, e = 0.6285, dan luas 49.4801.
+\item Latihan Akhir 5: hiperbola dengan fokus \texttt{(\allowbreak{}-\allowbreak{}4,\allowbreak{}1)\allowbreak{}}, \texttt{(\allowbreak{}4,\allowbreak{}1)\allowbreak{}}, dan selisih jarak 6 memiliki a = 3, b = 2.6458, e = 4/3, dan persamaan \texttt{x\textasciicircum{}2/\allowbreak{}9 -\allowbreak{}} (\texttt{y -\allowbreak{} 1)\allowbreak{}\textasciicircum{}2/\allowbreak{}7 =\allowbreak{} 1}.
+\end{itemize}
+
+\begin{emtcode}
+
+\end{emtcode}
+
+\end{document}
