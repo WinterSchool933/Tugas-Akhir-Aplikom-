@@ -1,4 +1,4 @@
-# Tugas-Akhir-Aplikom-
+# Tugas Akhir Aplikasi Komputer
 
 Repositori ini berisi dokumen dan berkas tugas akhir mata kuliah **Aplikasi Komputer** milik **Zidane Maulia Rahman** (NIM: `25030630038`).
 
